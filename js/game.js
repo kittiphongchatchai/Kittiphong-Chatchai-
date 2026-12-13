@@ -15,7 +15,7 @@ const TX = {
     d1: 'ง่าย', d2: 'กลาง', d3: 'ยาก', d1s: 'เวลา 30 วิ · ♥5', d2s: 'เวลา 20 วิ · ♥4', d3s: 'เวลา 12 วิ · ♥3',
     settings: 'ตั้งค่า', lang: 'ภาษาเมนู', thai: 'คำแปลและคำอธิบายภาษาไทย', thaiSub: 'ปิดเพื่อฝึกแบบอังกฤษล้วน',
     on: 'เปิด', off: 'ปิด', sound: 'เสียงเอฟเฟกต์', reset: 'ล้างข้อมูลทั้งหมด', resetAsk: 'ลบความคืบหน้าทั้งหมด?', close: 'ปิด',
-    book: 'คลังคำศัพท์', boss: 'บอส', soon: 'เร็วๆ นี้', home: 'หน้าแรก',
+    book: 'คลังคำศัพท์', boss: 'บอส', soon: 'เร็วๆ นี้', home: 'หน้าหลัก',
     match: 'จับคู่คำศัพท์', spell: 'สะกดคำ', order: 'เรียงประโยค', verb: 'กริยา 3 ช่อง', pos: 'ชนิดของคำ',
     vocab: 'ศึกคำศัพท์', part5: 'ศึก Part 5',
     matchHelp: 'แตะคำศัพท์ แล้วแตะความหมายที่คู่กัน', spellHelp: 'แตะตัวอักษรเพื่อสะกดคำให้ถูก',
@@ -28,7 +28,8 @@ const TX = {
     heal: 'ฟื้นพลัง', cut: 'ตัดตัวเลือก', bossLock: 'ผ่านด่านเล็กให้ครบเพื่อเปิดประตูบอส',
     clear: 'ผ่าน', undo: 'ลบ', listen: 'ฟัง', step: 'ด่าน', words: 'คำ',
     nextZone: 'โซนถัดไปเปิดแล้ว!', bossIntro: 'ศึกบอส', defeat: 'ปราบ',
-    avatar: 'Avatar', equip: 'สวมใส่', equipped: 'สวมอยู่', newAvatar: 'ได้ Avatar ใหม่!', allStars: '★3 ทุกด่านใน',
+    avatar: 'Avatar', mapTab: 'แผนที่', mapTitle: 'แผนที่ผจญภัย', beyond: 'ดินแดนถัดไป', yourLevel: 'เลเวลของคุณ', items: 'ชิ้น', rightN: 'ถูก', wrongN: 'ผิด',
+    hello: 'สวัสดี,', helloName: 'นักล่าปีศาจ!', bannerA: 'ฝึก TOEIC', bannerB: '& ปราบปีศาจ', equip: 'สวมใส่', equipped: 'สวมอยู่', newAvatar: 'ได้ Avatar ใหม่!', allStars: '★3 ทุกด่านใน',
     hair: 'ผม', eyes: 'ดวงตา', scarf: 'ผ้าพันคอ', acc: 'เครื่องประดับ', weapon: 'อาวุธ',
     voiceSec: 'เสียงอ่านคำศัพท์', aiVoice: 'เสียง AI ของ Claude', deviceVoice: 'เสียงของอุปกรณ์ (เครื่องนี้ใช้เสียง AI ไม่ได้)',
     voiceOff: 'ปิดเสียงอ่านไว้ในเมนูสิทธิ์ของ artifact', voicePick: 'เลือกเสียง AI', test: 'ทดสอบ',
@@ -52,7 +53,8 @@ const TX = {
     heal: 'Heal', cut: '50 / 50', bossLock: 'Clear every stage to open the boss gate',
     clear: 'Clear', undo: 'Undo', listen: 'Listen', step: 'Stage', words: 'words',
     nextZone: 'A new zone is open!', bossIntro: 'Boss battle', defeat: 'Defeat',
-    avatar: 'Avatar', equip: 'Equip', equipped: 'Equipped', newAvatar: 'New avatar item!', allStars: '★3 on every stage in',
+    avatar: 'Avatar', mapTab: 'Map', mapTitle: 'Adventure map', beyond: 'Lands beyond', yourLevel: 'Your level', items: 'items', rightN: 'correct', wrongN: 'wrong',
+    hello: 'Hello,', helloName: 'Demon slayer!', bannerA: 'Train TOEIC', bannerB: '& slay demons', equip: 'Equip', equipped: 'Equipped', newAvatar: 'New avatar item!', allStars: '★3 on every stage in',
     hair: 'Hair', eyes: 'Eyes', scarf: 'Scarf', acc: 'Accessory', weapon: 'Weapon',
     voiceSec: 'Word pronunciation', aiVoice: 'Claude AI voice', deviceVoice: 'Device voice (AI voice not available here)',
     voiceOff: 'Reading aloud is turned off in the artifact permissions', voicePick: 'AI voice', test: 'Test',
@@ -164,67 +166,101 @@ const hero = (look = S.look) => ART.hero(look);
 
 // ---------- Screens ----------
 let run = null, timerId = 0;
-const petals = `<div class="petals" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<span style="--x:${(i * 37) % 100}%;--d:${6 + (i % 4) * 2}s;--w:${-i * 1.3}s"></span>`).join('')}</div>`;
+const petals = '';
+const IC = {
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  map: '<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',
+  list: '<rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  sliders: '<path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M20 18h0"/><circle cx="16" cy="6" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="18" cy="18" r="2.5"/>',
+  back: '<path d="M19 12H5M11 18l-6-6 6-6"/>',
+  close: '<path d="M6 6l12 12M18 6 6 18"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  sound: '<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/>',
+  chev: '<path d="M9 6l6 6-6 6"/>',
+  check: '<path d="M5 12.5 10 17 19 7"/>',
+  undo: '<path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/>',
+  trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/>',
+  sword: '<path d="M14.5 3H21v6.5L10 20.5 3.5 14z"/><path d="M6 17l-3 3M8 13l3 3"/>',
+  star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+};
+const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+
+function tabbar(on) {
+  const tabs = [['title', 'home', t('home')], ['map', 'map', t('mapTab')], ['avatar', 'user', t('avatar')], ['book', 'list', t('book')]];
+  return `<nav class="tabbar">${tabs.map(([a, i, l]) => `<button class="${a === on ? 'on' : ''}" data-a="${a}" aria-current="${a === on ? 'page' : 'false'}">${ic(i)}<span>${l}</span></button>`).join('')}</nav>`;
+}
+function header(title, sub, back = 'map', right = '') {
+  return `<nav class="top"><button class="ibtn" data-a="${back}" aria-label="${t('toMap')}">${ic('back')}</button><h2>${title}${sub ? `<small>${sub}</small>` : ''}</h2>${right || '<span class="ibtn ghost0"></span>'}</nav>`;
+}
 
 function playerCard() {
   const p = Math.min(100, S.exp / need(S.lv) * 100);
+  const starsGot = Object.values(S.clears).reduce((a, b) => a + b, 0);
   return `<div class="pcard">
-    <button class="pava" data-a="avatar" aria-label="${t('avatar')}">${hero()}</button>
-    <div class="pinfo">
-      <div class="prow"><b>Lv ${S.lv}</b><span>ATK ${atk()} · HP ${maxHp()}</span></div>
-      <div class="bar exp"><i style="width:${p}%"></i></div>
-      <small>EXP ${S.exp} / ${need(S.lv)}</small>
+    <div class="prow">
+      <button class="pava" data-a="avatar" aria-label="${t('avatar')}">${hero()}</button>
+      <div class="pinfo"><small>${t('yourLevel')}</small><b>Lv ${S.lv}</b></div>
+      <span class="pstars">${ic('star')} ${starsGot}</span>
     </div>
-    <button class="ibtn" data-a="settings" aria-label="${t('settings')}">⚙</button>
+    <div class="pstats"><span>ATK <b>${atk()}</b></span><span>HP <b>${maxHp()}</b></span><span>EXP <b>${S.exp}/${need(S.lv)}</b></span></div>
+    <div class="bar exp"><i style="width:${p}%"></i></div>
   </div>`;
 }
 
 function diffPicker() {
   return `<div class="diffs" role="radiogroup" aria-label="${t('diff')}">${[1, 2, 3].map(d =>
-    `<button role="radio" aria-checked="${S.diff === d}" class="dbtn d${d} ${S.diff === d ? 'on' : ''}" data-a="diff" data-v="${d}"><b>${t('d' + d)}</b><small>${t('d' + d + 's')}</small></button>`).join('')}</div>`;
+    `<button role="radio" aria-checked="${S.diff === d}" class="dbtn d${d} ${S.diff === d ? 'on' : ''}" data-a="diff" data-v="${d}">
+      <span class="dic">${[1, 2, 3].map(i => `<i class="${i <= d ? 'f' : ''}"></i>`).join('')}</span><span class="dtx"><b>${t('d' + d)}</b><small>${t('d' + d + 's')}</small></span><span class="radio"></span></button>`).join('')}</div>`;
 }
 
 function title() {
   stopTimer(); run = null;
   const started = Object.keys(S.clears).length > 0 || S.exp > 0 || S.lv > 1;
-  app.innerHTML = `<section class="scr title">${petals}
-    <div class="moon"></div>
-    <header class="logo"><small>TOEIC</small><h1>Demon<br>Slayer</h1><p>${t('tagline')}</p></header>
-    <div class="stage-hero">${hero()}<div class="foe">${ART.goblin()}</div></div>
-    <div class="panel">
-      <p class="lbl">${t('diff')}</p>${diffPicker()}
-      <button class="cta" data-a="map">${started ? t('cont') : t('start')} ▸</button>
-      <div class="row3"><button class="ghost" data-a="avatar">${t('avatar')}</button><button class="ghost" data-a="book">${t('book')}</button><button class="ghost" data-a="settings">${t('settings')}</button></div>
-    </div></section>`;
+  app.innerHTML = `<section class="scr title">
+    <header class="brand"><span class="logo">${ic('sword')}<b>TOEIC</b> <i>Slayer</i></span><button class="ibtn" data-a="settings" aria-label="${t('settings')}">${ic('sliders')}</button></header>
+    <div class="hello"><p>${t('hello')}</p><h1>${t('helloName')}</h1></div>
+    <button class="banner" data-a="map">
+      <span class="btext"><b>${t('bannerA')}</b><b class="lime">${t('bannerB')}</b><span class="go">${ic('chev')}</span></span>
+      <span class="bart">${hero()}<span class="foe">${ART.goblin()}</span></span>
+    </button>
+    <div class="sec"><h3>${t('diff')}</h3></div>
+    ${diffPicker()}
+    <button class="cta go" data-a="map">${started ? t('cont') : t('start')}</button>
+    ${tabbar('title')}
+  </section>`;
 }
 
 function map() {
   stopTimer(); run = null;
   const zones = ZONES.map((z, zi) => {
     const open = zoneOpen(zi);
+    const done = z.stages.filter((_, si) => cleared(sid(zi, si))).length;
     const nodes = z.stages.map((k, si) => {
       const id = sid(zi, si), on = stageOpen(zi, si), c = S.clears[id] || 0;
       const pos = ['l', 'c', 'r', 'c'][si % 4];
       return `<button class="node ${pos} ${on ? '' : 'lock'} ${c ? 'done' : ''}" ${on ? `data-a="stage" data-v="${zi}.${si}"` : 'disabled'}>
-        <span class="orb">${on ? GLYPH[k] : '🔒'}</span><span class="nm">${si + 1}. ${t(k)}</span><span class="st">${stars(c)}</span></button>`;
+        <span class="orb">${on ? (c ? ic('check') : GLYPH[k]) : ic('lock')}</span><span class="nm">${si + 1}. ${t(k)}</span><span class="st">${stars(c)}</span></button>`;
     }).join('');
     const bo = bossOpen(zi), bc = S.clears[bid(zi)] || 0;
     return `<section class="zone z-${z.theme} ${open ? '' : 'closed'}">
-      <header><small>${esc(z.topic)}</small><h2>${esc(z.name[S.lang])}</h2></header>
+      <header><div><small>${esc(z.topic)}</small><h2>${esc(z.name[S.lang])}</h2></div><span class="chip">${done}/${z.stages.length}</span></header>
       <div class="path">${nodes}
         <button class="bossnode ${bo ? '' : 'lock'} ${bc ? 'done' : ''}" ${bo ? `data-a="boss" data-v="${zi}"` : 'disabled'}>
           <span class="bart">${ART[z.boss.art]()}</span>
-          <span class="nm">${t('boss')} · ${esc(z.boss.name)}</span>
-          <span class="st">${bo ? stars(bc) : `<em>${t('bossLock')}</em>`}</span>
+          <span class="binfo"><span class="badge">${ic('trophy')} ${t('boss')}</span><b>${esc(z.boss.name)}</b>
+          <span class="st">${bo ? stars(bc) : `<em>${t('bossLock')}</em>`}</span></span>
+          <span class="go ${bo ? '' : 'off'}">${bo ? ic('chev') : ic('lock')}</span>
         </button>
       </div></section>`;
   }).join('');
-  const locked = LOCKED.map(z => `<li><span class="lk">🔒</span><div><b>${esc(z[S.lang])}</b><small>${esc(z.topic)} · ${t('boss')} ${esc(z.boss)}</small></div><em>${t('soon')}</em></li>`).join('');
+  const locked = LOCKED.map(z => `<li><span class="lk">${ic('lock')}</span><div><b>${esc(z[S.lang])}</b><small>${esc(z.topic)} · ${t('boss')} ${esc(z.boss)}</small></div><em>${t('soon')}</em></li>`).join('');
   app.innerHTML = `<section class="scr map">
-    <nav class="top"><button class="ibtn" data-a="title" aria-label="${t('home')}">⌂</button><span class="chip d${S.diff}">${t('d' + S.diff)}</span><button class="ghost sm" data-a="avatar">${t('avatar')}</button><button class="ghost sm" data-a="book">${t('book')}</button></nav>
+    <nav class="top"><h2 class="left">${t('mapTitle')}</h2><span class="chip d${S.diff}">${t('d' + S.diff)}</span><button class="ibtn" data-a="settings" aria-label="${t('settings')}">${ic('sliders')}</button></nav>
     ${playerCard()}
     ${zones}
-    <section class="zone future"><header><h2>${S.lang === 'th' ? 'ดินแดนถัดไป' : 'Lands beyond'}</h2></header><ul class="locked">${locked}</ul></section>
+    <section class="zone future"><header><div><h2>${t('beyond')}</h2></div></header><ul class="locked">${locked}</ul></section>
+    ${tabbar('map')}
   </section>`;
   const cur = app.querySelector('.node:not(.lock):not(.done), .bossnode:not(.lock):not(.done)');
   if (cur) { cur.classList.add('cur'); setTimeout(() => cur.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); }
@@ -235,13 +271,14 @@ function book() {
   const list = Object.entries(S.words).filter(([w]) => vocabMap[w]).sort((a, b) => b[1][1] - a[1][1] || a[0].localeCompare(b[0]));
   const rows = list.map(([w, [seen, miss]]) => {
     const v = vocabMap[w];
-    return `<li class="${miss ? 'weak' : ''}"><button class="say" data-a="say" data-v="${esc(w)}" aria-label="${t('listen')} ${esc(w)}">🔊</button>
+    return `<li class="${miss ? 'weak' : ''}"><button class="say" data-a="say" data-v="${esc(w)}" aria-label="${t('listen')} ${esc(w)}">${ic('sound')}</button>
       <div><b>${esc(w)}</b> <i>${esc(v[1])}</i><small>${S.thai ? esc(v[2]) + ' · ' : ''}${esc(v[3])}</small></div>
-      <span class="cnt">${t('seen')} ${seen}${miss ? `<br><em>${t('miss')} ${miss}</em>` : ''}</span></li>`;
+      <span class="cnt">${t('seen')} ${seen}${miss ? `<em>${t('miss')} ${miss}</em>` : ''}</span></li>`;
   }).join('');
   app.innerHTML = `<section class="scr book">
-    <nav class="top"><button class="ibtn" data-a="map" aria-label="${t('toMap')}">‹</button><h2>${t('book')}</h2><span class="chip">${list.length} ${t('words')}</span></nav>
+    ${header(t('book'), `${list.length} ${t('words')}`)}
     ${list.length ? `<ul class="words">${rows}</ul>` : `<p class="empty">${t('empty')}</p>`}
+    ${tabbar('book')}
   </section>`;
 }
 
@@ -252,14 +289,16 @@ function avatar() {
   const items = AVATAR_ITEMS.filter(it => it.part === avTab).map(it => {
     const ok = unlocked(it), on = S.look[it.part] === it.id;
     return `<button class="avitem ${on ? 'on' : ''} ${ok ? '' : 'lock'}" ${ok ? `data-a="equip" data-v="${it.part}.${it.id}"` : 'disabled'}>
+      ${on ? `<span class="badge">${t('equipped')}</span>` : ''}
       <span class="avprev">${hero({ ...S.look, [it.part]: it.id })}</span>
-      <b>${esc(it[S.lang])}</b><small>${ok ? (on ? '✓ ' + t('equipped') : t('equip')) : '🔒 ' + esc(howText(it))}</small></button>`;
+      <b>${esc(it[S.lang])}</b><small>${ok ? (on ? '' : t('equip')) : ic('lock') + ' ' + esc(howText(it))}</small></button>`;
   }).join('');
-  app.innerHTML = `<section class="scr avatar">${petals}
-    <nav class="top"><button class="ibtn" data-a="map" aria-label="${t('toMap')}">‹</button><h2>${t('avatar')}</h2><span class="chip">${got} / ${AVATAR_ITEMS.length}</span></nav>
+  app.innerHTML = `<section class="scr avatar">
+    ${header(t('avatar'), `${got} / ${AVATAR_ITEMS.length} ${t('items')}`)}
     <div class="avstage">${hero()}</div>
     <div class="tabs" role="tablist">${AVATAR_TABS.map(k => `<button role="tab" aria-selected="${k === avTab}" class="${k === avTab ? 'on' : ''}" data-a="avtab" data-v="${k}">${t(k)}</button>`).join('')}</div>
     <div class="avgrid">${items}</div>
+    ${tabbar('avatar')}
   </section>`;
 }
 
@@ -271,7 +310,7 @@ function settings() {
     ${tog('thai', S.thai, t('thai'), t('thaiSub'))}
     ${tog('sfx', S.sfx, t('sound'))}
     <h3 class="sub">${t('voiceSec')}</h3>
-    <div class="set"><div><b>${ttsOff ? t('voiceOff') : TTS ? t('aiVoice') : t('deviceVoice')}</b></div>${ttsOff ? '' : `<button class="ghost sm" data-a="testVoice">🔊 ${t('test')}</button>`}</div>
+    <div class="set"><div><b>${ttsOff ? t('voiceOff') : TTS ? t('aiVoice') : t('deviceVoice')}</b></div>${ttsOff ? '' : `<button class="ghost sm" data-a="testVoice">${ic('sound')} ${t('test')}</button>`}</div>
     ${TTS && !ttsOff ? `<div class="set col"><b>${t('voicePick')}</b><div class="seg voices">${['buttery', 'airy', 'glassy', 'rounded'].map(v => `<button class="${S.voice === v ? 'on' : ''}" data-a="voice" data-v="${v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div></div>` : ''}
     ${tog('autoRead', S.autoRead, t('autoRead'), t('autoReadSub'))}
     <div class="set col"><b>${t('diff')}</b>${diffPicker()}</div>
@@ -345,7 +384,7 @@ function arena(name, art) {
   const z = ZONES[run.zi];
   const title = run.boss ? `${t('boss')} · ${esc(name)}` : `${t('step')} ${run.si + 1} · ${t(run.kind)}`;
   app.innerHTML = `<section class="scr play z-${z.theme} ${run.boss ? 'isboss' : ''}">${petals}
-    <nav class="top"><button class="ibtn" data-a="quit" aria-label="${t('quitYes')}">✕</button><h2>${title}</h2><span class="chip d${S.diff}">${t('d' + S.diff)}</span></nav>
+    <nav class="top"><button class="ibtn" data-a="quit" aria-label="${t('quitYes')}">${ic('close')}</button><h2>${title}</h2><span class="chip d${S.diff}">${t('d' + S.diff)}</span></nav>
     <div class="arena">
       <div class="side me"><div class="sprw">${hero()}</div><div id="pstat"></div></div>
       <div class="vs"><span id="combo"></span></div>
@@ -493,9 +532,9 @@ function showFeedback(fb, c) {
   const sheet = document.createElement('div');
   sheet.className = 'fb';
   sheet.innerHTML = `<div class="card"><h3>${fb.timeout ? t('timeup') : t('bad')}</h3>
-    ${ans ? `<p class="lbl">${t('answer')}</p><div class="ansrow"><p class="ans">${esc(ans)}</p>${sayTxt ? `<button class="say" data-a="say" data-v="${esc(sayTxt)}" aria-label="${t('listen')}">🔊</button>` : ''}</div>` : ''}
+    ${ans ? `<p class="lbl">${t('answer')}</p><div class="ansrow"><p class="ans">${esc(ans)}</p>${sayTxt ? `<button class="say" data-a="say" data-v="${esc(sayTxt)}" aria-label="${t('listen')}">${ic('sound')}</button>` : ''}</div>` : ''}
     ${ex ? `<p class="ex">${esc(ex)}</p>` : ''}
-    <button class="cta" data-a="next">${t('next')} ▸</button></div>`;
+    <button class="cta go" data-a="next">${t('next')}</button></div>`;
   app.appendChild(sheet);
   if (k === 'spell' || k === 'verb' || k === 'vocab') speak(sayTxt);
 }
@@ -531,19 +570,20 @@ function end(win) {
   const nextZone = win && r.boss && ZONES[r.zi + 1];
   app.innerHTML = `<section class="scr result z-${z.theme} ${win ? 'win' : 'lose'}">${petals}
     <div class="res card">
+      ${win ? `<div class="burst ok">${ic('check')}</div>` : `<div class="sad">${r.boss ? ART[z.boss.art]() : ART.imp(z.imp.color)}</div>`}
       <h1>${win ? t('win') : t('lose')}</h1>
-      ${win ? `<div class="bigstars">${stars(st)}</div>` : `<div class="sad">${r.boss ? ART[z.boss.art]() : ART.imp(z.imp.color)}</div>`}
+      ${win ? `<div class="bigstars">${stars(st)}</div>` : ''}
       <div class="gain"><span>+${gained} EXP</span>${up ? `<b class="lvup">${t('levelup')} Lv ${S.lv}</b>` : ''}</div>
       <div class="bar exp"><i style="width:${S.exp / need(S.lv) * 100}%"></i></div>
-      <p class="tally"><span class="okc">✓ ${r.right}</span><span class="badc">✗ ${r.wrong}</span></p>
+      <p class="tally"><span class="okc"><b>${r.right}</b>${t('rightN')}</span><span class="badc"><b>${r.wrong}</b>${t('wrongN')}</span></p>
       ${nextZone ? `<p class="unlock">${t('nextZone')} — ${esc(ZONES[r.zi + 1].name[S.lang])}</p>` : ''}
       ${fresh.map(it => `<div class="reward"><span class="avprev">${hero({ ...S.look, [it.part]: it.id })}</span>
         <div><p class="lbl">${t('newAvatar')}</p><b>${esc(it[S.lang])}</b><small>${t(it.part)}</small></div>
         <button class="ghost sm" data-a="equip" data-v="${it.part}.${it.id}" data-stay="1">${t('equip')}</button></div>`).join('')}
-      ${missed.length ? `<div class="rev"><p class="lbl">${t('review')}</p><ul>${missed.map(m => `<li><button class="say sm" data-a="say" data-v="${esc(m.split(' = ')[0])}" aria-label="${t('listen')}">🔊</button>${esc(m)}</li>`).join('')}</ul></div>` : ''}
+      ${missed.length ? `<div class="rev"><p class="lbl">${t('review')}</p><ul>${missed.map(m => `<li><button class="say sm" data-a="say" data-v="${esc(m.split(' = ')[0])}" aria-label="${t('listen')}">${ic('sound')}</button>${esc(m)}</li>`).join('')}</ul></div>` : ''}
       <div class="row2">
         <button class="ghost" data-a="${r.boss ? 'boss' : 'stage'}" data-v="${r.boss ? r.zi : r.zi + '.' + r.si}">${t('retry')}</button>
-        <button class="cta" data-a="map">${t('toMap')} ▸</button>
+        <button class="cta go" data-a="map">${t('toMap')}</button>
       </div>
     </div></section>`;
   if (fresh.length) setTimeout(() => cutin(`NEW AVATAR!<small>${esc(fresh.map(i => i[S.lang]).join(' · '))}</small>`, 'crit', 1300), up ? 1150 : 300);
@@ -588,10 +628,10 @@ const R = {
     const draw = () => {
       const used = new Set(built.map(x => x.i));
       q.innerHTML = `<p class="help">${t('spellHelp')}</p>
-        <div class="prompt"><button class="say" data-k="say" aria-label="${t('listen')}">🔊</button><div><i>${esc(w[1])}</i> ${S.thai ? `<b>${esc(w[2])}</b><small>${esc(w[3])}</small>` : `<b class="def">${esc(w[3])}</b>`}</div></div>
+        <div class="prompt"><button class="say" data-k="say" aria-label="${t('listen')}">${ic('sound')}</button><div><i>${esc(w[1])}</i> ${S.thai ? `<b>${esc(w[2])}</b><small>${esc(w[3])}</small>` : `<b class="def">${esc(w[3])}</b>`}</div></div>
         <div class="slots">${word.split('').map((_, i) => `<span class="${built[i] ? 'f' : ''}">${built[i] ? esc(built[i].c) : ''}</span>`).join('')}</div>
         <div class="keys">${tiles.map(x => `<button class="key" data-k="${x.i}" ${used.has(x.i) ? 'disabled' : ''}>${esc(x.c)}</button>`).join('')}</div>
-        <div class="row2"><button class="ghost" data-k="undo">⌫ ${t('undo')}</button></div>`;
+        <div class="row2"><button class="ghost" data-k="undo">${ic('undo')} ${t('undo')}</button></div>`;
     };
     draw();
     q.onclick = e => {
@@ -703,7 +743,7 @@ const A = {
   avtab(v) { avTab = v; avatar(); },
   equip(v, b) {
     const [part, id] = v.split('.'); S.look[part] = id; save(); SFX.tap();
-    if (b.dataset.stay) { b.textContent = '✓ ' + t('equipped'); b.disabled = true; } else avatar();
+    if (b.dataset.stay) { b.textContent = t('equipped'); b.disabled = true; } else avatar();
   },
   voice(v) { S.voice = v; save(); settings(); speak('Hello, demon slayer!', true); },
   autoRead() { S.autoRead = !S.autoRead; save(); settings(); },

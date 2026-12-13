@@ -1,87 +1,89 @@
 ---
 name: team-ui
-description: Anime-style UI guide for TOEIC Demon Slayer. Use whenever adding or changing any screen, component, zone, boss, character art, animation or color in this game (index.html, css/style.css, js/art.js, js/game.js), so new work matches the existing look — e.g. building phase 2 Listening zones, a new mini-game, a new boss, or restyling a screen.
+description: UI style guide for TOEIC Demon Slayer — clean light app UI (navy + lime, Plus Jakarta Sans + Anuphan) with anime SVG characters. Use whenever adding or changing any screen, component, zone, boss, character art, avatar item, animation, color or font in this game (index.html, css/style.css, js/art.js, js/game.js), so new work matches the existing look — e.g. building phase 2 Listening zones, a new mini-game, a new boss, or restyling a screen.
 ---
 
-# TOEIC Demon Slayer — Anime UI style
+# TOEIC Demon Slayer — UI style
 
-The game is a mobile-first, night-time anime RPG: deep indigo sky, sakura-pink energy, cyan magic, gold rewards. Every new screen must feel like part of the same game. Read `css/style.css` and `js/art.js` before adding anything; reuse existing classes before writing new ones.
+The UI looks like a polished modern shopping/finance app: light grey-white background, white rounded cards with soft shadows, deep **navy** as the main colour and **lime** as the accent. The game feel comes from the anime SVG characters, battle effects and rewards, not from a dark theme. Read `css/style.css` and `js/art.js` before adding anything; reuse existing classes before writing new ones.
 
-## 1. Color tokens (defined in `:root`, never hard-code new hues)
+## 1. Color tokens (`:root` in `css/style.css`; never hard-code new hues in UI)
 
 | Token | Value | Use |
 |---|---|---|
-| `--bg` | `#120b2e` | App background (night indigo) |
-| `--bg2` / `--panel` | `#1d1250` / `#22175c` | Cards, tiles, option buttons |
-| `--line` | `#3b2d86` | 2px borders on cards/buttons |
-| `--ink` / `--mute` | `#f5f1ff` / `#b9addf` | Text / secondary text |
-| `--pink` | `#ff4f9a` | Primary action, hero scarf, selection energy |
-| `--cyan` | `#38e1ff` | Magic, hints, Thai helper text, timer, MP |
-| `--gold` | `#ffcf3f` | Stars, level, rewards, crowns |
-| `--ok` / `--bad` | `#4ee59a` / `#ff4d6d` | Correct / wrong, player HP / enemy HP, hearts |
+| `--bg` | `#f4f6fa` | Screen background |
+| `--card` / `--soft` / `--line` | `#fff` / `#eef2f7` / `#e5eaf1` | Cards; soft fills (chips, icon tiles, empty bars); hairlines |
+| `--navy` / `--navy2` | `#13294b` / `#1e3d6e` | Primary buttons, headings, selected chips/tabs, banners, player card |
+| `--ink` / `--mute` / `--faint` | `#13294b` / `#6b7891` / `#a5afc0` | Text / secondary / disabled & inactive tab |
+| `--lime` / `--lime-d` / `--lime-soft` | `#c6ef3a` / `#8cc21a` / `#eefad2` | Accent: arrow circle on buttons, badges, cleared nodes, EXP bar, success circle, rewards |
+| `--ok` / `--bad` (+ `-soft`) | `#22b26b` / `#ef4462` | Correct / wrong, HP bars, hearts |
+| `--gold` | `#ffb627` | Stars only |
+| `--blue` | `#2463eb` | MP, focus ring |
 
-- Theme is always dark (`color-scheme: dark`); there is no light mode.
-- Difficulty colors: easy = `--ok`, normal = `--gold`, hard = `--bad` (classes `.d1 .d2 .d3`).
-- Each zone gets its own gradient class `.z-<theme>` (e.g. `.z-forest` teal-green, `.z-crypt` purple). A new zone adds one `.z-*` rule for the map card and one `.play.z-*` background color; keep it dark with a soft radial glow at the top.
+- Light theme only (`color-scheme: light`).
+- Difficulty chips: `.d1` lime-soft, `.d2` warm yellow, `.d3` red-soft.
+- Each zone tints its map card top and arena floor: `.z-<theme>` (forest = pale lime, crypt = pale lavender). A new zone adds both rules with a very pale tint.
 
 ## 2. Typography
 
-- `--font`: **Kanit** (400/500/700/800, italic 800) for all Thai and English text.
-- `--pop`: **Bangers** for anime "shout" text only: logo, Lv, damage numbers, CRITICAL / COMBO / LEVEL UP, result titles, spelling letters. Never for sentences or Thai.
-- Zone titles: Kanit 800 italic. Questions: 20px, line-height 1.45. Nothing below 12px.
+- One family stack: `--font: 'Plus Jakarta Sans', 'Anuphan', system-ui` (Latin in Plus Jakarta Sans, Thai falls to Anuphan). Loaded from Google Fonts in `index.html`.
+- Weights: 800 for big titles/numbers (Lv, greeting name, result title, CRITICAL), 700 for headings and buttons, 600 for labels/chips, 400–500 body.
+- Sizes: screen title 19px (centered) or 24px (left, map), greeting 32px, question 20px, body 16px, labels 13px, nothing below 12px.
+- No comic/display fonts.
 
-## 3. Layout rules
+## 3. Layout
 
-- App column `max-width: 520px`, centered; screens are `.scr` (flex column, gap 14px, safe-area padding).
-- Overlays (`.modal`, `.fb`, `.cutin`) are appended to `#app`, not to `.scr`, and use `position: fixed; max-width: 520px; margin: 0 auto` (`.scr > *` forces `position: relative`, and `.shake` transforms break fixed children).
-- Tap targets ≥ 44px; primary buttons 54px tall. Bottom sheets slide up (`@keyframes up`).
-- Play screen order, top to bottom: `.top` nav → `.arena` (hero left, VS/combo center, enemy right) → `.timer` → `.skills` (boss only) → `#q` question area.
+- App column `max-width: 520px`. Screens are `.scr` (flex column, gap 14px, 18px side padding). A soft lime glow sits in the top-left corner (`.scr::before`).
+- Header: `.top` — round white back button (`.ibtn` with `ic('back')`), centered title with optional small subtitle, right action or an invisible spacer. Use `header(title, sub)` in `game.js`.
+- Main screens (home, map, avatar, book) end with `tabbar(active)`: fixed white bottom bar, outline icons, active item navy with a lime underline.
+- Overlays (`.modal`, `.fb`, `.cutin`) are appended to `#app` and are `position: fixed; max-width: 520px; margin: 0 auto`. Sheets are white, top corners 26px, slide up.
+- Tap targets ≥ 44px; primary buttons 56px.
 
-## 4. Components (reuse these classes)
+## 4. Components
 
-- `.cta`: pink gradient pill with a 4px darker "press" shadow; moves down 3px on `:active`.
-- `.ghost`: transparent with a 2px `--line` border. `.danger`: red-tinted.
-- `.card`: purple gradient, 2px border, 20px radius, deep shadow.
-- `.opt`: answer button with an A–D badge; gets `.ok`, `.bad` (+shake) or `.gone` (removed by 50/50).
-- `.tile` (match), `.key` (spelling letters, Bangers, raised), `.chip-w` (word chips).
-- `.bar` + `<i>`: HP/EXP/MP bars; the fill colour depends on the bar's class (`.exp`, `.hp.foe`, `.hp.me`, `.mp`).
-- `.chip`: small rounded label; `.orb`: map stage node (pink → gold when cleared, pulses when current).
-- Stars: `★` in `.st` / `.bigstars`, gold with glow when earned.
+- `.cta` navy pill; add `.go` for the lime circle arrow on the right (forward actions: start, next, back to map). Plain `.cta` for close/confirm.
+- `.ghost` white pill with navy outline (secondary). `.danger` red-soft pill.
+- Cards: white, radius 18–24px, `--shadow` (`0 6px 22px rgba(19,41,75,.07)`), no visible border unless selected (selected = 1.5px `--lime-d` border + `#fbfef3` fill).
+- Option list rows with radio (`.dbtn`): icon tile left, title + small text, radio right (selected radio = lime ring around navy dot).
+- `.chip` / `.tabs button` / `.seg button`: pills; selected = navy fill + white text.
+- `.badge`: lime pill with navy text ("Best price" style) — boss label, equipped, etc.
+- `.opt`: answer card with a round letter badge; `.ok` green-soft, `.bad` red-soft (+shake), `.gone` faded.
+- Navy banner (`.banner`, `.pcard`): navy gradient card with a darker circle shape, white text, lime highlight word and a lime circle arrow.
+- Icons: inline SVG via `ic(name)` from the `IC` set in `game.js` (24px grid, 2px stroke, round caps, `currentColor`). Add new icons there. No emoji as icons.
 
 ## 5. Character art (`js/art.js`)
 
-All characters are inline SVG functions in `ART` — no image files, no emoji as characters.
+All characters are inline SVG in `ART` — no image files.
 
-- **Style:** chibi anime. Big head (~45% of height), huge eyes with a gradient iris, dark pupil and **two white highlights** (one large upper-left, one small lower-right), thick upper lash line, pink blush ovals, tiny mouth.
-- **Hero:** navy spiky hair, pink headband and scarf, glowing blue sword. Keep this design; don't redraw the hero. It is customizable: always draw it with `hero(look)` / `ART.hero(look)` (look = `{hair, eyes, scarf, acc, weapon}`), colour sets in `ART.parts`, unlockable items in `AVATAR_ITEMS` (`js/data.js`). A new avatar item adds its drawing to `ART.hero` (back or front layer), an entry in `AVATAR_ITEMS` with a `how` unlock rule, and names in Thai and English. Gradient ids are numbered per call (`hI${n}`), so many heroes can be on one screen.
-- **Enemies:** cute-menacing. Angry slanted brows, red or glowing eyes with a highlight, small white fangs, horns or crown. Minor enemies reuse `ART.imp(color)` with the zone color. Bosses are 140×140 viewBox with a radial **aura** gradient behind them in the zone's color, and one signature prop (crown, runes, mirror…).
-- Use a unique gradient `id` prefix per character (`hIris`, `gAura`, `rAura`…) to avoid SVG id clashes.
-- Shapes: flat fills + one highlight shape; outlines only where needed (`stroke-width` 1–2.6).
+- Chibi anime style: big head, huge eyes with gradient iris, dark pupil and two white highlights, lash line, pink blush, tiny mouth.
+- Hero: always draw with `hero(look)` / `ART.hero(look)` (`look = {hair, eyes, scarf, acc, weapon}`); colour sets in `ART.parts`, unlockable items in `AVATAR_ITEMS` (`js/data.js`). A new avatar item = drawing in `ART.hero` (back or front layer) + `AVATAR_ITEMS` entry with a `how` rule + Thai/English names. Gradient ids are numbered per call (`hI${n}`).
+- Enemies: cute-menacing (slanted brows, glowing eyes, small fangs, horns/crown). Minor enemies reuse `ART.imp(color)`; bosses are 140×140 with a radial aura in the zone colour and one signature prop.
+- On the light UI, characters sit on white cards with a pale tinted floor and a soft drop shadow.
 
 ## 6. Motion & effects
 
-- Hit: `slash()` (cyan streak) + hero `.lunge` + enemy `.struck` + `popup('HIT!')`.
-- Crit (answer in first 40% of time): gold `popup` + `cutin('CRITICAL!!','crit')` — a diagonal (-8°) striped pink banner that slides across.
-- Hurt: `.shake` on the screen + red flash + enemy `.rage`.
-- Boss intro: `cutin(..., 'intro', 1300)` dark banner with red border, gold subtitle.
-- Idle: characters `bob`; sakura `.petals` fall on title, play and result screens.
-- Everything must stop under `prefers-reduced-motion` (already handled globally — keep new animations as CSS keyframes so it applies).
+- Hit: `slash()` (lime→navy streak) + hero `.lunge` + enemy `.struck` + `popup('HIT!')` (navy text).
+- Crit: lime pill `popup` + `cutin('CRITICAL!!','crit')` — navy band with lime italic text and lime outline, rotated -6°.
+- Hurt: `.shake` + enemy `.rage`; damage numbers in `--bad`.
+- Boss intro: `cutin(..., 'intro', 1300)` navy band with red outline.
+- Win result: lime-soft circle with navy check and two lime rays (`.burst`), gold stars, lime "+EXP" pill.
+- Idle `bob` on characters. All motion must stop under `prefers-reduced-motion` (handled globally — use CSS keyframes).
 
 ## 7. Voice
 
-- Speak words through `speak(text, manual)` only. It uses the Claude AI voice (`tts` capability) and falls back to the device voice when the AI voice is not offered; it never speaks after the viewer turned reading aloud off (`not_granted`).
-- Pass `manual = true` for 🔊 buttons; automatic reading respects the "auto read" setting. Every 🔊 uses the `.say` class so it hides when reading aloud is off.
+- Speak words only through `speak(text, manual)`: Claude AI voice (`tts` capability) first, device voice as fallback; never speaks after the viewer turned reading aloud off.
+- `manual = true` for speaker buttons; automatic reading respects the auto-read setting. Speaker buttons use `.say` with `ic('sound')` so they hide when reading aloud is off.
 
 ## 8. Text & language
 
-- All UI strings go in both `TX.th` and `TX.en` in `game.js`, read via `t(key)`. No hard-coded UI text.
-- Thai helper content (meanings, translations, explanations) shows only when `S.thai` is on; when it is off, show the English definition/explanation instead. Never show Thai as the only way to understand a question.
-- Feedback tone: short and encouraging ("Not quite", "ยังไม่ถูก"), never scolding.
+- All UI strings live in both `TX.th` and `TX.en` in `game.js`, read via `t(key)`.
+- Thai helper content shows only when `S.thai` is on; otherwise show the English definition/explanation. Never make Thai the only way to understand a question.
+- Feedback tone: short and encouraging ("Not quite", "ยังไม่ถูก").
 
 ## 9. Checklist before finishing a UI change
 
-1. Uses existing tokens/classes; no new hex colors except a zone theme color.
-2. Strings added to both languages; Thai toggle respected.
-3. Looks right at 390×844 (iPhone) — take a Playwright screenshot of the new screen, including the feedback sheet and a modal if touched.
-4. No console errors; overlays appear above the play screen.
-5. Escaped any data inserted into HTML with `esc()`.
+1. Uses tokens/classes above; no new UI colours or fonts.
+2. Strings added in both languages; Thai toggle respected.
+3. Screenshot at 390×844 (Playwright, iPhone 13) of every touched screen, including sheets/modals; text must not wrap awkwardly inside pills/buttons.
+4. No console errors; overlays sit above the screen and the tab bar.
+5. Data inserted into HTML goes through `esc()`.
