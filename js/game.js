@@ -1,0 +1,657 @@
+{
+// ---------- Save ----------
+const KEY = 'toeic-demon-slayer-v1';
+const DEF = { lv: 1, exp: 0, clears: {}, diff: 2, lang: 'th', thai: true, sfx: true, words: {} };
+let S;
+try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = { ...DEF }; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
+
+// ---------- Text ----------
+const TX = {
+  th: {
+    tagline: 'ฝึก TOEIC · ปราบปีศาจ', start: 'เริ่มผจญภัย', cont: 'ผจญภัยต่อ', diff: 'ระดับความยาก',
+    d1: 'ง่าย', d2: 'กลาง', d3: 'ยาก', d1s: 'เวลา 30 วิ · ♥5', d2s: 'เวลา 20 วิ · ♥4', d3s: 'เวลา 12 วิ · ♥3',
+    settings: 'ตั้งค่า', lang: 'ภาษาเมนู', thai: 'คำแปลและคำอธิบายภาษาไทย', thaiSub: 'ปิดเพื่อฝึกแบบอังกฤษล้วน',
+    on: 'เปิด', off: 'ปิด', sound: 'เสียงเอฟเฟกต์', reset: 'ล้างข้อมูลทั้งหมด', resetAsk: 'ลบความคืบหน้าทั้งหมด?', close: 'ปิด',
+    book: 'คลังคำศัพท์', boss: 'บอส', soon: 'เร็วๆ นี้', home: 'หน้าแรก',
+    match: 'จับคู่คำศัพท์', spell: 'สะกดคำ', order: 'เรียงประโยค', verb: 'กริยา 3 ช่อง', pos: 'ชนิดของคำ',
+    vocab: 'ศึกคำศัพท์', part5: 'ศึก Part 5',
+    matchHelp: 'แตะคำศัพท์ แล้วแตะความหมายที่คู่กัน', spellHelp: 'แตะตัวอักษรเพื่อสะกดคำให้ถูก',
+    orderHelp: 'แตะคำเพื่อเรียงเป็นประโยค', verbHelp: 'เลือกช่อง 2 แล้วเลือกช่อง 3', posHelp: 'เลือกคำที่เติมในช่องว่างได้ถูกต้อง',
+    vocabHelp: 'คำใดมีความหมายนี้?', part5Help: 'เลือกคำตอบที่ถูกต้อง',
+    check: 'ตรวจคำตอบ', next: 'ต่อไป', ok: 'ถูกต้อง!', bad: 'ยังไม่ถูก', timeup: 'หมดเวลา!', answer: 'คำตอบ',
+    win: 'ชนะ!', lose: 'พ่ายแพ้...', retry: 'ลองอีกครั้ง', toMap: 'กลับแผนที่', levelup: 'เลเวลอัพ!', review: 'ควรทบทวน',
+    quitAsk: 'ออกจากการต่อสู้?', quitYes: 'ออก', quitNo: 'สู้ต่อ',
+    empty: 'ยังไม่มีคำศัพท์ — เล่นด่านเพื่อเก็บคำเข้าคลัง', seen: 'เจอ', miss: 'ผิด',
+    heal: 'ฟื้นพลัง', cut: 'ตัดตัวเลือก', bossLock: 'ผ่านด่านเล็กให้ครบเพื่อเปิดประตูบอส',
+    clear: 'ผ่าน', undo: 'ลบ', listen: 'ฟัง', step: 'ด่าน', words: 'คำ',
+    nextZone: 'โซนถัดไปเปิดแล้ว!', bossIntro: 'ศึกบอส', defeat: 'ปราบ',
+  },
+  en: {
+    tagline: 'TOEIC training · Demon hunting', start: 'Start adventure', cont: 'Continue', diff: 'Difficulty',
+    d1: 'Easy', d2: 'Normal', d3: 'Hard', d1s: '30s · ♥5', d2s: '20s · ♥4', d3s: '12s · ♥3',
+    settings: 'Settings', lang: 'Menu language', thai: 'Thai translations & explanations', thaiSub: 'Turn off for English-only practice',
+    on: 'On', off: 'Off', sound: 'Sound effects', reset: 'Reset all progress', resetAsk: 'Delete all progress?', close: 'Close',
+    book: 'Word book', boss: 'Boss', soon: 'Coming soon', home: 'Home',
+    match: 'Word match', spell: 'Spelling', order: 'Sentence order', verb: 'Verb forms', pos: 'Word forms',
+    vocab: 'Vocabulary duel', part5: 'Part 5 duel',
+    matchHelp: 'Tap a word, then tap its meaning', spellHelp: 'Tap the letters to spell the word',
+    orderHelp: 'Tap the words to build the sentence', verbHelp: 'Pick the past form, then the past participle', posHelp: 'Choose the word that fits the blank',
+    vocabHelp: 'Which word has this meaning?', part5Help: 'Choose the correct answer',
+    check: 'Check', next: 'Next', ok: 'Correct!', bad: 'Not quite', timeup: 'Time\'s up!', answer: 'Answer',
+    win: 'Victory!', lose: 'Defeated...', retry: 'Try again', toMap: 'Back to map', levelup: 'Level up!', review: 'Review',
+    quitAsk: 'Leave this battle?', quitYes: 'Leave', quitNo: 'Keep fighting',
+    empty: 'No words yet — play stages to collect them', seen: 'seen', miss: 'missed',
+    heal: 'Heal', cut: '50 / 50', bossLock: 'Clear every stage to open the boss gate',
+    clear: 'Clear', undo: 'Undo', listen: 'Listen', step: 'Stage', words: 'words',
+    nextZone: 'A new zone is open!', bossIntro: 'Boss battle', defeat: 'Defeat',
+  },
+};
+const t = k => TX[S.lang][k] ?? k;
+const DIFF = {
+  1: { time: 30, hearts: 5, hit: 0.7, hp: 0.8, mult: 1, rate: 0.8 },
+  2: { time: 20, hearts: 4, hit: 1, hp: 1, mult: 1.5, rate: 0.95 },
+  3: { time: 12, hearts: 3, hit: 1.5, hp: 1.3, mult: 2, rate: 1.05 },
+};
+const GLYPH = { match: '⇄', spell: 'Aa', order: '≡', verb: 'V³', pos: 'n·v' };
+
+// ---------- Helpers ----------
+const $ = s => document.querySelector(s);
+const app = $('#app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const sample = (a, n) => shuffle(a).slice(0, n);
+const need = lv => 40 + lv * 30;
+const atk = () => 12 + S.lv * 3;
+const maxHp = () => 90 + S.lv * 15;
+const pool = (obj, zi) => { const d = S.diff; let p = obj[d].slice(); if (zi > 0 && d < 3) p = p.concat(obj[d + 1]); return p; };
+const allVocab = Object.values(VOCAB).flat();
+const vocabMap = Object.fromEntries(allVocab.map(w => [w[0], w]));
+const sid = (zi, si) => `${ZONES[zi].id}-${si}`;
+const bid = zi => `${ZONES[zi].id}-boss`;
+const cleared = id => (S.clears[id] || 0) > 0;
+const zoneOpen = zi => zi === 0 || cleared(bid(zi - 1));
+const stageOpen = (zi, si) => zoneOpen(zi) && (si === 0 || cleared(sid(zi, si - 1)));
+const bossOpen = zi => zoneOpen(zi) && ZONES[zi].stages.every((_, i) => cleared(sid(zi, i)));
+const stars = n => [1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}">★</i>`).join('');
+
+// ---------- Sound ----------
+let ac;
+function tone(f, d = 0.12, type = 'sine', v = 0.12, delay = 0) {
+  if (!S.sfx) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + delay;
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
+    o.connect(g).connect(ac.destination); o.start(t0); o.stop(t0 + d);
+  } catch (e) {}
+}
+const SFX = {
+  ok: () => { tone(660, .1, 'triangle'); tone(990, .16, 'triangle', .12, .08); },
+  bad: () => { tone(180, .25, 'sawtooth', .08); },
+  hit: () => { tone(120, .12, 'square', .1); tone(80, .2, 'sawtooth', .08, .04); },
+  crit: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, .12, 'square', .07, i * .05)); },
+  up: () => { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .18, 'triangle', .1, i * .09)); },
+  tap: () => tone(880, .05, 'sine', .05),
+};
+function speak(text) {
+  try {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US'; u.rate = DIFF[S.diff].rate;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+// ---------- Screens ----------
+let run = null, timerId = 0;
+const petals = `<div class="petals" aria-hidden="true">${Array.from({ length: 10 }, (_, i) => `<span style="--x:${(i * 37) % 100}%;--d:${6 + (i % 4) * 2}s;--w:${-i * 1.3}s"></span>`).join('')}</div>`;
+
+function playerCard() {
+  const p = Math.min(100, S.exp / need(S.lv) * 100);
+  return `<div class="pcard">
+    <div class="pava">${ART.hero()}</div>
+    <div class="pinfo">
+      <div class="prow"><b>Lv ${S.lv}</b><span>ATK ${atk()} · HP ${maxHp()}</span></div>
+      <div class="bar exp"><i style="width:${p}%"></i></div>
+      <small>EXP ${S.exp} / ${need(S.lv)}</small>
+    </div>
+    <button class="ibtn" data-a="settings" aria-label="${t('settings')}">⚙</button>
+  </div>`;
+}
+
+function diffPicker() {
+  return `<div class="diffs" role="radiogroup" aria-label="${t('diff')}">${[1, 2, 3].map(d =>
+    `<button role="radio" aria-checked="${S.diff === d}" class="dbtn d${d} ${S.diff === d ? 'on' : ''}" data-a="diff" data-v="${d}"><b>${t('d' + d)}</b><small>${t('d' + d + 's')}</small></button>`).join('')}</div>`;
+}
+
+function title() {
+  stopTimer(); run = null;
+  const started = Object.keys(S.clears).length > 0 || S.exp > 0 || S.lv > 1;
+  app.innerHTML = `<section class="scr title">${petals}
+    <div class="moon"></div>
+    <header class="logo"><small>TOEIC</small><h1>Demon<br>Slayer</h1><p>${t('tagline')}</p></header>
+    <div class="stage-hero">${ART.hero()}<div class="foe">${ART.goblin()}</div></div>
+    <div class="panel">
+      <p class="lbl">${t('diff')}</p>${diffPicker()}
+      <button class="cta" data-a="map">${started ? t('cont') : t('start')} ▸</button>
+      <div class="row2"><button class="ghost" data-a="book">${t('book')}</button><button class="ghost" data-a="settings">${t('settings')}</button></div>
+    </div></section>`;
+}
+
+function map() {
+  stopTimer(); run = null;
+  const zones = ZONES.map((z, zi) => {
+    const open = zoneOpen(zi);
+    const nodes = z.stages.map((k, si) => {
+      const id = sid(zi, si), on = stageOpen(zi, si), c = S.clears[id] || 0;
+      const pos = ['l', 'c', 'r', 'c'][si % 4];
+      return `<button class="node ${pos} ${on ? '' : 'lock'} ${c ? 'done' : ''}" ${on ? `data-a="stage" data-v="${zi}.${si}"` : 'disabled'}>
+        <span class="orb">${on ? GLYPH[k] : '🔒'}</span><span class="nm">${si + 1}. ${t(k)}</span><span class="st">${stars(c)}</span></button>`;
+    }).join('');
+    const bo = bossOpen(zi), bc = S.clears[bid(zi)] || 0;
+    return `<section class="zone z-${z.theme} ${open ? '' : 'closed'}">
+      <header><small>${esc(z.topic)}</small><h2>${esc(z.name[S.lang])}</h2></header>
+      <div class="path">${nodes}
+        <button class="bossnode ${bo ? '' : 'lock'} ${bc ? 'done' : ''}" ${bo ? `data-a="boss" data-v="${zi}"` : 'disabled'}>
+          <span class="bart">${ART[z.boss.art]()}</span>
+          <span class="nm">${t('boss')} · ${esc(z.boss.name)}</span>
+          <span class="st">${bo ? stars(bc) : `<em>${t('bossLock')}</em>`}</span>
+        </button>
+      </div></section>`;
+  }).join('');
+  const locked = LOCKED.map(z => `<li><span class="lk">🔒</span><div><b>${esc(z[S.lang])}</b><small>${esc(z.topic)} · ${t('boss')} ${esc(z.boss)}</small></div><em>${t('soon')}</em></li>`).join('');
+  app.innerHTML = `<section class="scr map">
+    <nav class="top"><button class="ibtn" data-a="title" aria-label="${t('home')}">⌂</button><span class="chip d${S.diff}">${t('d' + S.diff)}</span><button class="ghost sm" data-a="book">${t('book')}</button></nav>
+    ${playerCard()}
+    ${zones}
+    <section class="zone future"><header><h2>${S.lang === 'th' ? 'ดินแดนถัดไป' : 'Lands beyond'}</h2></header><ul class="locked">${locked}</ul></section>
+  </section>`;
+  const cur = app.querySelector('.node:not(.lock):not(.done), .bossnode:not(.lock):not(.done)');
+  if (cur) { cur.classList.add('cur'); setTimeout(() => cur.scrollIntoView({ block: 'center', behavior: 'smooth' }), 60); }
+}
+
+function book() {
+  stopTimer(); run = null;
+  const list = Object.entries(S.words).filter(([w]) => vocabMap[w]).sort((a, b) => b[1][1] - a[1][1] || a[0].localeCompare(b[0]));
+  const rows = list.map(([w, [seen, miss]]) => {
+    const v = vocabMap[w];
+    return `<li class="${miss ? 'weak' : ''}"><button class="say" data-a="say" data-v="${esc(w)}" aria-label="${t('listen')} ${esc(w)}">🔊</button>
+      <div><b>${esc(w)}</b> <i>${esc(v[1])}</i><small>${S.thai ? esc(v[2]) + ' · ' : ''}${esc(v[3])}</small></div>
+      <span class="cnt">${t('seen')} ${seen}${miss ? `<br><em>${t('miss')} ${miss}</em>` : ''}</span></li>`;
+  }).join('');
+  app.innerHTML = `<section class="scr book">
+    <nav class="top"><button class="ibtn" data-a="map" aria-label="${t('toMap')}">‹</button><h2>${t('book')}</h2><span class="chip">${list.length} ${t('words')}</span></nav>
+    ${list.length ? `<ul class="words">${rows}</ul>` : `<p class="empty">${t('empty')}</p>`}
+  </section>`;
+}
+
+function settings() {
+  const tog = (a, v, lbl, sub) => `<div class="set"><div><b>${lbl}</b>${sub ? `<small>${sub}</small>` : ''}</div>
+    <button class="tog ${v ? 'on' : ''}" role="switch" aria-checked="${!!v}" data-a="${a}"><i></i><span>${v ? t('on') : t('off')}</span></button></div>`;
+  modal(`<h2>${t('settings')}</h2>
+    <div class="set"><div><b>${t('lang')}</b></div><div class="seg"><button class="${S.lang === 'th' ? 'on' : ''}" data-a="lang" data-v="th">ไทย</button><button class="${S.lang === 'en' ? 'on' : ''}" data-a="lang" data-v="en">EN</button></div></div>
+    ${tog('thai', S.thai, t('thai'), t('thaiSub'))}
+    ${tog('sfx', S.sfx, t('sound'))}
+    <div class="set col"><b>${t('diff')}</b>${diffPicker()}</div>
+    <button class="danger" data-a="reset">${t('reset')}</button>
+    <button class="cta" data-a="closeModal">${t('close')}</button>`);
+}
+
+function modal(html) {
+  closeModal();
+  const m = document.createElement('div');
+  m.className = 'modal'; m.innerHTML = `<div class="sheet card" role="dialog" aria-modal="true">${html}</div>`;
+  m.addEventListener('click', e => { if (e.target === m) closeModal(); });
+  app.appendChild(m);
+}
+function closeModal() { app.querySelectorAll('.modal').forEach(m => m.remove()); }
+function refresh() {
+  const scr = app.querySelector('.scr');
+  if (!scr) return;
+  if (scr.classList.contains('title')) title();
+  else if (scr.classList.contains('map')) map();
+  else if (scr.classList.contains('book')) book();
+}
+
+// ---------- Battle engine ----------
+function startStage(zi, si) {
+  const z = ZONES[zi], kind = z.stages[si], d = DIFF[S.diff];
+  const rounds = kind === 'match' ? 2 : 5 + Math.floor(si / 2);
+  const extra = d.hearts + 1;
+  let items;
+  if (kind === 'match') items = Array.from({ length: rounds + extra }, () => sample(pool(VOCAB, zi), S.diff + 3));
+  else if (kind === 'spell') items = sample(pool(VOCAB, zi).filter(w => w[0].length <= 12), rounds + extra);
+  else if (kind === 'order') items = sample(pool(ORDER, zi), rounds + extra);
+  else if (kind === 'verb') items = sample(pool(VERBS, zi), rounds + extra);
+  else items = sample(pool(POS, zi), rounds + extra);
+  run = { boss: false, zi, si, id: sid(zi, si), kind, items, i: 0, emax: rounds, ehp: rounds, hearts: d.hearts, hmax: d.hearts, right: 0, wrong: 0, missed: [], combo: 0 };
+  arena(z.imp.name, ART.imp(z.imp.color));
+  round();
+}
+
+function startBoss(zi) {
+  const z = ZONES[zi], d = DIFF[S.diff];
+  const hp = Math.round(z.boss.hp * d.hp);
+  run = { boss: true, zi, id: bid(zi), kind: z.boss.kind, items: bossItems(zi), i: 0, emax: hp, ehp: hp, php: maxHp(), pmax: maxHp(), mp: 0, right: 0, wrong: 0, missed: [], combo: 0 };
+  arena(z.boss.name, ART[z.boss.art]());
+  cutin(`<small>${t('bossIntro')}</small><b>${esc(z.boss.name)}</b>`, 'intro', 1300);
+  setTimeout(round, 1350);
+}
+
+function bossItems(zi) {
+  if (ZONES[zi].boss.kind === 'part5') {
+    return shuffle(pool(PART5, zi).concat(sample(pool(POS, zi), 6))).map(q => ({ q: q[0], opts: q[1], a: q[2], th: q[3], en: q[4] }));
+  }
+  // vocab boss: weak words first
+  const p = pool(VOCAB, zi);
+  const weak = shuffle(p.filter(w => (S.words[w[0]] || [0, 0])[1] > 0));
+  const rest = shuffle(p.filter(w => !weak.includes(w)));
+  return weak.concat(rest).map(w => {
+    const others = sample(p.filter(x => x !== w && x[1] === w[1]), 3);
+    while (others.length < 3) others.push(sample(p.filter(x => x !== w && !others.includes(x)), 1)[0]);
+    const opts = shuffle([w, ...others]);
+    return {
+      q: `“${w[3]}”` + (S.thai ? `<span class="th">${esc(w[2])}</span>` : ''), html: true,
+      opts: opts.map(o => o[0]), a: opts.indexOf(w), word: w[0],
+      th: `${w[0]} (${w[1]}) = ${w[2]}`, en: `${w[0]} (${w[1]}): ${w[3]}`,
+    };
+  });
+}
+
+function arena(name, art) {
+  const z = ZONES[run.zi];
+  const title = run.boss ? `${t('boss')} · ${esc(name)}` : `${t('step')} ${run.si + 1} · ${t(run.kind)}`;
+  app.innerHTML = `<section class="scr play z-${z.theme} ${run.boss ? 'isboss' : ''}">${petals}
+    <nav class="top"><button class="ibtn" data-a="quit" aria-label="${t('quitYes')}">✕</button><h2>${title}</h2><span class="chip d${S.diff}">${t('d' + S.diff)}</span></nav>
+    <div class="arena">
+      <div class="side me"><div class="sprw">${ART.hero()}</div><div id="pstat"></div></div>
+      <div class="vs"><span id="combo"></span></div>
+      <div class="side foe"><div class="sprw" id="foe">${art}</div><div class="ename">${esc(name)}</div><div class="bar hp foe"><i id="ehp"></i></div></div>
+      <div id="fx"></div>
+    </div>
+    <div class="timer"><i id="tbar"></i></div>
+    ${run.boss ? `<div class="skills"><button class="skill" data-a="skill" data-v="cut" id="sk-cut">${t('cut')} <small>30 MP</small></button><div class="bar mp"><i id="mpb"></i></div><button class="skill" data-a="skill" data-v="heal" id="sk-heal">${t('heal')} <small>40 MP</small></button></div>` : ''}
+    <div id="q" class="q"></div>
+  </section>`;
+  hud();
+}
+
+function hud() {
+  $('#ehp').style.width = (run.ehp / run.emax * 100) + '%';
+  if (run.boss) {
+    $('#pstat').innerHTML = `<div class="bar hp me"><i style="width:${run.php / run.pmax * 100}%"></i></div><small>HP ${run.php}/${run.pmax}</small>`;
+    $('#mpb').style.width = run.mp + '%';
+    $('#sk-cut').disabled = run.mp < 30 || run.cut;
+    $('#sk-heal').disabled = run.mp < 40 || run.php >= run.pmax;
+  } else {
+    $('#pstat').innerHTML = `<div class="hearts">${Array.from({ length: run.hmax }, (_, i) => `<i class="${i < run.hearts ? 'on' : ''}">♥</i>`).join('')}</div>`;
+  }
+  $('#combo').innerHTML = run.combo >= 2 ? `<b>${run.combo}</b>COMBO` : 'VS';
+}
+
+function round() {
+  if (!run) return;
+  run.lock = false; run.cut = false;
+  if (run.i >= run.items.length) { if (run.boss) { run.items = bossItems(run.zi); run.i = 0; } else return end(false); }
+  const item = run.items[run.i++];
+  run.cur = item;
+  const q = $('#q'); q.onclick = null;
+  const k = run.kind, base = DIFF[S.diff].time;
+  const f = { match: 2.5, spell: 1.6, order: 1.8, verb: 1.5, pos: 1, vocab: 1, part5: 1.25 }[k];
+  R[k === 'pos' || k === 'vocab' || k === 'part5' ? 'mc' : k](item, q);
+  q.classList.remove('in'); void q.offsetWidth; q.classList.add('in');
+  if (run.boss) { $('#sk-cut').disabled = run.mp < 30; }
+  startTimer(base * f);
+}
+
+function startTimer(sec) {
+  stopTimer();
+  run.tmax = sec * 1000; run.t0 = performance.now(); run.left = run.tmax;
+  startTimerResume();
+}
+function stopTimer() { cancelAnimationFrame(timerId); }
+
+function track(word, ok) {
+  if (!vocabMap[word]) return;
+  const r = S.words[word] || [0, 0];
+  r[0]++; if (!ok) r[1]++;
+  S.words[word] = r;
+}
+
+function popup(txt, cls, target) {
+  const fx = $('#fx'); if (!fx) return;
+  const p = document.createElement('span');
+  p.className = 'pop ' + cls; p.textContent = txt;
+  p.style.left = target === 'me' ? '22%' : '74%';
+  fx.appendChild(p); setTimeout(() => p.remove(), 900);
+}
+function slash() {
+  const fx = $('#fx'); if (!fx) return;
+  const s = document.createElement('i'); s.className = 'slash';
+  fx.appendChild(s); setTimeout(() => s.remove(), 420);
+  const me = app.querySelector('.me .sprw'), foe = $('#foe');
+  me.classList.remove('lunge'); foe.classList.remove('struck'); void me.offsetWidth;
+  me.classList.add('lunge'); foe.classList.add('struck');
+}
+function hurt() {
+  const scr = app.querySelector('.play'); const foe = $('#foe');
+  scr.classList.remove('shake'); foe.classList.remove('rage'); void scr.offsetWidth;
+  scr.classList.add('shake'); foe.classList.add('rage');
+}
+function cutin(html, cls, ms = 800) {
+  const c = document.createElement('div');
+  c.className = 'cutin ' + cls; c.innerHTML = `<div>${html}</div>`;
+  app.appendChild(c); setTimeout(() => c.remove(), ms);
+}
+
+// Damage the player without ending the round (wrong pair in match)
+function penalty() {
+  SFX.bad(); hurt();
+  run.wrong++; run.combo = 0;
+  if (run.boss) { damagePlayer(); } else { run.hearts--; popup('-♥', 'dmg', 'me'); }
+  hud();
+  if (dead()) { run.lock = true; stopTimer(); setTimeout(() => end(false), 700); }
+}
+function damagePlayer() {
+  const z = run.zi, dmg = Math.round(22 * DIFF[S.diff].hit * (1 + z * 0.3));
+  run.php = Math.max(0, run.php - dmg);
+  popup('-' + dmg, 'dmg', 'me');
+}
+const dead = () => run.boss ? run.php <= 0 : run.hearts <= 0;
+
+function finish(ok, fb = {}) {
+  if (!run || run.lock) return;
+  run.lock = true; stopTimer();
+  const fast = (run.left || 0) / run.tmax > 0.6;
+  const c = run.cur;
+  if (ok) {
+    run.right++; run.combo++;
+    SFX.ok(); slash();
+    if (run.boss) {
+      const crit = fast;
+      const dmg = Math.round(atk() * 2 * (1 + Math.min(run.combo - 1, 5) * 0.1) * (crit ? 1.5 : 1));
+      run.ehp = Math.max(0, run.ehp - dmg);
+      run.mp = Math.min(100, run.mp + 15);
+      popup('-' + dmg, crit ? 'crit' : 'hit', 'foe');
+      if (crit) { SFX.crit(); cutin('CRITICAL!!', 'crit', 650); } else SFX.hit();
+    } else {
+      run.ehp--; SFX.hit(); popup(fast ? 'GREAT!' : 'HIT!', fast ? 'crit' : 'hit', 'foe');
+    }
+  } else {
+    run.wrong++; run.combo = 0;
+    SFX.bad(); hurt();
+    if (run.boss) damagePlayer(); else { run.hearts--; popup('-♥', 'dmg', 'me'); }
+    run.missed.push(fb.review || reviewOf(c));
+  }
+  hud();
+  if (ok) setTimeout(next, 750);
+  else showFeedback(fb, c);
+}
+
+function reviewOf(c) {
+  const k = run.kind;
+  if (k === 'spell') return c[0];
+  if (k === 'order') return c[0];
+  if (k === 'verb') return `${c[0]} – ${c[1]} – ${c[2]}`;
+  if (k === 'match') return '';
+  if (k === 'pos') return c[1][c[2]];
+  return c.word || c.opts[c.a];
+}
+
+function showFeedback(fb, c) {
+  const k = run.kind;
+  let ans = fb.answer, ex = '';
+  if (k === 'spell') { ans = c[0]; ex = S.thai ? `${c[2]} · ${c[3]}` : c[3]; }
+  else if (k === 'order') { ans = c[0]; ex = S.thai ? c[1] : ''; }
+  else if (k === 'verb') { ans = `${c[0]} – ${c[1]} – ${c[2]}`; ex = S.thai ? c[3] : ''; }
+  else if (k === 'pos') { ans = c[0].replace('___', `[${c[1][c[2]]}]`); ex = S.thai ? c[3] : c[4]; }
+  else if (k === 'vocab' || k === 'part5') { ans = k === 'part5' ? c.q.replace('___', `[${c.opts[c.a]}]`) : c.opts[c.a]; ex = S.thai ? c.th : c.en; }
+  const sheet = document.createElement('div');
+  sheet.className = 'fb';
+  sheet.innerHTML = `<div class="card"><h3>${fb.timeout ? t('timeup') : t('bad')}</h3>
+    ${ans ? `<p class="lbl">${t('answer')}</p><p class="ans">${esc(ans)}</p>` : ''}
+    ${ex ? `<p class="ex">${esc(ex)}</p>` : ''}
+    <button class="cta" data-a="next">${t('next')} ▸</button></div>`;
+  app.appendChild(sheet);
+  if (k === 'spell' || k === 'verb') speak(k === 'verb' ? `${c[0]}, ${c[1]}, ${c[2]}` : c[0]);
+}
+
+function next() {
+  app.querySelectorAll('.fb').forEach(f => f.remove());
+  if (!run) return;
+  if (run.ehp <= 0) return end(true);
+  if (dead()) return end(false);
+  round();
+}
+
+function end(win) {
+  stopTimer();
+  const r = run; run = null;
+  const d = DIFF[S.diff];
+  let st = 0;
+  if (win) {
+    st = r.boss ? (r.php / r.pmax > 0.6 ? 3 : r.php / r.pmax > 0.3 ? 2 : 1) : (r.wrong === 0 ? 3 : r.wrong <= 2 ? 2 : 1);
+    S.clears[r.id] = Math.max(S.clears[r.id] || 0, st);
+  }
+  const gained = Math.round((r.right * 5 + (win ? (r.boss ? 100 : 20) : 0)) * d.mult);
+  const lv0 = S.lv;
+  S.exp += gained;
+  while (S.exp >= need(S.lv)) { S.exp -= need(S.lv); S.lv++; }
+  save();
+  const up = S.lv > lv0;
+  const missed = [...new Set(r.missed.filter(Boolean))];
+  const z = ZONES[r.zi];
+  const unlocked = win && r.boss && ZONES[r.zi + 1];
+  app.innerHTML = `<section class="scr result z-${z.theme} ${win ? 'win' : 'lose'}">${petals}
+    <div class="res card">
+      <h1>${win ? t('win') : t('lose')}</h1>
+      ${win ? `<div class="bigstars">${stars(st)}</div>` : `<div class="sad">${r.boss ? ART[z.boss.art]() : ART.imp(z.imp.color)}</div>`}
+      <div class="gain"><span>+${gained} EXP</span>${up ? `<b class="lvup">${t('levelup')} Lv ${S.lv}</b>` : ''}</div>
+      <div class="bar exp"><i style="width:${S.exp / need(S.lv) * 100}%"></i></div>
+      <p class="tally"><span class="okc">✓ ${r.right}</span><span class="badc">✗ ${r.wrong}</span></p>
+      ${unlocked ? `<p class="unlock">${t('nextZone')} — ${esc(ZONES[r.zi + 1].name[S.lang])}</p>` : ''}
+      ${missed.length ? `<div class="rev"><p class="lbl">${t('review')}</p><ul>${missed.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
+      <div class="row2">
+        <button class="ghost" data-a="${r.boss ? 'boss' : 'stage'}" data-v="${r.boss ? r.zi : r.zi + '.' + r.si}">${t('retry')}</button>
+        <button class="cta" data-a="map">${t('toMap')} ▸</button>
+      </div>
+    </div></section>`;
+  if (up) { SFX.up(); cutin(`LEVEL UP!<small>Lv ${S.lv}</small>`, 'crit', 1100); }
+  else if (win) SFX.up();
+}
+
+// ---------- Round renderers ----------
+const R = {
+  match(item, q) {
+    const left = shuffle(item.map((w, i) => ({ i, t: w[0] })));
+    const right = shuffle(item.map((w, i) => ({ i, t: S.thai ? w[2] : w[3] })));
+    q.innerHTML = `<p class="help">${t('matchHelp')}</p>
+      <div class="mgrid"><div class="col">${left.map(x => `<button class="tile en" data-s="L" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div>
+      <div class="col">${right.map(x => `<button class="tile ${S.thai ? 'th' : 'def'}" data-s="R" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div></div>`;
+    let sel = null, todo = item.length;
+    q.onclick = e => {
+      const b = e.target.closest('.tile');
+      if (!b || b.disabled || run.lock) return;
+      if (b.dataset.s === 'L') speak(b.textContent);
+      if (!sel || sel.dataset.s === b.dataset.s) { if (sel) sel.classList.remove('sel'); sel = b === sel ? null : b; if (sel) { sel.classList.add('sel'); SFX.tap(); } return; }
+      const a = sel, w = item[+(a.dataset.s === 'L' ? a : b).dataset.i][0];
+      if (a.dataset.i === b.dataset.i) {
+        [a, b].forEach(x => { x.classList.remove('sel'); x.classList.add('ok'); x.disabled = true; });
+        track(w, true); SFX.tap(); sel = null;
+        if (--todo === 0) finish(true);
+      } else {
+        [a, b].forEach(x => { x.classList.add('bad'); setTimeout(() => x.classList.remove('bad', 'sel'), 450); });
+        track(w, false); run.missed.push(`${w} = ${S.thai ? vocabMap[w][2] : vocabMap[w][3]}`); sel = null;
+        penalty();
+      }
+    };
+  },
+
+  spell(w, q) {
+    const word = w[0].toLowerCase();
+    let letters = word.split('');
+    if (S.diff === 3) letters = letters.concat(sample('abcdefghiklmnoprstu'.split(''), 3));
+    const tiles = shuffle(letters.map((c, i) => ({ c, i })));
+    const built = [];
+    if (S.diff === 1) { const f = tiles.find(x => x.c === word[0]); built.push(f); }
+    const draw = () => {
+      const used = new Set(built.map(x => x.i));
+      q.innerHTML = `<p class="help">${t('spellHelp')}</p>
+        <div class="prompt"><button class="say" data-k="say" aria-label="${t('listen')}">🔊</button><div><i>${esc(w[1])}</i> ${S.thai ? `<b>${esc(w[2])}</b><small>${esc(w[3])}</small>` : `<b class="def">${esc(w[3])}</b>`}</div></div>
+        <div class="slots">${word.split('').map((_, i) => `<span class="${built[i] ? 'f' : ''}">${built[i] ? esc(built[i].c) : ''}</span>`).join('')}</div>
+        <div class="keys">${tiles.map(x => `<button class="key" data-k="${x.i}" ${used.has(x.i) ? 'disabled' : ''}>${esc(x.c)}</button>`).join('')}</div>
+        <div class="row2"><button class="ghost" data-k="undo">⌫ ${t('undo')}</button></div>`;
+    };
+    draw();
+    q.onclick = e => {
+      const b = e.target.closest('[data-k]'); if (!b || run.lock) return;
+      const k = b.dataset.k;
+      if (k === 'say') return speak(w[0]);
+      if (k === 'undo') { if (built.length > (S.diff === 1 ? 1 : 0)) built.pop(); return draw(); }
+      built.push(tiles.find(x => x.i === +k)); SFX.tap(); draw();
+      if (built.length === word.length) {
+        const ok = built.map(x => x.c).join('') === word;
+        track(w[0], ok);
+        q.querySelector('.slots').classList.add(ok ? 'good' : 'wrong');
+        if (ok) speak(w[0]);
+        finish(ok);
+      }
+    };
+  },
+
+  order(s, q) {
+    const words = s[0].split(' ');
+    let chips = shuffle(words.map((w, i) => ({ w, i })));
+    let tries = 0;
+    while (chips.map(c => c.w).join(' ') === s[0] && tries++ < 5) chips = shuffle(chips);
+    const ans = [];
+    const draw = () => {
+      const used = new Set(ans.map(x => x.i));
+      q.innerHTML = `<p class="help">${t('orderHelp')}</p>
+        ${S.thai ? `<p class="trans">${esc(s[1])}</p>` : ''}
+        <div class="line">${ans.map((x, j) => `<button class="chip-w in" data-o="${j}">${esc(x.w)}</button>`).join('') || '<span class="ph">…</span>'}</div>
+        <div class="bank">${chips.map(x => `<button class="chip-w" data-c="${x.i}" ${used.has(x.i) ? 'disabled' : ''}>${esc(x.w)}</button>`).join('')}</div>
+        <button class="cta" data-k="check" ${ans.length < words.length ? 'disabled' : ''}>${t('check')}</button>`;
+    };
+    draw();
+    q.onclick = e => {
+      const b = e.target.closest('button'); if (!b || run.lock) return;
+      if (b.dataset.c !== undefined) { ans.push(chips.find(x => x.i === +b.dataset.c)); SFX.tap(); draw(); }
+      else if (b.dataset.o !== undefined) { ans.splice(+b.dataset.o, 1); draw(); }
+      else if (b.dataset.k === 'check') {
+        const ok = ans.map(x => x.w).join(' ') === s[0];
+        q.querySelector('.line').classList.add(ok ? 'good' : 'wrong');
+        if (ok) speak(s[0]);
+        finish(ok);
+      }
+    };
+  },
+
+  verb(v, q) {
+    const reg = x => /e$/.test(x) ? x + 'd' : /[^aeiou]y$/.test(x) ? x.slice(0, -1) + 'ied' : x + 'ed';
+    const opts = (right, cands) => {
+      const o = [...new Set(cands.filter(c => c && c !== right))].slice(0, 3);
+      return shuffle([right, ...o]);
+    };
+    const o2 = opts(v[1], shuffle([reg(v[0]), v[2], v[0], v[1] + 'ed']));
+    const o3 = opts(v[2], shuffle([reg(v[0]), v[1], v[0] + 'en', v[1] + 'en', v[0]]));
+    let step = 2;
+    const draw = () => {
+      const list = step === 2 ? o2 : o3;
+      q.innerHTML = `<p class="help">${t('verbHelp')}</p>
+        <div class="verbs"><span class="v1">${esc(v[0])}${S.thai ? `<small>${esc(v[3])}</small>` : ''}</span><span class="${step === 2 ? 'cur' : 'f'}">${step === 2 ? '?' : esc(v[1])}</span><span class="${step === 3 ? 'cur' : ''}">${step === 3 ? '?' : ''}</span></div>
+        <p class="lbl">${step === 2 ? 'V2 · Past simple' : 'V3 · Past participle'}</p>
+        <div class="opts">${list.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>`;
+    };
+    draw();
+    q.onclick = e => {
+      const b = e.target.closest('.opt'); if (!b || run.lock) return;
+      const list = step === 2 ? o2 : o3, pick = list[+b.dataset.i], right = step === 2 ? v[1] : v[2];
+      if (pick !== right) { b.classList.add('bad'); return finish(false); }
+      b.classList.add('ok'); SFX.tap();
+      if (step === 2) { step = 3; setTimeout(() => { if (!run.lock) draw(); }, 250); }
+      else { speak(`${v[0]}, ${v[1]}, ${v[2]}`); finish(true); }
+    };
+  },
+
+  mc(item, q) {
+    let c;
+    if (Array.isArray(item)) c = { q: esc(item[0]), opts: item[1], a: item[2] };
+    else c = { q: item.html ? item.q : esc(item.q), opts: item.opts, a: item.a };
+    const k = run.kind, help = t(k + 'Help');
+    const text = c.q.replace('___', '<u>&nbsp;?&nbsp;</u>');
+    q.innerHTML = `<p class="help">${help}</p><div class="qtext ${k === 'vocab' ? 'voc' : ''}">${text}</div>
+      <div class="opts">${c.opts.map((o, i) => `<button class="opt" data-i="${i}"><b>${'ABCD'[i]}</b>${esc(o)}</button>`).join('')}</div>`;
+    run.mcA = c.a;
+    q.onclick = e => {
+      const b = e.target.closest('.opt'); if (!b || b.disabled || run.lock) return;
+      const ok = +b.dataset.i === c.a;
+      b.classList.add(ok ? 'ok' : 'bad');
+      if (!ok) q.querySelector(`.opt[data-i="${c.a}"]`).classList.add('ok');
+      if (item.word) track(item.word, ok);
+      finish(ok);
+    };
+  },
+};
+
+// ---------- Actions ----------
+const A = {
+  title, map, book, settings, closeModal,
+  diff(v) { S.diff = +v; save(); const m = app.querySelector('.modal'); refresh(); if (m) settings(); },
+  lang(v) { S.lang = v; save(); document.documentElement.lang = v; refresh(); settings(); },
+  thai() { S.thai = !S.thai; save(); refresh(); settings(); },
+  sfx() { S.sfx = !S.sfx; save(); settings(); },
+  reset(_, b) {
+    if (b.dataset.sure) { localStorage.removeItem(KEY); S = { ...DEF, words: {}, clears: {} }; closeModal(); title(); return; }
+    b.dataset.sure = 1; b.textContent = t('resetAsk');
+  },
+  stage(v) { closeModal(); const [zi, si] = v.split('.').map(Number); if (stageOpen(zi, si)) startStage(zi, si); },
+  boss(v) { closeModal(); if (bossOpen(+v)) startBoss(+v); },
+  say(v) { speak(v); },
+  next,
+  quit() {
+    if (!run) return map();
+    const was = run.lock; run.lock = true; const elapsed = performance.now() - run.t0; stopTimer();
+    modal(`<h2>${t('quitAsk')}</h2><div class="row2"><button class="ghost" data-a="resume">${t('quitNo')}</button><button class="danger" data-a="map">${t('quitYes')}</button></div>`);
+    run.resume = () => { run.lock = was; if (!was) { run.t0 = performance.now() - elapsed; startTimerResume(); } };
+  },
+  resume() { closeModal(); if (run && run.resume) run.resume(); },
+  skill(v) {
+    if (!run || run.lock || !run.boss) return;
+    if (v === 'heal' && run.mp >= 40 && run.php < run.pmax) {
+      run.mp -= 40; const h = Math.round(run.pmax * 0.35); run.php = Math.min(run.pmax, run.php + h);
+      popup('+' + h, 'heal', 'me'); SFX.ok(); hud();
+    }
+    if (v === 'cut' && run.mp >= 30 && !run.cut) {
+      const wrong = shuffle([...app.querySelectorAll('#q .opt')].filter(b => +b.dataset.i !== run.mcA && !b.disabled)).slice(0, 2);
+      if (!wrong.length) return;
+      run.mp -= 30; run.cut = true; wrong.forEach(b => { b.disabled = true; b.classList.add('gone'); });
+      SFX.tap(); hud(); $('#sk-cut').disabled = true;
+    }
+  },
+};
+function startTimerResume() {
+  const bar = $('#tbar');
+  const tick = now => {
+    if (!run || run.lock) return;
+    const left = Math.max(0, run.tmax - (now - run.t0));
+    run.left = left; bar.style.width = (left / run.tmax * 100) + '%';
+    bar.classList.toggle('low', left / run.tmax < 0.3);
+    if (left <= 0) return finish(false, { timeout: true });
+    timerId = requestAnimationFrame(tick);
+  };
+  timerId = requestAnimationFrame(tick);
+}
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]');
+  if (!b || b.disabled) return;
+  const f = A[b.dataset.a];
+  if (f) f(b.dataset.v, b);
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && run && !run.lock && !app.querySelector('.modal')) A.quit(); });
+
+document.documentElement.lang = S.lang;
+title();
+}
