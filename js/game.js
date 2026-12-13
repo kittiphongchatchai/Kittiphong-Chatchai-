@@ -97,6 +97,7 @@ function tone(f, d = 0.12, type = 'sine', v = 0.12, delay = 0) {
   if (!S.sfx) return;
   try {
     ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    if (ac.state === 'suspended') ac.resume();
     const o = ac.createOscillator(), g = ac.createGain(), t0 = ac.currentTime + delay;
     o.type = type; o.frequency.setValueAtTime(f, t0);
     g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + d);
@@ -127,16 +128,24 @@ function deviceSpeak(text) {
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch (e) {}
 }
-function speak(text, manual = false) {
-  if (!manual && !S.autoRead) return;
+function speak(text, manual = false, retry = 0) {
+  if (!text || (!manual && !S.autoRead)) return;
   if (ttsOff) return; // the viewer turned reading aloud off: respect it
   if (TTS) {
-    TTS.speak(text, { voice: S.voice, rate: DIFF[S.diff].rate, language: 'en' }).catch(e => {
-      if (e.code === 'not_granted') { ttsOff = true; document.body.classList.add('nospeak'); }
-      else if (['rate_limited', 'unavailable', 'upstream_error'].includes(e.code)) deviceSpeak(text);
+    TTS.speak(text, { voice: S.voice, rate: Math.min(1.5, Math.max(0.7, DIFF[S.diff].rate)), language: 'en' }).catch(e => {
+      const code = e && e.code;
+      if (code === 'not_granted') { ttsOff = true; document.body.classList.add('nospeak'); }
+      else if (code === 'busy' && retry < 2) setTimeout(() => speak(text, manual, retry + 1), 600);
+      else if (code !== 'viewer_stopped' && code !== 'busy') deviceSpeak(text); // any other failure: device voice
     });
   } else deviceSpeak(text);
 }
+// Phones only allow sound after the first tap: unlock Web Audio and the device voice then
+addEventListener('pointerdown', function unlock() {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}
+  try { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } catch (e) {}
+  removeEventListener('pointerdown', unlock, true);
+}, true);
 const stopBtn = document.getElementById('spkstop');
 stopBtn.addEventListener('click', () => { if (TTS) TTS.stop().catch(() => {}); try { speechSynthesis.cancel(); } catch (e) {} });
 (async () => {
