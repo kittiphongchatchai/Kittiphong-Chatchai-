@@ -53,7 +53,7 @@ The game is a mobile-first, night-time anime RPG: deep indigo sky, sakura-pink e
 All characters are inline SVG functions in `ART` — no image files, no emoji as characters.
 
 - **Style:** chibi anime. Big head (~45% of height), huge eyes with a gradient iris, dark pupil and **two white highlights** (one large upper-left, one small lower-right), thick upper lash line, pink blush ovals, tiny mouth.
-- **Hero:** navy spiky hair, pink headband and scarf, glowing blue sword. Keep this design; don't redraw the hero.
+- **Hero:** navy spiky hair, pink headband and scarf, glowing blue sword. Keep this design; don't redraw the hero. It is customizable: always draw it with `hero(look)` / `ART.hero(look)` (look = `{hair, eyes, scarf, acc, weapon}`), colour sets in `ART.parts`, unlockable items in `AVATAR_ITEMS` (`js/data.js`). A new avatar item adds its drawing to `ART.hero` (back or front layer), an entry in `AVATAR_ITEMS` with a `how` unlock rule, and names in Thai and English. Gradient ids are numbered per call (`hI${n}`), so many heroes can be on one screen.
 - **Enemies:** cute-menacing. Angry slanted brows, red or glowing eyes with a highlight, small white fangs, horns or crown. Minor enemies reuse `ART.imp(color)` with the zone color. Bosses are 140×140 viewBox with a radial **aura** gradient behind them in the zone's color, and one signature prop (crown, runes, mirror…).
 - Use a unique gradient `id` prefix per character (`hIris`, `gAura`, `rAura`…) to avoid SVG id clashes.
 - Shapes: flat fills + one highlight shape; outlines only where needed (`stroke-width` 1–2.6).
@@ -67,13 +67,18 @@ All characters are inline SVG functions in `ART` — no image files, no emoji as
 - Idle: characters `bob`; sakura `.petals` fall on title, play and result screens.
 - Everything must stop under `prefers-reduced-motion` (already handled globally — keep new animations as CSS keyframes so it applies).
 
-## 7. Text & language
+## 7. Voice
+
+- Speak words through `speak(text, manual)` only. It uses the Claude AI voice (`tts` capability) and falls back to the device voice when the AI voice is not offered; it never speaks after the viewer turned reading aloud off (`not_granted`).
+- Pass `manual = true` for 🔊 buttons; automatic reading respects the "auto read" setting. Every 🔊 uses the `.say` class so it hides when reading aloud is off.
+
+## 8. Text & language
 
 - All UI strings go in both `TX.th` and `TX.en` in `game.js`, read via `t(key)`. No hard-coded UI text.
 - Thai helper content (meanings, translations, explanations) shows only when `S.thai` is on; when it is off, show the English definition/explanation instead. Never show Thai as the only way to understand a question.
 - Feedback tone: short and encouraging ("Not quite", "ยังไม่ถูก"), never scolding.
 
-## 8. Checklist before finishing a UI change
+## 9. Checklist before finishing a UI change
 
 1. Uses existing tokens/classes; no new hex colors except a zone theme color.
 2. Strings added to both languages; Thai toggle respected.

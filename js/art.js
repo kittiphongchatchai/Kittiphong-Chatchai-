@@ -1,31 +1,62 @@
 // Anime-style SVG characters
 const ART = {
-  hero: () => `<svg viewBox="0 0 120 150" class="spr hero" aria-label="Hero">
+  _n: 0,
+  // Avatar colour sets (character art only)
+  parts: {
+    hair: { navy: ['#2b2d6e', '#5960c8'], silver: ['#b9bfe0', '#ffffff'], crimson: ['#a3203c', '#ff6b86'], gold: ['#d99a16', '#fff0a0'], mint: ['#24a28b', '#a6ffe9'] },
+    eyes: { blue: ['#1b1460', '#3a7bff', '#7ff3ff'], pink: ['#4a0a33', '#ff4f9a', '#ffc2dc'], gold: ['#4a3000', '#e6a91f', '#fff3b0'], violet: ['#22094d', '#9a5bff', '#e0c8ff'] },
+    scarf: { pink: '#ff4f9a', cyan: '#38e1ff', violet: '#9a5bff', gold: '#ffcf3f' },
+  },
+  hero: (L = {}) => {
+    const n = ++ART._n, P = ART.parts;
+    const hair = P.hair[L.hair] || P.hair.navy, eye = P.eyes[L.eyes] || P.eyes.blue, sc = P.scarf[L.scarf] || P.scarf.pink;
+    const acc = L.acc || 'none', wp = L.weapon || 'sword';
+    const weapon = {
+      sword: `<rect x="92" y="30" width="8" height="78" rx="3" fill="url(#hB${n})" stroke="#5aa6d6" stroke-width="1.2"/>
+        <rect x="84" y="106" width="24" height="6" rx="3" fill="#ffcf3f" stroke="#a8761a"/>
+        <rect x="93" y="112" width="6" height="20" rx="2" fill="#5a2d82"/>`,
+      katana: `<path d="M93 20 Q101 64 98 108 L92 108 Q95 64 90 24Z" fill="url(#hB${n})" stroke="#8aa0b8" stroke-width="1"/>
+        <ellipse cx="95" cy="109" rx="9" ry="3" fill="#2a2235"/>
+        <rect x="92" y="111" width="6" height="24" rx="2" fill="#b3213f"/><path d="M92 116 l6 4 M92 124 l6 4 M92 132 l6-4" stroke="#fff" stroke-width="1"/>`,
+      staff: `<rect x="93" y="40" width="6" height="96" rx="3" fill="#7a4a24"/>
+        <path d="M86 44 Q96 52 106 44 L102 38 Q96 44 90 38Z" fill="#ffcf3f"/>
+        <circle cx="96" cy="30" r="11" fill="#38e1ff" opacity=".35"/><circle cx="96" cy="30" r="7" fill="#38e1ff"/><circle cx="93.5" cy="27.5" r="2.4" fill="#fff"/>`,
+    }[wp] || '';
+    const back = {
+      cat: `<path d="M30 42 L30 6 L54 26Z" fill="${hair[0]}"/><path d="M90 42 L90 6 L66 26Z" fill="${hair[0]}"/>
+        <path d="M35 32 L35 16 L47 26Z" fill="#ff9ec4"/><path d="M85 32 L85 16 L73 26Z" fill="#ff9ec4"/>`,
+      horns: `<path d="M36 36 Q20 18 28 0 Q34 20 48 28Z" fill="#3a1f4f"/><path d="M84 36 Q100 18 92 0 Q86 20 72 28Z" fill="#3a1f4f"/>
+        <path d="M30 10 Q32 18 38 24" stroke="#9a5bff" stroke-width="2" fill="none"/>`,
+    }[acc] || '';
+    const front = {
+      crown: `<path d="M42 24 L46 6 L54 16 L60 0 L66 16 L74 6 L78 24Z" fill="#ffcf3f" stroke="#a8761a" stroke-width="1.5"/><circle cx="60" cy="16" r="3" fill="#ff4f9a"/>`,
+      glasses: `<circle cx="47" cy="74" r="11" fill="#38e1ff1f" stroke="#120b2e" stroke-width="2.2"/><circle cx="73" cy="74" r="11" fill="#38e1ff1f" stroke="#120b2e" stroke-width="2.2"/>
+        <path d="M58 73 Q60 71 62 73" stroke="#120b2e" stroke-width="2.2" fill="none"/><path d="M41 69 l5 -3" stroke="#fff" stroke-width="1.6"/><path d="M67 69 l5 -3" stroke="#fff" stroke-width="1.6"/>`,
+      halo: `<ellipse cx="60" cy="7" rx="22" ry="5" fill="none" stroke="#ffcf3f" stroke-width="3.5"/><ellipse cx="60" cy="7" rx="22" ry="5" fill="none" stroke="#fff8c8" stroke-width="1"/>`,
+    }[acc] || '';
+    return `<svg viewBox="0 0 120 150" class="spr hero" aria-label="Hero">
   <defs>
-    <linearGradient id="hIris" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1460"/><stop offset=".55" stop-color="#3a7bff"/><stop offset="1" stop-color="#7ff3ff"/></linearGradient>
-    <linearGradient id="hBlade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9fd8ff"/></linearGradient>
+    <linearGradient id="hI${n}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${eye[0]}"/><stop offset=".55" stop-color="${eye[1]}"/><stop offset="1" stop-color="${eye[2]}"/></linearGradient>
+    <linearGradient id="hB${n}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9fd8ff"/></linearGradient>
   </defs>
-  <g transform="rotate(32 96 98)">
-    <rect x="92" y="30" width="8" height="78" rx="3" fill="url(#hBlade)" stroke="#5aa6d6" stroke-width="1.2"/>
-    <rect x="84" y="106" width="24" height="6" rx="3" fill="#ffcf3f" stroke="#a8761a"/>
-    <rect x="93" y="112" width="6" height="20" rx="2" fill="#5a2d82"/>
-  </g>
+  <g transform="rotate(32 96 98)">${weapon}</g>
   <path d="M28 150 L36 104 Q60 92 84 104 L92 150Z" fill="#23234f"/>
   <path d="M52 104 L60 150 L68 104Z" fill="#f4f0ff"/>
-  <path d="M38 102 Q60 116 82 102 L86 112 Q60 128 34 112Z" fill="#ff4f9a"/>
-  <path d="M80 108 l22 12 -4 7 -22-9z" fill="#ff4f9a"/>
-  <path d="M28 70 Q24 98 34 104 L40 80Z" fill="#2b2d6e"/>
-  <path d="M92 70 Q96 98 86 104 L80 80Z" fill="#2b2d6e"/>
+  <path d="M38 102 Q60 116 82 102 L86 112 Q60 128 34 112Z" fill="${sc}"/>
+  <path d="M80 108 l22 12 -4 7 -22-9z" fill="${sc}"/>
+  ${back}
+  <path d="M28 70 Q24 98 34 104 L40 80Z" fill="${hair[0]}"/>
+  <path d="M92 70 Q96 98 86 104 L80 80Z" fill="${hair[0]}"/>
   <ellipse cx="60" cy="66" rx="30" ry="32" fill="#ffe3cf"/>
-  <path d="M26 70 Q20 28 52 20 L48 6 L62 18 L72 4 L76 21 Q102 28 96 70 L88 50 L84 62 L76 42 L68 58 L60 40 L52 58 L46 44 L40 62 L34 48Z" fill="#2b2d6e"/>
-  <path d="M40 24 Q56 16 70 22" stroke="#5960c8" stroke-width="3" fill="none" stroke-linecap="round"/>
-  <path d="M27 50 Q60 36 94 50 L94 56 Q60 42 27 56Z" fill="#ff4f9a"/>
+  <path d="M26 70 Q20 28 52 20 L48 6 L62 18 L72 4 L76 21 Q102 28 96 70 L88 50 L84 62 L76 42 L68 58 L60 40 L52 58 L46 44 L40 62 L34 48Z" fill="${hair[0]}"/>
+  <path d="M40 24 Q56 16 70 22" stroke="${hair[1]}" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <path d="M27 50 Q60 36 94 50 L94 56 Q60 42 27 56Z" fill="${sc}"/>
   <g>
-    <ellipse cx="47" cy="74" rx="7.5" ry="9.5" fill="url(#hIris)"/>
+    <ellipse cx="47" cy="74" rx="7.5" ry="9.5" fill="url(#hI${n})"/>
     <circle cx="47" cy="76" r="3.4" fill="#120b2e"/>
     <circle cx="44.2" cy="70.4" r="2.6" fill="#fff"/><circle cx="49.5" cy="79" r="1.2" fill="#fff"/>
     <path d="M38 66 Q47 60 56 66" stroke="#120b2e" stroke-width="2.6" fill="none" stroke-linecap="round"/>
-    <ellipse cx="73" cy="74" rx="7.5" ry="9.5" fill="url(#hIris)"/>
+    <ellipse cx="73" cy="74" rx="7.5" ry="9.5" fill="url(#hI${n})"/>
     <circle cx="73" cy="76" r="3.4" fill="#120b2e"/>
     <circle cx="70.2" cy="70.4" r="2.6" fill="#fff"/><circle cx="75.5" cy="79" r="1.2" fill="#fff"/>
     <path d="M64 66 Q73 60 82 66" stroke="#120b2e" stroke-width="2.6" fill="none" stroke-linecap="round"/>
@@ -33,7 +64,9 @@ const ART = {
   <ellipse cx="38" cy="86" rx="4.5" ry="2.2" fill="#ff8fbf" opacity=".7"/>
   <ellipse cx="82" cy="86" rx="4.5" ry="2.2" fill="#ff8fbf" opacity=".7"/>
   <path d="M56 89 Q60 92.5 64 89" stroke="#a0405f" stroke-width="1.8" fill="none" stroke-linecap="round"/>
-</svg>`,
+  ${front}
+</svg>`;
+  },
 
   imp: (c = '#7ad36b') => `<svg viewBox="0 0 120 120" class="spr enemy" aria-label="Imp">
   <path d="M30 40 L20 6 L48 30Z" fill="#3a1f4f"/><path d="M90 40 L100 6 L72 30Z" fill="#3a1f4f"/>

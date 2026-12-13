@@ -262,3 +262,31 @@ const LOCKED = [
   { th: 'ห้องสมุดต้องคำสาป', en: 'Cursed Library', topic: 'Part 6 · Text Completion', boss: 'Scroll Witch' },
   { th: 'ปราสาทจอมมาร', en: 'Demon Lord\'s Castle', topic: 'Part 7 · Reading', boss: 'Demon Lord' },
 ];
+
+// Avatar: ของรางวัลแต่งตัวละคร
+// how: null = มีตั้งแต่เริ่ม | ['clear', stageId] | ['stars', zoneIndex] (★3 ทุกด่านในโซน) | ['lv', n]
+const AVATAR_TABS = ['hair', 'eyes', 'scarf', 'acc', 'weapon'];
+const AVATAR_ITEMS = [
+  { part: 'hair', id: 'navy', th: 'ผมน้ำเงินราตรี', en: 'Midnight hair', how: null },
+  { part: 'hair', id: 'silver', th: 'ผมเงินจันทรา', en: 'Moon silver hair', how: ['clear', 'forest-0'] },
+  { part: 'hair', id: 'crimson', th: 'ผมแดงเพลิง', en: 'Crimson hair', how: ['clear', 'crypt-0'] },
+  { part: 'hair', id: 'gold', th: 'ผมทองสุริยา', en: 'Solar gold hair', how: ['stars', 0] },
+  { part: 'hair', id: 'mint', th: 'ผมมิ้นต์วายุ', en: 'Wind mint hair', how: ['lv', 8] },
+  { part: 'eyes', id: 'blue', th: 'ตาฟ้าคราม', en: 'Azure eyes', how: null },
+  { part: 'eyes', id: 'pink', th: 'ตาซากุระ', en: 'Sakura eyes', how: ['clear', 'forest-1'] },
+  { part: 'eyes', id: 'gold', th: 'ตาทองมังกร', en: 'Dragon gold eyes', how: ['clear', 'crypt-1'] },
+  { part: 'eyes', id: 'violet', th: 'ตาม่วงเวทย์', en: 'Arcane violet eyes', how: ['stars', 1] },
+  { part: 'scarf', id: 'pink', th: 'ผ้าพันคอซากุระ', en: 'Sakura scarf', how: null },
+  { part: 'scarf', id: 'cyan', th: 'ผ้าพันคอวารี', en: 'Tide scarf', how: ['clear', 'forest-3'] },
+  { part: 'scarf', id: 'violet', th: 'ผ้าพันคอเงา', en: 'Shadow scarf', how: ['clear', 'crypt-3'] },
+  { part: 'scarf', id: 'gold', th: 'ผ้าพันคอราชันย์', en: 'Royal scarf', how: ['lv', 5] },
+  { part: 'acc', id: 'none', th: 'ไม่สวม', en: 'None', how: null },
+  { part: 'acc', id: 'cat', th: 'หูแมว', en: 'Cat ears', how: ['clear', 'forest-2'] },
+  { part: 'acc', id: 'crown', th: 'มงกุฎก็อบลิน', en: 'Goblin crown', how: ['clear', 'forest-boss'] },
+  { part: 'acc', id: 'glasses', th: 'แว่นนักปราชญ์', en: 'Scholar glasses', how: ['clear', 'crypt-2'] },
+  { part: 'acc', id: 'horns', th: 'เขาปีศาจ', en: 'Demon horns', how: ['clear', 'crypt-boss'] },
+  { part: 'acc', id: 'halo', th: 'วงแหวนแสง', en: 'Halo', how: ['lv', 10] },
+  { part: 'weapon', id: 'sword', th: 'ดาบแสง', en: 'Light sword', how: null },
+  { part: 'weapon', id: 'katana', th: 'คาตานะ', en: 'Katana', how: ['clear', 'forest-4'] },
+  { part: 'weapon', id: 'staff', th: 'คทาเวทย์', en: 'Magic staff', how: ['clear', 'crypt-4'] },
+];

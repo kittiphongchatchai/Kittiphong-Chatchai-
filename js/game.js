@@ -1,9 +1,11 @@
 {
 // ---------- Save ----------
 const KEY = 'toeic-demon-slayer-v1';
-const DEF = { lv: 1, exp: 0, clears: {}, diff: 2, lang: 'th', thai: true, sfx: true, words: {} };
+const DEF = { lv: 1, exp: 0, clears: {}, diff: 2, lang: 'th', thai: true, sfx: true, words: {}, voice: 'buttery', autoRead: true,
+  look: { hair: 'navy', eyes: 'blue', scarf: 'pink', acc: 'none', weapon: 'sword' } };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = { ...DEF }; }
+S.look = { ...DEF.look, ...(S.look || {}) };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 // ---------- Text ----------
@@ -26,6 +28,11 @@ const TX = {
     heal: 'ฟื้นพลัง', cut: 'ตัดตัวเลือก', bossLock: 'ผ่านด่านเล็กให้ครบเพื่อเปิดประตูบอส',
     clear: 'ผ่าน', undo: 'ลบ', listen: 'ฟัง', step: 'ด่าน', words: 'คำ',
     nextZone: 'โซนถัดไปเปิดแล้ว!', bossIntro: 'ศึกบอส', defeat: 'ปราบ',
+    avatar: 'Avatar', equip: 'สวมใส่', equipped: 'สวมอยู่', newAvatar: 'ได้ Avatar ใหม่!', allStars: '★3 ทุกด่านใน',
+    hair: 'ผม', eyes: 'ดวงตา', scarf: 'ผ้าพันคอ', acc: 'เครื่องประดับ', weapon: 'อาวุธ',
+    voiceSec: 'เสียงอ่านคำศัพท์', aiVoice: 'เสียง AI ของ Claude', deviceVoice: 'เสียงของอุปกรณ์ (เครื่องนี้ใช้เสียง AI ไม่ได้)',
+    voiceOff: 'ปิดเสียงอ่านไว้ในเมนูสิทธิ์ของ artifact', voicePick: 'เลือกเสียง AI', test: 'ทดสอบ',
+    autoRead: 'อ่านออกเสียงอัตโนมัติ', autoReadSub: 'อ่านคำเมื่อแตะหรือเมื่อเฉลย', stopVoice: 'หยุดเสียง',
   },
   en: {
     tagline: 'TOEIC training · Demon hunting', start: 'Start adventure', cont: 'Continue', diff: 'Difficulty',
@@ -45,13 +52,18 @@ const TX = {
     heal: 'Heal', cut: '50 / 50', bossLock: 'Clear every stage to open the boss gate',
     clear: 'Clear', undo: 'Undo', listen: 'Listen', step: 'Stage', words: 'words',
     nextZone: 'A new zone is open!', bossIntro: 'Boss battle', defeat: 'Defeat',
+    avatar: 'Avatar', equip: 'Equip', equipped: 'Equipped', newAvatar: 'New avatar item!', allStars: '★3 on every stage in',
+    hair: 'Hair', eyes: 'Eyes', scarf: 'Scarf', acc: 'Accessory', weapon: 'Weapon',
+    voiceSec: 'Word pronunciation', aiVoice: 'Claude AI voice', deviceVoice: 'Device voice (AI voice not available here)',
+    voiceOff: 'Reading aloud is turned off in the artifact permissions', voicePick: 'AI voice', test: 'Test',
+    autoRead: 'Read words automatically', autoReadSub: 'When you tap a word or see an answer', stopVoice: 'Stop voice',
   },
 };
 const t = k => TX[S.lang][k] ?? k;
 const DIFF = {
-  1: { time: 30, hearts: 5, hit: 0.7, hp: 0.8, mult: 1, rate: 0.8 },
-  2: { time: 20, hearts: 4, hit: 1, hp: 1, mult: 1.5, rate: 0.95 },
-  3: { time: 12, hearts: 3, hit: 1.5, hp: 1.3, mult: 2, rate: 1.05 },
+  1: { time: 30, hearts: 5, hit: 0.7, hp: 0.8, mult: 1, rate: 0.85 },
+  2: { time: 20, hearts: 4, hit: 1, hp: 1, mult: 1.5, rate: 1 },
+  3: { time: 12, hearts: 3, hit: 1.5, hp: 1.3, mult: 2, rate: 1.1 },
 };
 const GLYPH = { match: '⇄', spell: 'Aa', order: '≡', verb: 'V³', pos: 'n·v' };
 
@@ -95,13 +107,60 @@ const SFX = {
   up: () => { [523, 659, 784, 1046, 1318].forEach((f, i) => tone(f, .18, 'triangle', .1, i * .09)); },
   tap: () => tone(880, .05, 'sine', .05),
 };
-function speak(text) {
+// Voice: Claude AI voice (tts capability) first, device voice as fallback
+let TTS = null, ttsOff = false, bv = null;
+function pickVoice() {
+  try {
+    const rank = v => (/natural|neural|online|premium|enhanced/i.test(v.name) ? 4 : 0) + (/google|samantha|aria|jenny|ava|daniel/i.test(v.name) ? 2 : 0) + (/en-US/i.test(v.lang) ? 1 : 0);
+    bv = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((x, y) => rank(y) - rank(x))[0] || null;
+  } catch (e) {}
+}
+try { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; } catch (e) {}
+function deviceSpeak(text) {
   try {
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = 'en-US'; u.rate = DIFF[S.diff].rate;
+    u.lang = 'en-US'; u.rate = DIFF[S.diff].rate; if (bv) u.voice = bv;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   } catch (e) {}
 }
+function speak(text, manual = false) {
+  if (!manual && !S.autoRead) return;
+  if (ttsOff) return; // the viewer turned reading aloud off: respect it
+  if (TTS) {
+    TTS.speak(text, { voice: S.voice, rate: DIFF[S.diff].rate, language: 'en' }).catch(e => {
+      if (e.code === 'not_granted') { ttsOff = true; document.body.classList.add('nospeak'); }
+      else if (['rate_limited', 'unavailable', 'upstream_error'].includes(e.code)) deviceSpeak(text);
+    });
+  } else deviceSpeak(text);
+}
+const stopBtn = document.getElementById('spkstop');
+stopBtn.addEventListener('click', () => { if (TTS) TTS.stop().catch(() => {}); try { speechSynthesis.cancel(); } catch (e) {} });
+(async () => {
+  try {
+    if (!window.claude || !claude.use) return;
+    const tts = await claude.use('tts');
+    if (!tts) return;
+    TTS = tts;
+    tts.onState(({ state, reason }) => {
+      stopBtn.hidden = state === 'idle';
+      stopBtn.textContent = '■ ' + t('stopVoice');
+      if (reason === 'not_granted' || reason === 'unavailable') { ttsOff = reason === 'not_granted'; if (ttsOff) document.body.classList.add('nospeak'); }
+    });
+  } catch (e) {}
+})();
+
+// Avatar unlocks
+const unlocked = it => !it.how || (it.how[0] === 'clear' ? cleared(it.how[1])
+  : it.how[0] === 'stars' ? ZONES[it.how[1]].stages.every((_, i) => (S.clears[sid(it.how[1], i)] || 0) >= 3)
+  : S.lv >= it.how[1]);
+function howText(it) {
+  const [k, v] = it.how;
+  if (k === 'lv') return 'Lv ' + v;
+  if (k === 'stars') return `${t('allStars')} ${ZONES[v].name[S.lang]}`;
+  const zi = ZONES.findIndex(z => v.startsWith(z.id + '-')), z = ZONES[zi], si = v.split('-')[1];
+  return si === 'boss' ? `${t('defeat')} ${z.boss.name}` : `${z.name[S.lang]} · ${t('step')} ${+si + 1}`;
+}
+const hero = (look = S.look) => ART.hero(look);
 
 // ---------- Screens ----------
 let run = null, timerId = 0;
@@ -110,7 +169,7 @@ const petals = `<div class="petals" aria-hidden="true">${Array.from({ length: 10
 function playerCard() {
   const p = Math.min(100, S.exp / need(S.lv) * 100);
   return `<div class="pcard">
-    <div class="pava">${ART.hero()}</div>
+    <button class="pava" data-a="avatar" aria-label="${t('avatar')}">${hero()}</button>
     <div class="pinfo">
       <div class="prow"><b>Lv ${S.lv}</b><span>ATK ${atk()} · HP ${maxHp()}</span></div>
       <div class="bar exp"><i style="width:${p}%"></i></div>
@@ -131,11 +190,11 @@ function title() {
   app.innerHTML = `<section class="scr title">${petals}
     <div class="moon"></div>
     <header class="logo"><small>TOEIC</small><h1>Demon<br>Slayer</h1><p>${t('tagline')}</p></header>
-    <div class="stage-hero">${ART.hero()}<div class="foe">${ART.goblin()}</div></div>
+    <div class="stage-hero">${hero()}<div class="foe">${ART.goblin()}</div></div>
     <div class="panel">
       <p class="lbl">${t('diff')}</p>${diffPicker()}
       <button class="cta" data-a="map">${started ? t('cont') : t('start')} ▸</button>
-      <div class="row2"><button class="ghost" data-a="book">${t('book')}</button><button class="ghost" data-a="settings">${t('settings')}</button></div>
+      <div class="row3"><button class="ghost" data-a="avatar">${t('avatar')}</button><button class="ghost" data-a="book">${t('book')}</button><button class="ghost" data-a="settings">${t('settings')}</button></div>
     </div></section>`;
 }
 
@@ -162,7 +221,7 @@ function map() {
   }).join('');
   const locked = LOCKED.map(z => `<li><span class="lk">🔒</span><div><b>${esc(z[S.lang])}</b><small>${esc(z.topic)} · ${t('boss')} ${esc(z.boss)}</small></div><em>${t('soon')}</em></li>`).join('');
   app.innerHTML = `<section class="scr map">
-    <nav class="top"><button class="ibtn" data-a="title" aria-label="${t('home')}">⌂</button><span class="chip d${S.diff}">${t('d' + S.diff)}</span><button class="ghost sm" data-a="book">${t('book')}</button></nav>
+    <nav class="top"><button class="ibtn" data-a="title" aria-label="${t('home')}">⌂</button><span class="chip d${S.diff}">${t('d' + S.diff)}</span><button class="ghost sm" data-a="avatar">${t('avatar')}</button><button class="ghost sm" data-a="book">${t('book')}</button></nav>
     ${playerCard()}
     ${zones}
     <section class="zone future"><header><h2>${S.lang === 'th' ? 'ดินแดนถัดไป' : 'Lands beyond'}</h2></header><ul class="locked">${locked}</ul></section>
@@ -186,6 +245,24 @@ function book() {
   </section>`;
 }
 
+let avTab = 'hair';
+function avatar() {
+  stopTimer(); run = null;
+  const got = AVATAR_ITEMS.filter(unlocked).length;
+  const items = AVATAR_ITEMS.filter(it => it.part === avTab).map(it => {
+    const ok = unlocked(it), on = S.look[it.part] === it.id;
+    return `<button class="avitem ${on ? 'on' : ''} ${ok ? '' : 'lock'}" ${ok ? `data-a="equip" data-v="${it.part}.${it.id}"` : 'disabled'}>
+      <span class="avprev">${hero({ ...S.look, [it.part]: it.id })}</span>
+      <b>${esc(it[S.lang])}</b><small>${ok ? (on ? '✓ ' + t('equipped') : t('equip')) : '🔒 ' + esc(howText(it))}</small></button>`;
+  }).join('');
+  app.innerHTML = `<section class="scr avatar">${petals}
+    <nav class="top"><button class="ibtn" data-a="map" aria-label="${t('toMap')}">‹</button><h2>${t('avatar')}</h2><span class="chip">${got} / ${AVATAR_ITEMS.length}</span></nav>
+    <div class="avstage">${hero()}</div>
+    <div class="tabs" role="tablist">${AVATAR_TABS.map(k => `<button role="tab" aria-selected="${k === avTab}" class="${k === avTab ? 'on' : ''}" data-a="avtab" data-v="${k}">${t(k)}</button>`).join('')}</div>
+    <div class="avgrid">${items}</div>
+  </section>`;
+}
+
 function settings() {
   const tog = (a, v, lbl, sub) => `<div class="set"><div><b>${lbl}</b>${sub ? `<small>${sub}</small>` : ''}</div>
     <button class="tog ${v ? 'on' : ''}" role="switch" aria-checked="${!!v}" data-a="${a}"><i></i><span>${v ? t('on') : t('off')}</span></button></div>`;
@@ -193,6 +270,10 @@ function settings() {
     <div class="set"><div><b>${t('lang')}</b></div><div class="seg"><button class="${S.lang === 'th' ? 'on' : ''}" data-a="lang" data-v="th">ไทย</button><button class="${S.lang === 'en' ? 'on' : ''}" data-a="lang" data-v="en">EN</button></div></div>
     ${tog('thai', S.thai, t('thai'), t('thaiSub'))}
     ${tog('sfx', S.sfx, t('sound'))}
+    <h3 class="sub">${t('voiceSec')}</h3>
+    <div class="set"><div><b>${ttsOff ? t('voiceOff') : TTS ? t('aiVoice') : t('deviceVoice')}</b></div>${ttsOff ? '' : `<button class="ghost sm" data-a="testVoice">🔊 ${t('test')}</button>`}</div>
+    ${TTS && !ttsOff ? `<div class="set col"><b>${t('voicePick')}</b><div class="seg voices">${['buttery', 'airy', 'glassy', 'rounded'].map(v => `<button class="${S.voice === v ? 'on' : ''}" data-a="voice" data-v="${v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div></div>` : ''}
+    ${tog('autoRead', S.autoRead, t('autoRead'), t('autoReadSub'))}
     <div class="set col"><b>${t('diff')}</b>${diffPicker()}</div>
     <button class="danger" data-a="reset">${t('reset')}</button>
     <button class="cta" data-a="closeModal">${t('close')}</button>`);
@@ -212,6 +293,7 @@ function refresh() {
   if (scr.classList.contains('title')) title();
   else if (scr.classList.contains('map')) map();
   else if (scr.classList.contains('book')) book();
+  else if (scr.classList.contains('avatar')) avatar();
 }
 
 // ---------- Battle engine ----------
@@ -265,7 +347,7 @@ function arena(name, art) {
   app.innerHTML = `<section class="scr play z-${z.theme} ${run.boss ? 'isboss' : ''}">${petals}
     <nav class="top"><button class="ibtn" data-a="quit" aria-label="${t('quitYes')}">✕</button><h2>${title}</h2><span class="chip d${S.diff}">${t('d' + S.diff)}</span></nav>
     <div class="arena">
-      <div class="side me"><div class="sprw">${ART.hero()}</div><div id="pstat"></div></div>
+      <div class="side me"><div class="sprw">${hero()}</div><div id="pstat"></div></div>
       <div class="vs"><span id="combo"></span></div>
       <div class="side foe"><div class="sprw" id="foe">${art}</div><div class="ename">${esc(name)}</div><div class="bar hp foe"><i id="ehp"></i></div></div>
       <div id="fx"></div>
@@ -407,14 +489,15 @@ function showFeedback(fb, c) {
   else if (k === 'verb') { ans = `${c[0]} – ${c[1]} – ${c[2]}`; ex = S.thai ? c[3] : ''; }
   else if (k === 'pos') { ans = c[0].replace('___', `[${c[1][c[2]]}]`); ex = S.thai ? c[3] : c[4]; }
   else if (k === 'vocab' || k === 'part5') { ans = k === 'part5' ? c.q.replace('___', `[${c.opts[c.a]}]`) : c.opts[c.a]; ex = S.thai ? c.th : c.en; }
+  const sayTxt = k === 'spell' ? c[0] : k === 'order' ? c[0] : k === 'verb' ? `${c[0]}, ${c[1]}, ${c[2]}` : k === 'vocab' ? c.opts[c.a] : k === 'pos' ? c[1][c[2]] : '';
   const sheet = document.createElement('div');
   sheet.className = 'fb';
   sheet.innerHTML = `<div class="card"><h3>${fb.timeout ? t('timeup') : t('bad')}</h3>
-    ${ans ? `<p class="lbl">${t('answer')}</p><p class="ans">${esc(ans)}</p>` : ''}
+    ${ans ? `<p class="lbl">${t('answer')}</p><div class="ansrow"><p class="ans">${esc(ans)}</p>${sayTxt ? `<button class="say" data-a="say" data-v="${esc(sayTxt)}" aria-label="${t('listen')}">🔊</button>` : ''}</div>` : ''}
     ${ex ? `<p class="ex">${esc(ex)}</p>` : ''}
     <button class="cta" data-a="next">${t('next')} ▸</button></div>`;
   app.appendChild(sheet);
-  if (k === 'spell' || k === 'verb') speak(k === 'verb' ? `${c[0]}, ${c[1]}, ${c[2]}` : c[0]);
+  if (k === 'spell' || k === 'verb' || k === 'vocab') speak(sayTxt);
 }
 
 function next() {
@@ -427,6 +510,7 @@ function next() {
 
 function end(win) {
   stopTimer();
+  const had = new Set(AVATAR_ITEMS.filter(unlocked));
   const r = run; run = null;
   const d = DIFF[S.diff];
   let st = 0;
@@ -438,11 +522,13 @@ function end(win) {
   const lv0 = S.lv;
   S.exp += gained;
   while (S.exp >= need(S.lv)) { S.exp -= need(S.lv); S.lv++; }
+  // re-check after clears/level are applied
+  const fresh = AVATAR_ITEMS.filter(it => !had.has(it) && unlocked(it));
   save();
   const up = S.lv > lv0;
   const missed = [...new Set(r.missed.filter(Boolean))];
   const z = ZONES[r.zi];
-  const unlocked = win && r.boss && ZONES[r.zi + 1];
+  const nextZone = win && r.boss && ZONES[r.zi + 1];
   app.innerHTML = `<section class="scr result z-${z.theme} ${win ? 'win' : 'lose'}">${petals}
     <div class="res card">
       <h1>${win ? t('win') : t('lose')}</h1>
@@ -450,13 +536,17 @@ function end(win) {
       <div class="gain"><span>+${gained} EXP</span>${up ? `<b class="lvup">${t('levelup')} Lv ${S.lv}</b>` : ''}</div>
       <div class="bar exp"><i style="width:${S.exp / need(S.lv) * 100}%"></i></div>
       <p class="tally"><span class="okc">✓ ${r.right}</span><span class="badc">✗ ${r.wrong}</span></p>
-      ${unlocked ? `<p class="unlock">${t('nextZone')} — ${esc(ZONES[r.zi + 1].name[S.lang])}</p>` : ''}
-      ${missed.length ? `<div class="rev"><p class="lbl">${t('review')}</p><ul>${missed.map(m => `<li>${esc(m)}</li>`).join('')}</ul></div>` : ''}
+      ${nextZone ? `<p class="unlock">${t('nextZone')} — ${esc(ZONES[r.zi + 1].name[S.lang])}</p>` : ''}
+      ${fresh.map(it => `<div class="reward"><span class="avprev">${hero({ ...S.look, [it.part]: it.id })}</span>
+        <div><p class="lbl">${t('newAvatar')}</p><b>${esc(it[S.lang])}</b><small>${t(it.part)}</small></div>
+        <button class="ghost sm" data-a="equip" data-v="${it.part}.${it.id}" data-stay="1">${t('equip')}</button></div>`).join('')}
+      ${missed.length ? `<div class="rev"><p class="lbl">${t('review')}</p><ul>${missed.map(m => `<li><button class="say sm" data-a="say" data-v="${esc(m.split(' = ')[0])}" aria-label="${t('listen')}">🔊</button>${esc(m)}</li>`).join('')}</ul></div>` : ''}
       <div class="row2">
         <button class="ghost" data-a="${r.boss ? 'boss' : 'stage'}" data-v="${r.boss ? r.zi : r.zi + '.' + r.si}">${t('retry')}</button>
         <button class="cta" data-a="map">${t('toMap')} ▸</button>
       </div>
     </div></section>`;
+  if (fresh.length) setTimeout(() => cutin(`NEW AVATAR!<small>${esc(fresh.map(i => i[S.lang]).join(' · '))}</small>`, 'crit', 1300), up ? 1150 : 300);
   if (up) { SFX.up(); cutin(`LEVEL UP!<small>Lv ${S.lv}</small>`, 'crit', 1100); }
   else if (win) SFX.up();
 }
@@ -507,7 +597,7 @@ const R = {
     q.onclick = e => {
       const b = e.target.closest('[data-k]'); if (!b || run.lock) return;
       const k = b.dataset.k;
-      if (k === 'say') return speak(w[0]);
+      if (k === 'say') return speak(w[0], true);
       if (k === 'undo') { if (built.length > (S.diff === 1 ? 1 : 0)) built.pop(); return draw(); }
       built.push(tiles.find(x => x.i === +k)); SFX.tap(); draw();
       if (built.length === word.length) {
@@ -589,7 +679,7 @@ const R = {
       const ok = +b.dataset.i === c.a;
       b.classList.add(ok ? 'ok' : 'bad');
       if (!ok) q.querySelector(`.opt[data-i="${c.a}"]`).classList.add('ok');
-      if (item.word) track(item.word, ok);
+      if (item.word) { track(item.word, ok); if (ok) speak(item.word); }
       finish(ok);
     };
   },
@@ -608,7 +698,16 @@ const A = {
   },
   stage(v) { closeModal(); const [zi, si] = v.split('.').map(Number); if (stageOpen(zi, si)) startStage(zi, si); },
   boss(v) { closeModal(); if (bossOpen(+v)) startBoss(+v); },
-  say(v) { speak(v); },
+  say(v) { speak(v, true); },
+  avatar,
+  avtab(v) { avTab = v; avatar(); },
+  equip(v, b) {
+    const [part, id] = v.split('.'); S.look[part] = id; save(); SFX.tap();
+    if (b.dataset.stay) { b.textContent = '✓ ' + t('equipped'); b.disabled = true; } else avatar();
+  },
+  voice(v) { S.voice = v; save(); settings(); speak('Hello, demon slayer!', true); },
+  autoRead() { S.autoRead = !S.autoRead; save(); settings(); },
+  testVoice() { speak('Welcome, demon slayer. Let us practice TOEIC vocabulary!', true); },
   next,
   quit() {
     if (!run) return map();
