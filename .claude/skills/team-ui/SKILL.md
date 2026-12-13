@@ -51,14 +51,29 @@ The UI looks like a polished modern shopping/finance app: light grey-white backg
 - Navy banner (`.banner`, `.pcard`): navy gradient card with a darker circle shape, white text, lime highlight word and a lime circle arrow.
 - Icons: inline SVG via `ic(name)` from the `IC` set in `game.js` (24px grid, 2px stroke, round caps, `currentColor`). Add new icons there. No emoji as icons.
 
-## 5. Character art (`js/art.js`)
+## 5. Characters (`js/characters.js` + `js/art.js`)
 
-All characters are inline SVG in `ART` — no image files.
+All characters are original inline SVG in `ART` (never copy an existing game's or artist's character). Data lives in `CHARACTERS` (`js/characters.js`), one object per character with the Character Design Template fields: `id, name, type (hero|ally|boss), art, title, role, element, color, symbol, lv, hp, mp, atk, def, weapon, skill, personality` (text fields are `{th, en}`). `CHAR[id]` looks one up.
 
-- Chibi anime style: big head, huge eyes with gradient iris, dark pupil and two white highlights, lash line, pink blush, tiny mouth.
-- Hero: always draw with `hero(look)` / `ART.hero(look)` (`look = {hair, eyes, scarf, acc, weapon}`); colour sets in `ART.parts`, unlockable items in `AVATAR_ITEMS` (`js/data.js`). A new avatar item = drawing in `ART.hero` (back or front layer) + `AVATAR_ITEMS` entry with a `how` rule + Thai/English names. Gradient ids are numbered per call (`hI${n}`).
-- Enemies: cute-menacing (slanted brows, glowing eyes, small fangs, horns/crown). Minor enemies reuse `ART.imp(color)`; bosses are 140×140 with a radial aura in the zone colour and one signature prop.
-- On the light UI, characters sit on white cards with a pale tinted floor and a soft drop shadow.
+- Chibi anime style: big head, huge eyes (`ART.eye()` — gradient iris, dark pupil, two white highlights, lash line), pink blush, tiny mouth. Flat fills + one highlight shape.
+- Hero (TOEIC Slayer): full-body chibi knight, viewBox 140×170, cape behind. Draw with `hero(look)` — it adds the level form from `heroForm(S.lv)`: `novice` Lv 1–10 (cream tunic, plain sword), `elite` 11–30 (blue armor, glowing blade, pauldrons), `legend` 31–50 (black + blue lines, blue flame aura). Colours per form in `ART.forms`; avatar colour sets in `ART.parts` (`scarf` = cape colour). New avatar item = drawing in `ART.hero` + `AVATAR_ITEMS` entry with a `how` rule + both names.
+- Grimoire Spirit: owl helper (`ART.grimoire()`, 120×120) with graduation cap and book; shown in the feedback sheet and on the title banner.
+- Bosses: 140×140, radial aura in the boss colour + one signature prop from the table below. Boss battle stats come from `CHAR[zone.boss.art]` (hp, atk, def) — add the row there, not in the zone.
+
+| Boss | Colour | Prop | Part |
+|---|---|---|---|
+| Goblin King | green | crown | Vocabulary |
+| Grammar Golem | grey + orange | letters | Part 5 |
+| Mirror Demon | silver + purple | mirror | Part 1 |
+| Echo Wraith | dark blue | sound waves | Part 2 |
+| Twin Liches | green + purple | twin books | Part 3 |
+| Herald Demon | gold + white | trumpet | Part 4 |
+| Scroll Witch | purple | scroll | Part 6 |
+| Demon Lord | black + red | flame crown | Part 7 |
+
+- Animation states (`ANIMS`): `idle · attack · hit · victory · defeat`, as CSS classes `.anim-<state>` on the character's wrapper, set with `anim(el, state)`. Battle: correct answer → hero attack + enemy hit; wrong → enemy attack + hero hit; the end of a fight plays victory/defeat (`finale()`) before the result screen.
+- Exported transparent PNGs (512×512) live in `assets/characters/`; re-export after changing a drawing.
+- On the light UI, characters sit on white cards with a pale tinted floor and a soft drop shadow. Unknown characters in the character book are black silhouettes named `???`.
 
 ## 6. Motion & effects
 

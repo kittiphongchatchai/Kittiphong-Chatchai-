@@ -255,12 +255,12 @@ const ZONES = [
 
 // โซนที่จะมาในเฟสถัดไป
 const LOCKED = [
-  { th: 'หุบเขาภาพลวง', en: 'Valley of Illusions', topic: 'Part 1 · Photographs', boss: 'Mirror Demon' },
-  { th: 'ถ้ำเสียงสะท้อน', en: 'Echo Cave', topic: 'Part 2 · Question–Response', boss: 'Echo Wraith' },
-  { th: 'หอคอยสนทนา', en: 'Tower of Voices', topic: 'Part 3 · Conversations', boss: 'Twin Liches' },
-  { th: 'ปราสาทประกาศ', en: 'Herald Keep', topic: 'Part 4 · Talks', boss: 'Herald Demon' },
-  { th: 'ห้องสมุดต้องคำสาป', en: 'Cursed Library', topic: 'Part 6 · Text Completion', boss: 'Scroll Witch' },
-  { th: 'ปราสาทจอมมาร', en: 'Demon Lord\'s Castle', topic: 'Part 7 · Reading', boss: 'Demon Lord' },
+  { th: 'หุบเขาภาพลวง', en: 'Valley of Illusions', topic: 'Part 1 · Photographs', boss: 'Mirror Demon', art: 'mirror' },
+  { th: 'ถ้ำเสียงสะท้อน', en: 'Echo Cave', topic: 'Part 2 · Question–Response', boss: 'Echo Wraith', art: 'wraith' },
+  { th: 'หอคอยสนทนา', en: 'Tower of Voices', topic: 'Part 3 · Conversations', boss: 'Twin Liches', art: 'liches' },
+  { th: 'ปราสาทประกาศ', en: 'Herald Keep', topic: 'Part 4 · Talks', boss: 'Herald Demon', art: 'herald' },
+  { th: 'ห้องสมุดต้องคำสาป', en: 'Cursed Library', topic: 'Part 6 · Text Completion', boss: 'Scroll Witch', art: 'witch' },
+  { th: 'ปราสาทจอมมาร', en: 'Demon Lord\'s Castle', topic: 'Part 7 · Reading', boss: 'Demon Lord', art: 'demonlord' },
 ];
 
 // Avatar: ของรางวัลแต่งตัวละคร
@@ -276,10 +276,11 @@ const AVATAR_ITEMS = [
   { part: 'eyes', id: 'pink', th: 'ตาซากุระ', en: 'Sakura eyes', how: ['clear', 'forest-1'] },
   { part: 'eyes', id: 'gold', th: 'ตาทองมังกร', en: 'Dragon gold eyes', how: ['clear', 'crypt-1'] },
   { part: 'eyes', id: 'violet', th: 'ตาม่วงเวทย์', en: 'Arcane violet eyes', how: ['stars', 1] },
-  { part: 'scarf', id: 'pink', th: 'ผ้าพันคอซากุระ', en: 'Sakura scarf', how: null },
-  { part: 'scarf', id: 'cyan', th: 'ผ้าพันคอวารี', en: 'Tide scarf', how: ['clear', 'forest-3'] },
-  { part: 'scarf', id: 'violet', th: 'ผ้าพันคอเงา', en: 'Shadow scarf', how: ['clear', 'crypt-3'] },
-  { part: 'scarf', id: 'gold', th: 'ผ้าพันคอราชันย์', en: 'Royal scarf', how: ['lv', 5] },
+  { part: 'scarf', id: 'blue', th: 'ผ้าคลุมนักล่า', en: 'Slayer cape', how: null },
+  { part: 'scarf', id: 'pink', th: 'ผ้าคลุมซากุระ', en: 'Sakura cape', how: null },
+  { part: 'scarf', id: 'cyan', th: 'ผ้าคลุมวารี', en: 'Tide cape', how: ['clear', 'forest-3'] },
+  { part: 'scarf', id: 'violet', th: 'ผ้าคลุมเงา', en: 'Shadow cape', how: ['clear', 'crypt-3'] },
+  { part: 'scarf', id: 'gold', th: 'ผ้าคลุมราชันย์', en: 'Royal cape', how: ['lv', 5] },
   { part: 'acc', id: 'none', th: 'ไม่สวม', en: 'None', how: null },
   { part: 'acc', id: 'cat', th: 'หูแมว', en: 'Cat ears', how: ['clear', 'forest-2'] },
   { part: 'acc', id: 'crown', th: 'มงกุฎก็อบลิน', en: 'Goblin crown', how: ['clear', 'forest-boss'] },

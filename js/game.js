@@ -2,10 +2,11 @@
 // ---------- Save ----------
 const KEY = 'toeic-demon-slayer-v1';
 const DEF = { lv: 1, exp: 0, clears: {}, diff: 2, lang: 'th', thai: true, sfx: true, words: {}, voice: 'buttery', autoRead: true,
-  look: { hair: 'navy', eyes: 'blue', scarf: 'pink', acc: 'none', weapon: 'sword' } };
+  look: { hair: 'navy', eyes: 'blue', scarf: 'blue', acc: 'none', weapon: 'sword' } };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = { ...DEF }; }
 S.look = { ...DEF.look, ...(S.look || {}) };
+if (!S.v2) { if (S.look.scarf === 'pink') S.look.scarf = 'blue'; S.v2 = 1; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
 // ---------- Text ----------
@@ -28,9 +29,9 @@ const TX = {
     heal: 'ฟื้นพลัง', cut: 'ตัดตัวเลือก', bossLock: 'ผ่านด่านเล็กให้ครบเพื่อเปิดประตูบอส',
     clear: 'ผ่าน', undo: 'ลบ', listen: 'ฟัง', step: 'ด่าน', words: 'คำ',
     nextZone: 'โซนถัดไปเปิดแล้ว!', bossIntro: 'ศึกบอส', defeat: 'ปราบ',
-    avatar: 'Avatar', mapTab: 'แผนที่', mapTitle: 'แผนที่ผจญภัย', beyond: 'ดินแดนถัดไป', yourLevel: 'เลเวลของคุณ', items: 'ชิ้น', rightN: 'ถูก', wrongN: 'ผิด',
+    avatar: 'Avatar', chars: 'ตัวละคร', status: 'สถานะ', outfit: 'แต่งตัว', dex: 'สมุดตัวละคร', forms: 'ร่างตามเลเวล', skillL: 'ท่าพิเศษ', gear: 'ชุด', persona: 'นิสัย', element: 'ธาตุ · สัญลักษณ์', anims: 'ท่าทาง', an_idle: 'ยืน', an_attack: 'โจมตี', an_hit: 'โดนตี', an_victory: 'ชนะ', an_defeat: 'แพ้', mapTab: 'แผนที่', mapTitle: 'แผนที่ผจญภัย', beyond: 'ดินแดนถัดไป', yourLevel: 'เลเวลของคุณ', items: 'ชิ้น', rightN: 'ถูก', wrongN: 'ผิด',
     hello: 'สวัสดี,', helloName: 'นักล่าปีศาจ!', bannerA: 'ฝึก TOEIC', bannerB: '& ปราบปีศาจ', equip: 'สวมใส่', equipped: 'สวมอยู่', newAvatar: 'ได้ Avatar ใหม่!', allStars: '★3 ทุกด่านใน',
-    hair: 'ผม', eyes: 'ดวงตา', scarf: 'ผ้าพันคอ', acc: 'เครื่องประดับ', weapon: 'อาวุธ',
+    hair: 'ผม', eyes: 'ดวงตา', scarf: 'ผ้าคลุม', acc: 'เครื่องประดับ', weapon: 'อาวุธ',
     voiceSec: 'เสียงอ่านคำศัพท์', aiVoice: 'เสียง AI ของ Claude', deviceVoice: 'เสียงของอุปกรณ์ (เครื่องนี้ใช้เสียง AI ไม่ได้)',
     voiceOff: 'ปิดเสียงอ่านไว้ในเมนูสิทธิ์ของ artifact', voicePick: 'เลือกเสียง AI', test: 'ทดสอบ',
     autoRead: 'อ่านออกเสียงอัตโนมัติ', autoReadSub: 'อ่านคำเมื่อแตะหรือเมื่อเฉลย', stopVoice: 'หยุดเสียง',
@@ -53,9 +54,9 @@ const TX = {
     heal: 'Heal', cut: '50 / 50', bossLock: 'Clear every stage to open the boss gate',
     clear: 'Clear', undo: 'Undo', listen: 'Listen', step: 'Stage', words: 'words',
     nextZone: 'A new zone is open!', bossIntro: 'Boss battle', defeat: 'Defeat',
-    avatar: 'Avatar', mapTab: 'Map', mapTitle: 'Adventure map', beyond: 'Lands beyond', yourLevel: 'Your level', items: 'items', rightN: 'correct', wrongN: 'wrong',
+    avatar: 'Avatar', chars: 'Characters', status: 'Status', outfit: 'Outfit', dex: 'Character book', forms: 'Forms by level', skillL: 'Special skill', gear: 'Gear', persona: 'Personality', element: 'Element · symbol', anims: 'Poses', an_idle: 'Idle', an_attack: 'Attack', an_hit: 'Hit', an_victory: 'Victory', an_defeat: 'Defeat', mapTab: 'Map', mapTitle: 'Adventure map', beyond: 'Lands beyond', yourLevel: 'Your level', items: 'items', rightN: 'correct', wrongN: 'wrong',
     hello: 'Hello,', helloName: 'Demon slayer!', bannerA: 'Train TOEIC', bannerB: '& slay demons', equip: 'Equip', equipped: 'Equipped', newAvatar: 'New avatar item!', allStars: '★3 on every stage in',
-    hair: 'Hair', eyes: 'Eyes', scarf: 'Scarf', acc: 'Accessory', weapon: 'Weapon',
+    hair: 'Hair', eyes: 'Eyes', scarf: 'Cape', acc: 'Accessory', weapon: 'Weapon',
     voiceSec: 'Word pronunciation', aiVoice: 'Claude AI voice', deviceVoice: 'Device voice (AI voice not available here)',
     voiceOff: 'Reading aloud is turned off in the artifact permissions', voicePick: 'AI voice', test: 'Test',
     autoRead: 'Read words automatically', autoReadSub: 'When you tap a word or see an answer', stopVoice: 'Stop voice',
@@ -78,6 +79,7 @@ const sample = (a, n) => shuffle(a).slice(0, n);
 const need = lv => 40 + lv * 30;
 const atk = () => 12 + S.lv * 3;
 const maxHp = () => 90 + S.lv * 15;
+const heroDef = () => 4 + S.lv * 2;
 const pool = (obj, zi) => { const d = S.diff; let p = obj[d].slice(); if (zi > 0 && d < 3) p = p.concat(obj[d + 1]); return p; };
 const allVocab = Object.values(VOCAB).flat();
 const vocabMap = Object.fromEntries(allVocab.map(w => [w[0], w]));
@@ -162,7 +164,15 @@ function howText(it) {
   const zi = ZONES.findIndex(z => v.startsWith(z.id + '-')), z = ZONES[zi], si = v.split('-')[1];
   return si === 'boss' ? `${t('defeat')} ${z.boss.name}` : `${z.name[S.lang]} · ${t('step')} ${+si + 1}`;
 }
-const hero = (look = S.look) => ART.hero(look);
+const hero = (look = S.look) => ART.hero({ ...look, form: heroForm(S.lv).id });
+const bossChar = zi => CHAR[ZONES[zi].boss.art];
+// Animation states (idle · attack · hit · victory · defeat) on any character wrapper
+function anim(el, state) {
+  if (!el) return;
+  ANIMS.forEach(a => el.classList.remove('anim-' + a));
+  void el.offsetWidth;
+  el.classList.add('anim-' + state);
+}
 
 // ---------- Screens ----------
 let run = null, timerId = 0;
@@ -187,7 +197,7 @@ const IC = {
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 
 function tabbar(on) {
-  const tabs = [['title', 'home', t('home')], ['map', 'map', t('mapTab')], ['avatar', 'user', t('avatar')], ['book', 'list', t('book')]];
+  const tabs = [['title', 'home', t('home')], ['map', 'map', t('mapTab')], ['avatar', 'user', t('chars')], ['book', 'list', t('book')]];
   return `<nav class="tabbar">${tabs.map(([a, i, l]) => `<button class="${a === on ? 'on' : ''}" data-a="${a}" aria-current="${a === on ? 'page' : 'false'}">${ic(i)}<span>${l}</span></button>`).join('')}</nav>`;
 }
 function header(title, sub, back = 'map', right = '') {
@@ -222,7 +232,7 @@ function title() {
     <div class="hello"><p>${t('hello')}</p><h1>${t('helloName')}</h1></div>
     <button class="banner" data-a="map">
       <span class="btext"><b>${t('bannerA')}</b><b class="lime">${t('bannerB')}</b><span class="go">${ic('chev')}</span></span>
-      <span class="bart">${hero()}<span class="foe">${ART.goblin()}</span></span>
+      <span class="bart">${hero()}<span class="foe">${ART.goblin()}</span><span class="owlb">${ART.grimoire()}</span></span>
     </button>
     <div class="sec"><h3>${t('diff')}</h3></div>
     ${diffPicker()}
@@ -254,7 +264,7 @@ function map() {
         </button>
       </div></section>`;
   }).join('');
-  const locked = LOCKED.map(z => `<li><span class="lk">${ic('lock')}</span><div><b>${esc(z[S.lang])}</b><small>${esc(z.topic)} · ${t('boss')} ${esc(z.boss)}</small></div><em>${t('soon')}</em></li>`).join('');
+  const locked = LOCKED.map(z => `<li><span class="lk">${ART[z.art]()}</span><div><b>${esc(z[S.lang])}</b><small>${esc(z.topic)} · ${t('boss')} ${esc(z.boss)}</small></div><em>${t('soon')}</em></li>`).join('');
   app.innerHTML = `<section class="scr map">
     <nav class="top"><h2 class="left">${t('mapTitle')}</h2><span class="chip d${S.diff}">${t('d' + S.diff)}</span><button class="ibtn" data-a="settings" aria-label="${t('settings')}">${ic('sliders')}</button></nav>
     ${playerCard()}
@@ -282,10 +292,37 @@ function book() {
   </section>`;
 }
 
-let avTab = 'hair';
-function avatar() {
-  stopTimer(); run = null;
-  const got = AVATAR_ITEMS.filter(unlocked).length;
+let avTab = 'hair', charSeg = 'status', dexSel = 'hero';
+const L = o => o ? esc(o[S.lang]) : '';
+function seen(c) {
+  if (c.type !== 'boss') return true;
+  const zi = ZONES.findIndex(z => z.boss.art === c.id);
+  return zi >= 0 && zoneOpen(zi);
+}
+function statusView() {
+  const f = heroForm(S.lv), me = CHAR.hero;
+  const p = Math.min(100, S.exp / need(S.lv) * 100);
+  const forms = HERO_FORMS.map(x => `<li class="${x.id === f.id ? 'on' : ''} ${S.lv < x.from ? 'lock' : ''}">
+    <span class="fart">${ART.hero({ ...S.look, form: x.id })}</span><b>${esc(x[S.lang])}</b><small>Lv ${x.from}–${x.to}</small></li>`).join('');
+  return `<div class="avstage hero-stage"><div class="dexart anim-idle">${hero()}</div><span class="formtag">${esc(f[S.lang])}</span></div>
+    <div class="card profile">
+      <header><div><small>${L(me.role)} · ${L(me.element)}</small><h2>${esc(me.name)} <span class="chip">Lv ${S.lv}</span></h2></div></header>
+      <div class="bar exp"><i style="width:${p}%"></i></div><p class="mini">EXP ${S.exp} / ${need(S.lv)}</p>
+      <div class="stats">
+        <span><small>HP</small><b>${maxHp()}</b></span><span><small>MP</small><b>100</b></span>
+        <span><small>ATK</small><b>${atk()}</b></span><span><small>DEF</small><b>${heroDef()}</b></span>
+      </div>
+      <dl class="facts">
+        <dt>${t('weapon')}</dt><dd>${esc(AVATAR_ITEMS.find(i => i.part === 'weapon' && i.id === S.look.weapon)[S.lang])}</dd>
+        <dt>${t('skillL')}</dt><dd>${L(me.skill)}</dd>
+        <dt>${t('gear')}</dt><dd>${L(f.gear)}</dd>
+        <dt>${t('persona')}</dt><dd>${L(me.personality)}</dd>
+      </dl>
+    </div>
+    <div class="sec"><h3>${t('forms')}</h3></div>
+    <ul class="forms">${forms}</ul>`;
+}
+function outfitView() {
   const items = AVATAR_ITEMS.filter(it => it.part === avTab).map(it => {
     const ok = unlocked(it), on = S.look[it.part] === it.id;
     return `<button class="avitem ${on ? 'on' : ''} ${ok ? '' : 'lock'}" ${ok ? `data-a="equip" data-v="${it.part}.${it.id}"` : 'disabled'}>
@@ -293,11 +330,43 @@ function avatar() {
       <span class="avprev">${hero({ ...S.look, [it.part]: it.id })}</span>
       <b>${esc(it[S.lang])}</b><small>${ok ? (on ? '' : t('equip')) : ic('lock') + ' ' + esc(howText(it))}</small></button>`;
   }).join('');
-  app.innerHTML = `<section class="scr avatar">
-    ${header(t('avatar'), `${got} / ${AVATAR_ITEMS.length} ${t('items')}`)}
-    <div class="avstage">${hero()}</div>
+  return `<div class="avstage"><div class="dexart anim-idle">${hero()}</div></div>
     <div class="tabs" role="tablist">${AVATAR_TABS.map(k => `<button role="tab" aria-selected="${k === avTab}" class="${k === avTab ? 'on' : ''}" data-a="avtab" data-v="${k}">${t(k)}</button>`).join('')}</div>
-    <div class="avgrid">${items}</div>
+    <div class="avgrid">${items}</div>`;
+}
+function dexView() {
+  const c = CHAR[dexSel] && seen(CHAR[dexSel]) ? CHAR[dexSel] : CHAR.hero;
+  const art = c.id === 'hero' ? hero() : ART[c.art]();
+  const st = c.type === 'boss' ? { lv: c.lv, hp: c.hp, mp: c.mp, atk: c.atk, def: c.def } : c.id === 'hero' ? { lv: S.lv, hp: maxHp(), mp: 100, atk: atk(), def: heroDef() } : null;
+  const grid = CHARACTERS.map(x => {
+    const ok = seen(x);
+    return `<button class="dexi ${x.id === c.id ? 'on' : ''} ${ok ? '' : 'lock'}" ${ok ? `data-a="dex" data-v="${x.id}"` : 'disabled'} aria-label="${ok ? esc(x.name) : '???'}">
+      <span>${x.id === 'hero' ? hero() : ART[x.art]()}</span><b>${ok ? esc(x.name) : '???'}</b></button>`;
+  }).join('');
+  return `<div class="card dexcard">
+      <div class="dexstage" style="--cc:${c.color}"><div class="dexart anim-idle">${art}</div></div>
+      <div class="poses" role="group" aria-label="${t('anims')}">${ANIMS.map(a => `<button class="${a === 'idle' ? 'on' : ''}" data-a="pose" data-v="${a}">${t('an_' + a)}</button>`).join('')}</div>
+      <header><div><small>${L(c.role)}${c.part ? ' · ' + esc(c.part) : ''}</small><h2>${esc(c.name)}</h2><p class="mini">${L(c.title)}</p></div></header>
+      ${st ? `<div class="stats five"><span><small>Lv</small><b>${st.lv}</b></span><span><small>HP</small><b>${st.hp}</b></span><span><small>MP</small><b>${st.mp}</b></span><span><small>ATK</small><b>${st.atk}</b></span><span><small>DEF</small><b>${st.def}</b></span></div>` : ''}
+      <dl class="facts">
+        <dt>${t('element')}</dt><dd><i class="sw" style="background:${c.color}"></i>${L(c.element)} · ${L(c.symbol)}</dd>
+        <dt>${t('weapon')}</dt><dd>${L(c.weapon)}</dd>
+        <dt>${t('skillL')}</dt><dd>${L(c.skill)}</dd>
+        <dt>${t('persona')}</dt><dd>${L(c.personality)}</dd>
+      </dl>
+    </div>
+    <div class="sec"><h3>${t('dex')}</h3><small>${CHARACTERS.filter(seen).length} / ${CHARACTERS.length}</small></div>
+    <div class="dexgrid">${grid}</div>`;
+}
+function avatar() {
+  stopTimer(); run = null;
+  const got = AVATAR_ITEMS.filter(unlocked).length;
+  const segs = [['status', t('status')], ['outfit', t('outfit')], ['dex', t('dex')]];
+  const body = charSeg === 'outfit' ? outfitView() : charSeg === 'dex' ? dexView() : statusView();
+  app.innerHTML = `<section class="scr avatar">
+    ${header(t('chars'), charSeg === 'outfit' ? `${got} / ${AVATAR_ITEMS.length} ${t('items')}` : '')}
+    <div class="seg" role="tablist">${segs.map(([k, l]) => `<button role="tab" aria-selected="${k === charSeg}" class="${k === charSeg ? 'on' : ''}" data-a="seg" data-v="${k}">${l}</button>`).join('')}</div>
+    ${body}
     ${tabbar('avatar')}
   </section>`;
 }
@@ -353,7 +422,7 @@ function startStage(zi, si) {
 
 function startBoss(zi) {
   const z = ZONES[zi], d = DIFF[S.diff];
-  const hp = Math.round(z.boss.hp * d.hp);
+  const hp = Math.round(bossChar(zi).hp * d.hp);
   run = { boss: true, zi, id: bid(zi), kind: z.boss.kind, items: bossItems(zi), i: 0, emax: hp, ehp: hp, php: maxHp(), pmax: maxHp(), mp: 0, right: 0, wrong: 0, missed: [], combo: 0 };
   arena(z.boss.name, ART[z.boss.art]());
   cutin(`<small>${t('bossIntro')}</small><b>${esc(z.boss.name)}</b>`, 'intro', 1300);
@@ -452,13 +521,15 @@ function slash() {
   const s = document.createElement('i'); s.className = 'slash';
   fx.appendChild(s); setTimeout(() => s.remove(), 420);
   const me = app.querySelector('.me .sprw'), foe = $('#foe');
-  me.classList.remove('lunge'); foe.classList.remove('struck'); void me.offsetWidth;
-  me.classList.add('lunge'); foe.classList.add('struck');
+  anim(me, 'attack'); anim(foe, 'hit');
+  setTimeout(() => { if (run && !run.over) { anim(me, 'idle'); anim(foe, 'idle'); } }, 450);
 }
 function hurt() {
   const scr = app.querySelector('.play'); const foe = $('#foe');
-  scr.classList.remove('shake'); foe.classList.remove('rage'); void scr.offsetWidth;
-  scr.classList.add('shake'); foe.classList.add('rage');
+  const me = app.querySelector('.me .sprw');
+  scr.classList.remove('shake'); void scr.offsetWidth; scr.classList.add('shake');
+  anim(foe, 'attack'); anim(me, 'hit');
+  setTimeout(() => { if (run && !run.over) { anim(me, 'idle'); anim(foe, 'idle'); } }, 450);
 }
 function cutin(html, cls, ms = 800) {
   const c = document.createElement('div');
@@ -472,14 +543,21 @@ function penalty() {
   run.wrong++; run.combo = 0;
   if (run.boss) { damagePlayer(); } else { run.hearts--; popup('-♥', 'dmg', 'me'); }
   hud();
-  if (dead()) { run.lock = true; stopTimer(); setTimeout(() => end(false), 700); }
+  if (dead()) { run.lock = true; stopTimer(); setTimeout(() => finale(false), 450); }
 }
 function damagePlayer() {
-  const z = run.zi, dmg = Math.round(22 * DIFF[S.diff].hit * (1 + z * 0.3));
+  const dmg = Math.max(5, Math.round(bossChar(run.zi).atk * DIFF[S.diff].hit) - Math.floor(heroDef() / 4));
   run.php = Math.max(0, run.php - dmg);
   popup('-' + dmg, 'dmg', 'me');
 }
 const dead = () => run.boss ? run.php <= 0 : run.hearts <= 0;
+function finale(win) {
+  if (!run || run.over) return;
+  run.over = run.lock = true; stopTimer();
+  const me = app.querySelector('.me .sprw'), foe = $('#foe');
+  anim(me, win ? 'victory' : 'defeat'); anim(foe, win ? 'defeat' : 'victory');
+  setTimeout(() => end(win), 950);
+}
 
 function finish(ok, fb = {}) {
   if (!run || run.lock) return;
@@ -491,7 +569,7 @@ function finish(ok, fb = {}) {
     SFX.ok(); slash();
     if (run.boss) {
       const crit = fast;
-      const dmg = Math.round(atk() * 2 * (1 + Math.min(run.combo - 1, 5) * 0.1) * (crit ? 1.5 : 1));
+      const dmg = Math.max(5, Math.round(atk() * 2 * (1 + Math.min(run.combo - 1, 5) * 0.1) * (crit ? 1.5 : 1)) - bossChar(run.zi).def);
       run.ehp = Math.max(0, run.ehp - dmg);
       run.mp = Math.min(100, run.mp + 15);
       popup('-' + dmg, crit ? 'crit' : 'hit', 'foe');
@@ -531,7 +609,7 @@ function showFeedback(fb, c) {
   const sayTxt = k === 'spell' ? c[0] : k === 'order' ? c[0] : k === 'verb' ? `${c[0]}, ${c[1]}, ${c[2]}` : k === 'vocab' ? c.opts[c.a] : k === 'pos' ? c[1][c[2]] : '';
   const sheet = document.createElement('div');
   sheet.className = 'fb';
-  sheet.innerHTML = `<div class="card"><h3>${fb.timeout ? t('timeup') : t('bad')}</h3>
+  sheet.innerHTML = `<div class="card"><div class="fbhead"><span class="owlw">${ART.grimoire()}</span><div><small>Grimoire Spirit</small><h3>${fb.timeout ? t('timeup') : t('bad')}</h3></div></div>
     ${ans ? `<p class="lbl">${t('answer')}</p><div class="ansrow"><p class="ans">${esc(ans)}</p>${sayTxt ? `<button class="say" data-a="say" data-v="${esc(sayTxt)}" aria-label="${t('listen')}">${ic('sound')}</button>` : ''}</div>` : ''}
     ${ex ? `<p class="ex">${esc(ex)}</p>` : ''}
     <button class="cta go" data-a="next">${t('next')}</button></div>`;
@@ -542,8 +620,8 @@ function showFeedback(fb, c) {
 function next() {
   app.querySelectorAll('.fb').forEach(f => f.remove());
   if (!run) return;
-  if (run.ehp <= 0) return end(true);
-  if (dead()) return end(false);
+  if (run.ehp <= 0) return finale(true);
+  if (dead()) return finale(false);
   round();
 }
 
@@ -570,7 +648,7 @@ function end(win) {
   const nextZone = win && r.boss && ZONES[r.zi + 1];
   app.innerHTML = `<section class="scr result z-${z.theme} ${win ? 'win' : 'lose'}">${petals}
     <div class="res card">
-      ${win ? `<div class="burst ok">${ic('check')}</div>` : `<div class="sad">${r.boss ? ART[z.boss.art]() : ART.imp(z.imp.color)}</div>`}
+      ${win ? `<div class="reshero anim-victory">${hero()}</div>` : `<div class="sad anim-defeat">${r.boss ? ART[z.boss.art]() : ART.imp(z.imp.color)}</div>`}
       <h1>${win ? t('win') : t('lose')}</h1>
       ${win ? `<div class="bigstars">${stars(st)}</div>` : ''}
       <div class="gain"><span>+${gained} EXP</span>${up ? `<b class="lvup">${t('levelup')} Lv ${S.lv}</b>` : ''}</div>
@@ -741,6 +819,9 @@ const A = {
   say(v) { speak(v, true); },
   avatar,
   avtab(v) { avTab = v; avatar(); },
+  seg(v) { charSeg = v; avatar(); },
+  dex(v) { dexSel = v; avatar(); },
+  pose(v, b) { anim(b.closest('.dexcard').querySelector('.dexart'), v); b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); },
   equip(v, b) {
     const [part, id] = v.split('.'); S.look[part] = id; save(); SFX.tap();
     if (b.dataset.stay) { b.textContent = t('equipped'); b.disabled = true; } else avatar();
