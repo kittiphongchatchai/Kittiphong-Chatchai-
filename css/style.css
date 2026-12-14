@@ -60,7 +60,7 @@ small { color: var(--mute); }
 .say .ic { width: 20px; height: 20px; }
 
 /* tab bar */
-.tabbar { position: fixed !important; z-index: 20; bottom: 0; left: 0; right: 0; max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr);
+.tabbar { position: fixed !important; z-index: 20; bottom: 0; left: 0; right: 0; max-width: 520px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr);
   padding: 8px 8px calc(10px + env(safe-area-inset-bottom)); background: var(--card); border-top: 1px solid var(--line); box-shadow: 0 -6px 20px rgba(19, 41, 75, .05); }
 .tabbar button { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; padding-top: 4px; color: var(--faint); font-size: 12px; font-weight: 600; }
 .tabbar button.on { color: var(--navy); }
@@ -411,3 +411,38 @@ body.nospeak .say, body.nospeak [data-a=testVoice] { display: none; }
 .dexi.on { border-color: var(--lime-d); background: #fbfef3; }
 .dexi.lock span svg { filter: grayscale(1) brightness(0) opacity(.25); } .dexi.lock b { color: var(--faint); }
 .sec { display: flex; align-items: baseline; justify-content: space-between; } .sec small { color: var(--mute); font-size: 13px; }
+
+/* ---------- dojo ---------- */
+.tabbar button span { font-size: 11.5px; white-space: nowrap; }
+.sensei { display: flex; align-items: flex-end; gap: 10px; }
+.owlw.big { width: 84px; height: 84px; border-radius: 24px; } .owlw.big svg { width: 76px; height: 76px; }
+.bubble { position: relative; flex: 1; padding: 12px 14px; border-radius: 20px 20px 20px 6px; background: var(--navy); color: #fff; display: flex; flex-direction: column; gap: 4px; }
+.bubble small { color: var(--lime); font-weight: 700; font-size: 12px; } .bubble p { margin: 0; font-size: 14px; line-height: 1.45; }
+.atkb { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 99px; background: var(--lime); color: var(--navy); font-size: 13px; }
+.atkb .ic { width: 14px; height: 14px; }
+.scrolls { display: flex; flex-direction: column; gap: 10px; }
+.scrollc { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--r); background: var(--card); border: 1.5px solid transparent; box-shadow: var(--shadow); text-align: start; }
+.scrollc.cur { border-color: var(--lime-d); background: #fbfef3; }
+.scrollc.lock { opacity: .6; }
+.sico { width: 46px; height: 46px; flex: none; border-radius: 14px; background: var(--soft); color: var(--navy); display: grid; place-items: center; }
+.sico .ic { width: 24px; height: 24px; }
+.scrollc.cur .sico { background: var(--lime); } .scrollc.done .sico { background: var(--ok-soft); color: var(--ok); }
+.sinfo { flex: 1; display: flex; flex-direction: column; line-height: 1.3; min-width: 0; }
+.sinfo small { font-size: 12px; color: var(--blue); font-weight: 600; } .sinfo b { font-size: 16px; } .sinfo em { font-style: normal; font-size: 12.5px; color: var(--mute); }
+.scrollc .st { font-size: 14px; white-space: nowrap; }
+.dots { display: flex; gap: 6px; justify-content: center; }
+.dots i { width: 22px; height: 6px; border-radius: 3px; background: var(--line); }
+.dots i.on { background: var(--lime-d); } .dots i.ok { background: var(--ok); } .dots i.bad { background: var(--bad); }
+.dots i.trialdot { width: 10px; background: var(--gold); opacity: .5; }
+.lcard, .texp { display: flex; flex-direction: column; gap: 12px; animation: up .3s ease-out; }
+.lcard h3, .texp h3 { font-size: 19px; font-weight: 800; color: var(--navy); line-height: 1.3; }
+.texp.ok h3 { color: var(--ok); } .texp.bad h3 { color: var(--bad); }
+.texp .ex { margin: 0; background: var(--soft); padding: 12px 14px; border-radius: 14px; font-size: 15px; }
+.lp { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink); }
+.lex { list-style: none; margin: 0; padding: 12px; border-radius: 16px; background: var(--soft); display: flex; flex-direction: column; gap: 8px; }
+.lex li { display: flex; align-items: center; font-size: 15px; line-height: 1.4; }
+.lex .say.sm { background: var(--card); }
+.hl { color: var(--navy); background: linear-gradient(transparent 58%, var(--lime) 58%); padding: 0 2px; }
+.qcard { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; padding: 0; background: none; box-shadow: none; }
+.qcard .qtext { align-self: stretch; }
+.reward .sico { background: var(--card); }

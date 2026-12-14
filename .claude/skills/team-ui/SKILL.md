@@ -51,6 +51,12 @@ The UI looks like a polished modern shopping/finance app: light grey-white backg
 - Navy banner (`.banner`, `.pcard`): navy gradient card with a darker circle shape, white text, lime highlight word and a lime circle arrow.
 - Icons: inline SVG via `ic(name)` from the `IC` set in `game.js` (24px grid, 2px stroke, round caps, `currentColor`). Add new icons there. No emoji as icons.
 
+## 4b. Dojo (lessons)
+
+- Tab "ฝึกวิชา" (`dojo()`), content in `js/dojo.js` (`DOJO`: `pages` with `h/p` in th+en and English `ex` lines where `**word**` becomes a lime highlight `.hl`; `trial` items `[q, opts, answer, th, en]`).
+- Lesson screen: progress `.dots`, `.lcard` with the Grimoire owl header (`.fbhead`), example list `.lex` with `.say.sm` buttons, `.row2` back/next. Trial reuses `.qtext` + `.opt`, explanation in `.texp` card under the options.
+- Scrolls open one by one (`dojoOpen`); a pass (3/4) stores stars in `S.dojo` and adds +2 ATK via `learned()`.
+
 ## 5. Characters (`js/characters.js` + `js/art.js`)
 
 All characters are original inline SVG in `ART` (never copy an existing game's or artist's character). Data lives in `CHARACTERS` (`js/characters.js`), one object per character with the Character Design Template fields: `id, name, type (hero|ally|boss), art, title, role, element, color, symbol, lv, hp, mp, atk, def, weapon, skill, personality` (text fields are `{th, en}`). `CHAR[id]` looks one up.

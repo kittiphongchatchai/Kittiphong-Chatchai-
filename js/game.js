@@ -2,10 +2,12 @@
 // ---------- Save ----------
 const KEY = 'toeic-demon-slayer-v1';
 const DEF = { lv: 1, exp: 0, clears: {}, diff: 2, lang: 'th', thai: true, sfx: true, words: {}, voice: 'buttery', autoRead: true,
+  dojo: {},
   look: { hair: 'navy', eyes: 'blue', scarf: 'blue', acc: 'none', weapon: 'sword' } };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = { ...DEF }; }
 S.look = { ...DEF.look, ...(S.look || {}) };
+S.dojo = { ...(S.dojo || {}) };
 if (!S.v2) { if (S.look.scarf === 'pink') S.look.scarf = 'blue'; S.v2 = 1; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 
@@ -29,7 +31,7 @@ const TX = {
     heal: 'ฟื้นพลัง', cut: 'ตัดตัวเลือก', bossLock: 'ผ่านด่านเล็กให้ครบเพื่อเปิดประตูบอส',
     clear: 'ผ่าน', undo: 'ลบ', listen: 'ฟัง', step: 'ด่าน', words: 'คำ',
     nextZone: 'โซนถัดไปเปิดแล้ว!', bossIntro: 'ศึกบอส', defeat: 'ปราบ',
-    avatar: 'Avatar', chars: 'ตัวละคร', status: 'สถานะ', outfit: 'แต่งตัว', dex: 'สมุดตัวละคร', forms: 'ร่างตามเลเวล', skillL: 'ท่าพิเศษ', gear: 'ชุด', persona: 'นิสัย', element: 'ธาตุ · สัญลักษณ์', anims: 'ท่าทาง', an_idle: 'ยืน', an_attack: 'โจมตี', an_hit: 'โดนตี', an_victory: 'ชนะ', an_defeat: 'แพ้', mapTab: 'แผนที่', mapTitle: 'แผนที่ผจญภัย', beyond: 'ดินแดนถัดไป', yourLevel: 'เลเวลของคุณ', items: 'ชิ้น', rightN: 'ถูก', wrongN: 'ผิด',
+    dojo: 'ฝึกวิชา', dojoTitle: 'สำนักฝึกวิชา', dojoIntro: 'เรียนเทคนิคทำข้อสอบและไวยากรณ์ทีละคัมภีร์ ผ่านบททดสอบเพื่อรับวิชา แต่ละวิชาเพิ่ม ATK +2 ตอนสู้บอส', pagesN: 'บทเรียน', qN: 'ข้อ', trial: 'บททดสอบ', dojoLock: 'ผ่านคัมภีร์ก่อนหน้าเพื่อเปิด', skillGot: 'ได้วิชาแล้ว', lessonN: 'บทที่', prev: 'ย้อนกลับ', back: 'กลับ', startTrial: 'เริ่มบททดสอบ', seeResult: 'ดูผล', trialPass: 'ผ่านบททดสอบ!', trialFail: 'ยังไม่ผ่าน', trialNeed: 'ต้องตอบถูกอย่างน้อย 3 ใน 4 ข้อ ลองทบทวนบทเรียนแล้วสอบใหม่', newSkill: 'ได้รับวิชาใหม่', bossUse: 'ใช้ได้ทันทีในศึกบอส', dojoBack: 'กลับสำนัก', reread: 'อ่านบทเรียนอีกครั้ง', nextScroll: 'คัมภีร์ถัดไป', avatar: 'Avatar', chars: 'ตัวละคร', status: 'สถานะ', outfit: 'แต่งตัว', dex: 'สมุดตัวละคร', forms: 'ร่างตามเลเวล', skillL: 'ท่าพิเศษ', gear: 'ชุด', persona: 'นิสัย', element: 'ธาตุ · สัญลักษณ์', anims: 'ท่าทาง', an_idle: 'ยืน', an_attack: 'โจมตี', an_hit: 'โดนตี', an_victory: 'ชนะ', an_defeat: 'แพ้', mapTab: 'แผนที่', mapTitle: 'แผนที่ผจญภัย', beyond: 'ดินแดนถัดไป', yourLevel: 'เลเวลของคุณ', items: 'ชิ้น', rightN: 'ถูก', wrongN: 'ผิด',
     hello: 'สวัสดี,', helloName: 'นักล่าปีศาจ!', bannerA: 'ฝึก TOEIC', bannerB: '& ปราบปีศาจ', equip: 'สวมใส่', equipped: 'สวมอยู่', newAvatar: 'ได้ Avatar ใหม่!', allStars: '★3 ทุกด่านใน',
     hair: 'ผม', eyes: 'ดวงตา', scarf: 'ผ้าคลุม', acc: 'เครื่องประดับ', weapon: 'อาวุธ',
     voiceSec: 'เสียงอ่านคำศัพท์', aiVoice: 'เสียง AI ของ Claude', deviceVoice: 'เสียงของอุปกรณ์ (เครื่องนี้ใช้เสียง AI ไม่ได้)',
@@ -54,7 +56,7 @@ const TX = {
     heal: 'Heal', cut: '50 / 50', bossLock: 'Clear every stage to open the boss gate',
     clear: 'Clear', undo: 'Undo', listen: 'Listen', step: 'Stage', words: 'words',
     nextZone: 'A new zone is open!', bossIntro: 'Boss battle', defeat: 'Defeat',
-    avatar: 'Avatar', chars: 'Characters', status: 'Status', outfit: 'Outfit', dex: 'Character book', forms: 'Forms by level', skillL: 'Special skill', gear: 'Gear', persona: 'Personality', element: 'Element · symbol', anims: 'Poses', an_idle: 'Idle', an_attack: 'Attack', an_hit: 'Hit', an_victory: 'Victory', an_defeat: 'Defeat', mapTab: 'Map', mapTitle: 'Adventure map', beyond: 'Lands beyond', yourLevel: 'Your level', items: 'items', rightN: 'correct', wrongN: 'wrong',
+    dojo: 'Dojo', dojoTitle: 'Training dojo', dojoIntro: 'Learn test techniques and grammar one scroll at a time. Pass the trial to learn the technique: each one gives ATK +2 in boss fights.', pagesN: 'lessons', qN: 'questions', trial: 'Trial', dojoLock: 'Pass the previous scroll to open', skillGot: 'Learned', lessonN: 'Lesson', prev: 'Back', back: 'Back', startTrial: 'Start the trial', seeResult: 'See result', trialPass: 'Trial passed!', trialFail: 'Not passed yet', trialNeed: 'You need at least 3 of 4 correct. Review the lesson and try again.', newSkill: 'New technique learned', bossUse: 'Active now in boss fights', dojoBack: 'Back to dojo', reread: 'Read the lesson again', nextScroll: 'Next scroll', avatar: 'Avatar', chars: 'Characters', status: 'Status', outfit: 'Outfit', dex: 'Character book', forms: 'Forms by level', skillL: 'Special skill', gear: 'Gear', persona: 'Personality', element: 'Element · symbol', anims: 'Poses', an_idle: 'Idle', an_attack: 'Attack', an_hit: 'Hit', an_victory: 'Victory', an_defeat: 'Defeat', mapTab: 'Map', mapTitle: 'Adventure map', beyond: 'Lands beyond', yourLevel: 'Your level', items: 'items', rightN: 'correct', wrongN: 'wrong',
     hello: 'Hello,', helloName: 'Demon slayer!', bannerA: 'Train TOEIC', bannerB: '& slay demons', equip: 'Equip', equipped: 'Equipped', newAvatar: 'New avatar item!', allStars: '★3 on every stage in',
     hair: 'Hair', eyes: 'Eyes', scarf: 'Cape', acc: 'Accessory', weapon: 'Weapon',
     voiceSec: 'Word pronunciation', aiVoice: 'Claude AI voice', deviceVoice: 'Device voice (AI voice not available here)',
@@ -77,7 +79,10 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const sample = (a, n) => shuffle(a).slice(0, n);
 const need = lv => 40 + lv * 30;
-const atk = () => 12 + S.lv * 3;
+// each mastered dojo scroll adds +2 ATK
+const learned = () => DOJO.filter(d => S.dojo[d.id]).length;
+const atk = () => 12 + S.lv * 3 + learned() * 2;
+const dojoOpen = i => i === 0 || !!S.dojo[DOJO[i - 1].id];
 const maxHp = () => 90 + S.lv * 15;
 const heroDef = () => 4 + S.lv * 2;
 const pool = (obj, zi) => { const d = S.diff; let p = obj[d].slice(); if (zi > 0 && d < 3) p = p.concat(obj[d + 1]); return p; };
@@ -201,12 +206,13 @@ const IC = {
   undo: '<path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/>',
   trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/>',
   sword: '<path d="M14.5 3H21v6.5L10 20.5 3.5 14z"/><path d="M6 17l-3 3M8 13l3 3"/>',
+  scroll: '<path d="M6 5h11v12a3 3 0 0 0 3 3H9a3 3 0 0 1-3-3z"/><path d="M6 5a2 2 0 0 0-4 0v2h4M17 8h3v9a3 3 0 0 1-3 3"/><path d="M9.5 9.5h5M9.5 13h5"/>',
   star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
 };
 const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
 
 function tabbar(on) {
-  const tabs = [['title', 'home', t('home')], ['map', 'map', t('mapTab')], ['avatar', 'user', t('chars')], ['book', 'list', t('book')]];
+  const tabs = [['title', 'home', t('home')], ['map', 'map', t('mapTab')], ['dojo', 'scroll', t('dojo')], ['avatar', 'user', t('chars')], ['book', 'list', t('book')]];
   return `<nav class="tabbar">${tabs.map(([a, i, l]) => `<button class="${a === on ? 'on' : ''}" data-a="${a}" aria-current="${a === on ? 'page' : 'false'}">${ic(i)}<span>${l}</span></button>`).join('')}</nav>`;
 }
 function header(title, sub, back = 'map', right = '') {
@@ -325,6 +331,7 @@ function statusView() {
         <dt>${t('weapon')}</dt><dd>${esc(AVATAR_ITEMS.find(i => i.part === 'weapon' && i.id === S.look.weapon)[S.lang])}</dd>
         <dt>${t('skillL')}</dt><dd>${L(me.skill)}</dd>
         <dt>${t('gear')}</dt><dd>${L(f.gear)}</dd>
+        <dt>${t('dojo')}</dt><dd>${learned()} / ${DOJO.length} · ATK +${learned() * 2}</dd>
         <dt>${t('persona')}</dt><dd>${L(me.personality)}</dd>
       </dl>
     </div>
@@ -380,6 +387,90 @@ function avatar() {
   </section>`;
 }
 
+// ---------- Dojo: lessons on test techniques and grammar ----------
+const hl = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b class="hl">$1</b>');
+const plain = s => s.replace(/\*\*/g, '').replace(/[✓✗]/g, '').split('→')[0].trim();
+let les = null; // { i, page, trial: { items, k, right } }
+function dojo() {
+  stopTimer(); run = null; les = null;
+  const n = learned();
+  const list = DOJO.map((d, i) => {
+    const open = dojoOpen(i), st = S.dojo[d.id] || 0;
+    return `<button class="scrollc ${open ? '' : 'lock'} ${st ? 'done' : ''}" ${open ? `data-a="scroll" data-v="${i}"` : 'disabled'}>
+      <span class="sico">${open ? (st ? ic('check') : ic('scroll')) : ic('lock')}</span>
+      <span class="sinfo"><small>${esc(d.tag)}</small><b>${esc(d.name[S.lang])}</b><em>${st ? `${t('skillGot')} · ${esc(d.skill[S.lang])}` : open ? `${d.pages.length} ${t('pagesN')} · ${t('trial')} ${d.trial.length} ${t('qN')}` : t('dojoLock')}</em></span>
+      <span class="st">${stars(st)}</span></button>`;
+  }).join('');
+  app.innerHTML = `<section class="scr dojo">
+    <nav class="top"><h2 class="left">${t('dojoTitle')}</h2><span class="chip">${n}/${DOJO.length}</span><button class="ibtn" data-a="settings" aria-label="${t('settings')}">${ic('sliders')}</button></nav>
+    <div class="sensei"><span class="owlw big">${ART.grimoire()}</span><div class="bubble"><small>Grimoire Spirit</small><p>${t('dojoIntro')}</p><b class="atkb">${ic('sword')} ATK +${n * 2}</b></div></div>
+    <div class="scrolls">${list}</div>
+    ${tabbar('dojo')}
+  </section>`;
+  const cur = app.querySelector('.scrollc:not(.lock):not(.done)');
+  if (cur) cur.classList.add('cur');
+}
+function lessonPage() {
+  const d = DOJO[les.i], pg = d.pages[les.page], last = les.page === d.pages.length - 1;
+  const dots = d.pages.map((_, i) => `<i class="${i <= les.page ? 'on' : ''}"></i>`).join('') + '<i class="trialdot"></i>';
+  app.innerHTML = `<section class="scr lesson">
+    ${header(esc(d.name[S.lang]), esc(d.tag), 'dojo')}
+    <div class="dots">${dots}</div>
+    <div class="card lcard" key="${les.page}">
+      <div class="fbhead"><span class="owlw">${ART.grimoire()}</span><div><small>${t('lessonN')} ${les.page + 1} / ${d.pages.length}</small><h3>${esc(pg.h[S.thai ? 'th' : 'en'])}</h3></div></div>
+      <p class="lp">${esc(pg.p[S.thai ? 'th' : 'en'])}</p>
+      ${pg.ex.length ? `<ul class="lex">${pg.ex.map(x => `<li><button class="say sm" data-a="say" data-v="${esc(plain(x))}" aria-label="${t('listen')}">${ic('sound')}</button><span>${hl(x)}</span></li>`).join('')}</ul>` : ''}
+    </div>
+    <div class="row2">
+      <button class="ghost" data-a="${les.page ? 'lpage' : 'dojo'}" data-v="${les.page - 1}">${les.page ? t('prev') : t('back')}</button>
+      <button class="cta go" data-a="${last ? 'trial' : 'lpage'}" data-v="${les.page + 1}">${last ? t('startTrial') : t('next')}</button>
+    </div>
+  </section>`;
+}
+function trialQ() {
+  const d = DOJO[les.i], tr = les.trial, it = tr.items[tr.k];
+  const order = shuffle(it[1].map((o, i) => i));
+  tr.ans = order.indexOf(it[2]);
+  app.innerHTML = `<section class="scr lesson trialscr">
+    ${header(`${t('trial')} · ${esc(d.name[S.lang])}`, `${tr.k + 1} / ${tr.items.length}`, 'dojo')}
+    <div class="dots">${tr.items.map((_, i) => `<i class="${i < tr.k ? (tr.log[i] ? 'ok' : 'bad') : i === tr.k ? 'on' : ''}"></i>`).join('')}</div>
+    <div class="card qcard"><div class="qtext">${esc(it[0]).replace('___', '<u>&nbsp;?&nbsp;</u>')}</div>
+      ${d.listen ? `<button class="ghost sm" data-a="say" data-v="${esc(it[0].replace(/[“”"]/g, ''))}">${ic('sound')} ${t('listen')}</button>` : ''}</div>
+    <div class="opts" id="topts">${order.map((oi, i) => `<button class="opt" data-a="tans" data-v="${i}"><b>${'ABCD'[i]}</b>${esc(it[1][oi])}</button>`).join('')}</div>
+    <div id="texp"></div>
+  </section>`;
+  if (d.listen) speak(it[0].replace(/[“”"]/g, ''));
+}
+function trialEnd() {
+  const d = DOJO[les.i], tr = les.trial, right = tr.log.filter(Boolean).length;
+  const pass = right >= 3, st = right === 4 ? 3 : right === 3 ? 2 : 0;
+  const first = pass && !S.dojo[d.id];
+  let gained = 0, up = false;
+  if (pass) {
+    S.dojo[d.id] = Math.max(S.dojo[d.id] || 0, st);
+    gained = first ? 40 : 10;
+    const lv0 = S.lv; S.exp += gained;
+    while (S.exp >= need(S.lv)) { S.exp -= need(S.lv); S.lv++; }
+    up = S.lv > lv0;
+  }
+  save();
+  const nextI = les.i + 1 < DOJO.length && dojoOpen(les.i + 1) ? les.i + 1 : -1;
+  app.innerHTML = `<section class="scr result lesson ${pass ? 'win' : 'lose'}">
+    <div class="res card">
+      <div class="${pass ? 'reshero anim-victory' : 'sad'}">${ART.grimoire()}</div>
+      <h1>${pass ? t('trialPass') : t('trialFail')}</h1>
+      ${pass ? `<div class="bigstars">${stars(st)}</div>` : ''}
+      <p class="tally"><span class="okc"><b>${right}</b>${t('rightN')}</span><span class="badc"><b>${tr.items.length - right}</b>${t('wrongN')}</span></p>
+      ${pass ? `<div class="gain"><span>+${gained} EXP</span>${up ? `<b class="lvup">${t('levelup')} Lv ${S.lv}</b>` : ''}</div>` : `<p class="unlock">${t('trialNeed')}</p>`}
+      ${first ? `<div class="reward"><span class="sico">${ic('scroll')}</span><div><p class="lbl">${t('newSkill')}</p><b>${esc(d.skill[S.lang])}</b><small>ATK +2 · ${t('bossUse')}</small></div></div>` : ''}
+      <div class="row2">
+        <button class="ghost" data-a="${pass ? 'dojo' : 'scroll'}" data-v="${les.i}">${pass ? t('dojoBack') : t('reread')}</button>
+        ${pass && nextI > 0 ? `<button class="cta go" data-a="scroll" data-v="${nextI}">${t('nextScroll')}</button>` : `<button class="cta go" data-a="${pass ? 'map' : 'trial'}">${pass ? t('toMap') : t('retry')}</button>`}
+      </div>
+    </div></section>`;
+  if (pass) { SFX.up(); if (first) cutin(`${esc(d.skill[S.lang])}!<small>${t('newSkill')}</small>`, 'crit', 1200); }
+}
+
 function settings() {
   const tog = (a, v, lbl, sub) => `<div class="set"><div><b>${lbl}</b>${sub ? `<small>${sub}</small>` : ''}</div>
     <button class="tog ${v ? 'on' : ''}" role="switch" aria-checked="${!!v}" data-a="${a}"><i></i><span>${v ? t('on') : t('off')}</span></button></div>`;
@@ -411,6 +502,8 @@ function refresh() {
   else if (scr.classList.contains('map')) map();
   else if (scr.classList.contains('book')) book();
   else if (scr.classList.contains('avatar')) avatar();
+  else if (scr.classList.contains('dojo')) dojo();
+  else if (scr.classList.contains('lesson') && les) lessonPage();
 }
 
 // ---------- Battle engine ----------
@@ -820,7 +913,7 @@ const A = {
   thai() { S.thai = !S.thai; save(); refresh(); settings(); },
   sfx() { S.sfx = !S.sfx; save(); settings(); },
   reset(_, b) {
-    if (b.dataset.sure) { localStorage.removeItem(KEY); S = { ...DEF, words: {}, clears: {} }; closeModal(); title(); return; }
+    if (b.dataset.sure) { localStorage.removeItem(KEY); S = { ...DEF, words: {}, clears: {}, dojo: {}, look: { ...DEF.look } }; closeModal(); title(); return; }
     b.dataset.sure = 1; b.textContent = t('resetAsk');
   },
   stage(v) { closeModal(); const [zi, si] = v.split('.').map(Number); if (stageOpen(zi, si)) startStage(zi, si); },
@@ -828,6 +921,24 @@ const A = {
   say(v) { speak(v, true); },
   avatar,
   avtab(v) { avTab = v; avatar(); },
+  dojo,
+  scroll(v) { const i = +v; if (!dojoOpen(i)) return; les = { i, page: 0 }; lessonPage(); scrollTo(0, 0); },
+  lpage(v) { if (!les) return dojo(); les.page = +v; lessonPage(); scrollTo(0, 0); },
+  trial() { if (!les) return dojo(); les.trial = { items: shuffle(DOJO[les.i].trial), k: 0, log: [] }; trialQ(); scrollTo(0, 0); },
+  tans(v, b) {
+    const tr = les && les.trial; if (!tr || tr.done) return;
+    tr.done = true;
+    const ok = +v === tr.ans, it = tr.items[tr.k];
+    tr.log.push(ok);
+    app.querySelectorAll('#topts .opt').forEach(o => { o.disabled = true; });
+    b.classList.add(ok ? 'ok' : 'bad');
+    if (!ok) app.querySelector(`#topts .opt[data-v="${tr.ans}"]`).classList.add('ok');
+    ok ? SFX.ok() : SFX.bad();
+    $('#texp').innerHTML = `<div class="card texp ${ok ? 'ok' : 'bad'}"><div class="fbhead"><span class="owlw">${ART.grimoire()}</span><div><small>Grimoire Spirit</small><h3>${ok ? t('ok') : t('bad')}</h3></div></div>
+      <p class="ex">${esc(S.thai ? it[3] : it[4])}</p><button class="cta go" data-a="tnext">${tr.k + 1 < tr.items.length ? t('next') : t('seeResult')}</button></div>`;
+    $('#texp').scrollIntoView({ behavior: 'smooth', block: 'end' });
+  },
+  tnext() { const tr = les && les.trial; if (!tr) return dojo(); tr.done = false; tr.k++; if (tr.k < tr.items.length) { trialQ(); scrollTo(0, 0); } else trialEnd(); },
   seg(v) { charSeg = v; avatar(); },
   dex(v) { dexSel = v; avatar(); },
   pose(v, b) { anim(b.closest('.dexcard').querySelector('.dexart'), v); b.parentNode.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); },
