@@ -51,6 +51,12 @@ The UI looks like a polished modern shopping/finance app: light grey-white backg
 - Navy banner (`.banner`, `.pcard`): navy gradient card with a darker circle shape, white text, lime highlight word and a lime circle arrow.
 - Icons: inline SVG via `ic(name)` from the `IC` set in `game.js` (24px grid, 2px stroke, round caps, `currentColor`). Add new icons there. No emoji as icons.
 
+## 4a. Answer explanations
+
+- Every multiple-choice item is `[q, opts, answer, th, en, tags]`; `tags` gives one code per option (`'v|n|adj|adv'`) from `TAG` in `js/explain.js`, or a custom note `=Thai~English`. Never add an MC question without tags.
+- `mcItem()` shuffles options (with their tags). The feedback sheet (`showFeedback`) shows the answer, "why this is right", and a `.why` list: ✓/✗, the option, its label and rule; the player's wrong pick gets a red "คุณเลือก" badge. Vocabulary options show their meaning instead.
+- It also opens after correct answers when `S.explainOk` is on (setting).
+
 ## 4b. Dojo (lessons)
 
 - Tab "ฝึกวิชา" (`dojo()`), content in `js/dojo.js` (`DOJO`: `pages` with `h/p` in th+en and English `ex` lines where `**word**` becomes a lime highlight `.hl`; `trial` items `[q, opts, answer, th, en]`).

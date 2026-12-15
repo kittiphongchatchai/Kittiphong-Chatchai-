@@ -2,7 +2,7 @@
 // ---------- Save ----------
 const KEY = 'toeic-demon-slayer-v1';
 const DEF = { lv: 1, exp: 0, clears: {}, diff: 2, lang: 'th', thai: true, sfx: true, words: {}, voice: 'buttery', autoRead: true,
-  dojo: {},
+  dojo: {}, explainOk: true,
   look: { hair: 'navy', eyes: 'blue', scarf: 'blue', acc: 'none', weapon: 'sword' } };
 let S;
 try { S = Object.assign({}, DEF, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { S = { ...DEF }; }
@@ -31,7 +31,7 @@ const TX = {
     heal: 'ฟื้นพลัง', cut: 'ตัดตัวเลือก', bossLock: 'ผ่านด่านเล็กให้ครบเพื่อเปิดประตูบอส',
     clear: 'ผ่าน', undo: 'ลบ', listen: 'ฟัง', step: 'ด่าน', words: 'คำ',
     nextZone: 'โซนถัดไปเปิดแล้ว!', bossIntro: 'ศึกบอส', defeat: 'ปราบ',
-    dojo: 'ฝึกวิชา', dojoTitle: 'สำนักฝึกวิชา', dojoIntro: 'เรียนเทคนิคทำข้อสอบและไวยากรณ์ทีละคัมภีร์ ผ่านบททดสอบเพื่อรับวิชา แต่ละวิชาเพิ่ม ATK +2 ตอนสู้บอส', pagesN: 'บทเรียน', qN: 'ข้อ', trial: 'บททดสอบ', dojoLock: 'ผ่านคัมภีร์ก่อนหน้าเพื่อเปิด', skillGot: 'ได้วิชาแล้ว', lessonN: 'บทที่', prev: 'ย้อนกลับ', back: 'กลับ', startTrial: 'เริ่มบททดสอบ', seeResult: 'ดูผล', trialPass: 'ผ่านบททดสอบ!', trialFail: 'ยังไม่ผ่าน', trialNeed: 'ต้องตอบถูกอย่างน้อย 3 ใน 4 ข้อ ลองทบทวนบทเรียนแล้วสอบใหม่', newSkill: 'ได้รับวิชาใหม่', bossUse: 'ใช้ได้ทันทีในศึกบอส', dojoBack: 'กลับสำนัก', reread: 'อ่านบทเรียนอีกครั้ง', nextScroll: 'คัมภีร์ถัดไป', avatar: 'Avatar', chars: 'ตัวละคร', status: 'สถานะ', outfit: 'แต่งตัว', dex: 'สมุดตัวละคร', forms: 'ร่างตามเลเวล', skillL: 'ท่าพิเศษ', gear: 'ชุด', persona: 'นิสัย', element: 'ธาตุ · สัญลักษณ์', anims: 'ท่าทาง', an_idle: 'ยืน', an_attack: 'โจมตี', an_hit: 'โดนตี', an_victory: 'ชนะ', an_defeat: 'แพ้', mapTab: 'แผนที่', mapTitle: 'แผนที่ผจญภัย', beyond: 'ดินแดนถัดไป', yourLevel: 'เลเวลของคุณ', items: 'ชิ้น', rightN: 'ถูก', wrongN: 'ผิด',
+    p5: 'Part 5 ผสม', pron: 'สรรพนาม·ปริมาณ', passive: 'Passive', gerund: 'V-ing / to V', compare: 'เปรียบเทียบ', ifc: 'ประโยค If', rel: 'Relative', part: 'Participle', grammar: 'ศึกไวยากรณ์', grammarHelp: 'เลือกคำตอบที่ถูกต้อง', whyRight: 'ทำไมข้อนี้ถูก', whyOpts: 'เหตุผลของแต่ละตัวเลือก', youPicked: 'คุณเลือก', explainOk: 'อธิบายเมื่อตอบถูกด้วย', explainOkSub: 'แสดงเหตุผลทุกตัวเลือกหลังตอบข้อแบบเลือกคำตอบ', dojo: 'ฝึกวิชา', dojoTitle: 'สำนักฝึกวิชา', dojoIntro: 'เรียนเทคนิคทำข้อสอบและไวยากรณ์ทีละคัมภีร์ ผ่านบททดสอบเพื่อรับวิชา แต่ละวิชาเพิ่ม ATK +2 ตอนสู้บอส', pagesN: 'บทเรียน', qN: 'ข้อ', trial: 'บททดสอบ', dojoLock: 'ผ่านคัมภีร์ก่อนหน้าเพื่อเปิด', skillGot: 'ได้วิชาแล้ว', lessonN: 'บทที่', prev: 'ย้อนกลับ', back: 'กลับ', startTrial: 'เริ่มบททดสอบ', seeResult: 'ดูผล', trialPass: 'ผ่านบททดสอบ!', trialFail: 'ยังไม่ผ่าน', trialNeed: 'ต้องตอบถูกอย่างน้อย 3 ใน 4 ข้อ ลองทบทวนบทเรียนแล้วสอบใหม่', newSkill: 'ได้รับวิชาใหม่', bossUse: 'ใช้ได้ทันทีในศึกบอส', dojoBack: 'กลับสำนัก', reread: 'อ่านบทเรียนอีกครั้ง', nextScroll: 'คัมภีร์ถัดไป', avatar: 'Avatar', chars: 'ตัวละคร', status: 'สถานะ', outfit: 'แต่งตัว', dex: 'สมุดตัวละคร', forms: 'ร่างตามเลเวล', skillL: 'ท่าพิเศษ', gear: 'ชุด', persona: 'นิสัย', element: 'ธาตุ · สัญลักษณ์', anims: 'ท่าทาง', an_idle: 'ยืน', an_attack: 'โจมตี', an_hit: 'โดนตี', an_victory: 'ชนะ', an_defeat: 'แพ้', mapTab: 'แผนที่', mapTitle: 'แผนที่ผจญภัย', beyond: 'ดินแดนถัดไป', yourLevel: 'เลเวลของคุณ', items: 'ชิ้น', rightN: 'ถูก', wrongN: 'ผิด',
     hello: 'สวัสดี,', helloName: 'นักล่าปีศาจ!', bannerA: 'ฝึก TOEIC', bannerB: '& ปราบปีศาจ', equip: 'สวมใส่', equipped: 'สวมอยู่', newAvatar: 'ได้ Avatar ใหม่!', allStars: '★3 ทุกด่านใน',
     hair: 'ผม', eyes: 'ดวงตา', scarf: 'ผ้าคลุม', acc: 'เครื่องประดับ', weapon: 'อาวุธ',
     voiceSec: 'เสียงอ่านคำศัพท์', aiVoice: 'เสียง AI ของ Claude', deviceVoice: 'เสียงของอุปกรณ์ (เครื่องนี้ใช้เสียง AI ไม่ได้)',
@@ -56,7 +56,7 @@ const TX = {
     heal: 'Heal', cut: '50 / 50', bossLock: 'Clear every stage to open the boss gate',
     clear: 'Clear', undo: 'Undo', listen: 'Listen', step: 'Stage', words: 'words',
     nextZone: 'A new zone is open!', bossIntro: 'Boss battle', defeat: 'Defeat',
-    dojo: 'Dojo', dojoTitle: 'Training dojo', dojoIntro: 'Learn test techniques and grammar one scroll at a time. Pass the trial to learn the technique: each one gives ATK +2 in boss fights.', pagesN: 'lessons', qN: 'questions', trial: 'Trial', dojoLock: 'Pass the previous scroll to open', skillGot: 'Learned', lessonN: 'Lesson', prev: 'Back', back: 'Back', startTrial: 'Start the trial', seeResult: 'See result', trialPass: 'Trial passed!', trialFail: 'Not passed yet', trialNeed: 'You need at least 3 of 4 correct. Review the lesson and try again.', newSkill: 'New technique learned', bossUse: 'Active now in boss fights', dojoBack: 'Back to dojo', reread: 'Read the lesson again', nextScroll: 'Next scroll', avatar: 'Avatar', chars: 'Characters', status: 'Status', outfit: 'Outfit', dex: 'Character book', forms: 'Forms by level', skillL: 'Special skill', gear: 'Gear', persona: 'Personality', element: 'Element · symbol', anims: 'Poses', an_idle: 'Idle', an_attack: 'Attack', an_hit: 'Hit', an_victory: 'Victory', an_defeat: 'Defeat', mapTab: 'Map', mapTitle: 'Adventure map', beyond: 'Lands beyond', yourLevel: 'Your level', items: 'items', rightN: 'correct', wrongN: 'wrong',
+    p5: 'Part 5 mix', pron: 'Pronouns', passive: 'Passive', gerund: '-ing / to V', compare: 'Comparison', ifc: 'If clauses', rel: 'Relative', part: 'Participles', grammar: 'Grammar battle', grammarHelp: 'Choose the correct answer', whyRight: 'Why this is right', whyOpts: 'Why each option is right or wrong', youPicked: 'your pick', explainOk: 'Explain correct answers too', explainOkSub: 'Show the reason for every option after multiple-choice questions', dojo: 'Dojo', dojoTitle: 'Training dojo', dojoIntro: 'Learn test techniques and grammar one scroll at a time. Pass the trial to learn the technique: each one gives ATK +2 in boss fights.', pagesN: 'lessons', qN: 'questions', trial: 'Trial', dojoLock: 'Pass the previous scroll to open', skillGot: 'Learned', lessonN: 'Lesson', prev: 'Back', back: 'Back', startTrial: 'Start the trial', seeResult: 'See result', trialPass: 'Trial passed!', trialFail: 'Not passed yet', trialNeed: 'You need at least 3 of 4 correct. Review the lesson and try again.', newSkill: 'New technique learned', bossUse: 'Active now in boss fights', dojoBack: 'Back to dojo', reread: 'Read the lesson again', nextScroll: 'Next scroll', avatar: 'Avatar', chars: 'Characters', status: 'Status', outfit: 'Outfit', dex: 'Character book', forms: 'Forms by level', skillL: 'Special skill', gear: 'Gear', persona: 'Personality', element: 'Element · symbol', anims: 'Poses', an_idle: 'Idle', an_attack: 'Attack', an_hit: 'Hit', an_victory: 'Victory', an_defeat: 'Defeat', mapTab: 'Map', mapTitle: 'Adventure map', beyond: 'Lands beyond', yourLevel: 'Your level', items: 'items', rightN: 'correct', wrongN: 'wrong',
     hello: 'Hello,', helloName: 'Demon slayer!', bannerA: 'Train TOEIC', bannerB: '& slay demons', equip: 'Equip', equipped: 'Equipped', newAvatar: 'New avatar item!', allStars: '★3 on every stage in',
     hair: 'Hair', eyes: 'Eyes', scarf: 'Cape', acc: 'Accessory', weapon: 'Weapon',
     voiceSec: 'Word pronunciation', aiVoice: 'Claude AI voice', deviceVoice: 'Device voice (AI voice not available here)',
@@ -70,7 +70,21 @@ const DIFF = {
   2: { time: 20, hearts: 4, hit: 1, hp: 1, mult: 1.5, rate: 1 },
   3: { time: 12, hearts: 3, hit: 1.5, hp: 1.3, mult: 2, rate: 1.1 },
 };
-const GLYPH = { match: '⇄', spell: 'Aa', order: '≡', verb: 'V³', pos: 'n·v' };
+const GLYPH = { match: '⇄', spell: 'Aa', order: '≡', verb: 'V³', pos: 'n·v', p5: 'P5', pron: 'I·me', passive: 'be+V³', gerund: '-ing', compare: 'A>B', ifc: 'if', rel: 'who', part: '-ed' };
+// kinds answered by picking one of several options (these get the per-option explanation)
+const MC = new Set(['pos', 'vocab', 'part5', 'p5', 'grammar', ...Object.keys(GRAMMAR)]);
+// [q, opts, answer, th, en, tags] → shuffled object { q, opts, a, th, en, tags }
+function mcItem(it) {
+  const tags = (it[5] || '').split('|'), order = shuffle(it[1].map((_, i) => i));
+  return { q: it[0], opts: order.map(i => it[1][i]), a: order.indexOf(it[2]), th: it[3], en: it[4], tags: order.map(i => tags[i] || '') };
+}
+// [label, rule] for one option tag in the current language
+function tagText(tag) {
+  if (!tag) return null;
+  if (tag[0] === '=') { const [th, en] = tag.slice(1).split('~'); return ['', S.lang === 'th' && S.thai ? th : (en || th)]; }
+  const d = TAG[tag]; if (!d) return null;
+  return S.lang === 'th' && S.thai ? [d[0], d[1]] : [d[2], d[3]];
+}
 
 // ---------- Helpers ----------
 const $ = s => document.querySelector(s);
@@ -482,6 +496,7 @@ function settings() {
     <div class="set"><div><b>${ttsOff ? t('voiceOff') : TTS ? t('aiVoice') : t('deviceVoice')}</b></div>${ttsOff ? '' : `<button class="ghost sm" data-a="testVoice">${ic('sound')} ${t('test')}</button>`}</div>
     ${TTS && !ttsOff ? `<div class="set col"><b>${t('voicePick')}</b><div class="seg voices">${['buttery', 'airy', 'glassy', 'rounded'].map(v => `<button class="${S.voice === v ? 'on' : ''}" data-a="voice" data-v="${v}">${v[0].toUpperCase() + v.slice(1)}</button>`).join('')}</div></div>` : ''}
     ${tog('autoRead', S.autoRead, t('autoRead'), t('autoReadSub'))}
+    ${tog('explainOk', S.explainOk, t('explainOk'), t('explainOkSub'))}
     <div class="set col"><b>${t('diff')}</b>${diffPicker()}</div>
     <button class="danger" data-a="reset">${t('reset')}</button>
     <button class="cta" data-a="closeModal">${t('close')}</button>`);
@@ -516,6 +531,8 @@ function startStage(zi, si) {
   else if (kind === 'spell') items = sample(pool(VOCAB, zi).filter(w => w[0].length <= 12), rounds + extra);
   else if (kind === 'order') items = sample(pool(ORDER, zi), rounds + extra);
   else if (kind === 'verb') items = sample(pool(VERBS, zi), rounds + extra);
+  else if (kind === 'p5') items = sample(pool(PART5, zi), rounds + extra);
+  else if (GRAMMAR[kind]) items = sample(GRAMMAR[kind], rounds + extra);
   else items = sample(pool(POS, zi), rounds + extra);
   run = { boss: false, zi, si, id: sid(zi, si), kind, items, i: 0, emax: rounds, ehp: rounds, hearts: d.hearts, hmax: d.hearts, right: 0, wrong: 0, missed: [], combo: 0 };
   arena(z.imp.name, ART.imp(z.imp.color));
@@ -532,9 +549,9 @@ function startBoss(zi) {
 }
 
 function bossItems(zi) {
-  if (ZONES[zi].boss.kind === 'part5') {
-    return shuffle(pool(PART5, zi).concat(sample(pool(POS, zi), 6))).map(q => ({ q: q[0], opts: q[1], a: q[2], th: q[3], en: q[4] }));
-  }
+  const kind = ZONES[zi].boss.kind;
+  if (kind === 'part5') return shuffle(pool(PART5, zi).concat(sample(pool(POS, zi), 6))).map(mcItem);
+  if (kind === 'grammar') return shuffle(Object.values(GRAMMAR).flat().concat(sample(PART5[3], 6))).map(mcItem);
   // vocab boss: weak words first
   const p = pool(VOCAB, zi);
   const weak = shuffle(p.filter(w => (S.words[w[0]] || [0, 0])[1] > 0));
@@ -585,13 +602,14 @@ function hud() {
 function round() {
   if (!run) return;
   run.lock = false; run.cut = false;
-  if (run.i >= run.items.length) { if (run.boss) { run.items = bossItems(run.zi); run.i = 0; } else return end(false); }
+  if (run.i >= run.items.length) { run.items = run.boss ? bossItems(run.zi) : shuffle(run.items); run.i = 0; }
   const item = run.items[run.i++];
   run.cur = item;
   const q = $('#q'); q.onclick = null;
   const k = run.kind, base = DIFF[S.diff].time;
-  const f = { match: 2.5, spell: 1.6, order: 1.8, verb: 1.5, pos: 1, vocab: 1, part5: 1.25 }[k];
-  R[k === 'pos' || k === 'vocab' || k === 'part5' ? 'mc' : k](item, q);
+  const f = { match: 2.5, spell: 1.6, order: 1.8, verb: 1.5, pos: 1, vocab: 1, part5: 1.25, grammar: 1.25, p5: 1.25 }[k] || 1.15;
+  if (MC.has(k) && Array.isArray(item)) { run.cur = mcItem(item); R.mc(run.cur, q); }
+  else R[MC.has(k) ? 'mc' : k](item, q);
   q.classList.remove('in'); void q.offsetWidth; q.classList.add('in');
   if (run.boss) { $('#sk-cut').disabled = run.mp < 30; }
   startTimer(base * f);
@@ -686,7 +704,8 @@ function finish(ok, fb = {}) {
     run.missed.push(fb.review || reviewOf(c));
   }
   hud();
-  if (ok) setTimeout(next, 750);
+  if (ok && MC.has(run.kind) && S.explainOk && run.ehp > 0) setTimeout(() => { if (run) showFeedback({ ...fb, ok: true }, c); }, 650);
+  else if (ok) setTimeout(next, 750);
   else showFeedback(fb, c);
 }
 
@@ -696,27 +715,39 @@ function reviewOf(c) {
   if (k === 'order') return c[0];
   if (k === 'verb') return `${c[0]} – ${c[1]} – ${c[2]}`;
   if (k === 'match') return '';
-  if (k === 'pos') return c[1][c[2]];
   return c.word || c.opts[c.a];
 }
 
 function showFeedback(fb, c) {
-  const k = run.kind;
+  const k = run.kind, mc = MC.has(k);
   let ans = fb.answer, ex = '';
   if (k === 'spell') { ans = c[0]; ex = S.thai ? `${c[2]} · ${c[3]}` : c[3]; }
   else if (k === 'order') { ans = c[0]; ex = S.thai ? c[1] : ''; }
   else if (k === 'verb') { ans = `${c[0]} – ${c[1]} – ${c[2]}`; ex = S.thai ? c[3] : ''; }
-  else if (k === 'pos') { ans = c[0].replace('___', `[${c[1][c[2]]}]`); ex = S.thai ? c[3] : c[4]; }
-  else if (k === 'vocab' || k === 'part5') { ans = k === 'part5' ? c.q.replace('___', `[${c.opts[c.a]}]`) : c.opts[c.a]; ex = S.thai ? c.th : c.en; }
-  const sayTxt = k === 'spell' ? c[0] : k === 'order' ? c[0] : k === 'verb' ? `${c[0]}, ${c[1]}, ${c[2]}` : k === 'vocab' ? c.opts[c.a] : k === 'pos' ? c[1][c[2]] : '';
+  else if (mc) { ans = c.q.includes('___') && !c.html ? c.q.replace('___', `[${c.opts[c.a]}]`) : c.opts[c.a]; ex = S.thai ? c.th : c.en; }
+  const sayTxt = k === 'spell' || k === 'order' ? c[0] : k === 'verb' ? `${c[0]}, ${c[1]}, ${c[2]}` : mc ? (c.word || c.opts[c.a]) : '';
+  // per-option reasons: vocabulary options show their meaning, grammar options show their form and rule
+  let why = '';
+  if (mc) {
+    const rows = c.opts.map((o, i) => {
+      const right = i === c.a, picked = i === fb.pick;
+      let lbl = '', rule = '';
+      if (c.word) { const v = vocabMap[o]; if (v) { lbl = v[1]; rule = S.thai ? v[2] : v[3]; } }
+      else { const tt = tagText(c.tags && c.tags[i]); if (tt) [lbl, rule] = tt; if (lbl.toLowerCase() === o.toLowerCase()) lbl = ''; }
+      return `<li class="${right ? 'ok' : 'no'} ${picked ? 'picked' : ''}"><i>${right ? ic('check') : ic('close')}</i>
+        <div><b>${esc(o)}</b>${lbl ? ` <em>${esc(lbl)}</em>` : ''}${picked && !right ? ` <span class="you">${t('youPicked')}</span>` : ''}${rule ? `<small>${esc(rule)}</small>` : ''}</div></li>`;
+    }).join('');
+    why = `<p class="lbl">${t('whyOpts')}</p><ul class="why">${rows}</ul>`;
+  }
   const sheet = document.createElement('div');
-  sheet.className = 'fb';
-  sheet.innerHTML = `<div class="card"><div class="fbhead"><span class="owlw">${ART.grimoire()}</span><div><small>Grimoire Spirit</small><h3>${fb.timeout ? t('timeup') : t('bad')}</h3></div></div>
+  sheet.className = 'fb' + (fb.ok ? ' good' : '');
+  sheet.innerHTML = `<div class="card"><div class="fbhead"><span class="owlw">${ART.grimoire()}</span><div><small>Grimoire Spirit</small><h3>${fb.ok ? t('ok') : fb.timeout ? t('timeup') : t('bad')}</h3></div></div>
     ${ans ? `<p class="lbl">${t('answer')}</p><div class="ansrow"><p class="ans">${esc(ans)}</p>${sayTxt ? `<button class="say" data-a="say" data-v="${esc(sayTxt)}" aria-label="${t('listen')}">${ic('sound')}</button>` : ''}</div>` : ''}
-    ${ex ? `<p class="ex">${esc(ex)}</p>` : ''}
+    ${ex ? `${mc ? `<p class="lbl">${t('whyRight')}</p>` : ''}<p class="ex">${esc(ex)}</p>` : ''}
+    ${why}
     <button class="cta go" data-a="next">${t('next')}</button></div>`;
   app.appendChild(sheet);
-  if (k === 'spell' || k === 'verb' || k === 'vocab') speak(sayTxt);
+  if (!fb.ok && (k === 'spell' || k === 'verb' || k === 'vocab')) speak(sayTxt);
 }
 
 function next() {
@@ -886,10 +917,8 @@ const R = {
   },
 
   mc(item, q) {
-    let c;
-    if (Array.isArray(item)) c = { q: esc(item[0]), opts: item[1], a: item[2] };
-    else c = { q: item.html ? item.q : esc(item.q), opts: item.opts, a: item.a };
-    const k = run.kind, help = t(k + 'Help');
+    const c = { q: item.html ? item.q : esc(item.q), opts: item.opts, a: item.a };
+    const k = run.kind, help = TX[S.lang][k + 'Help'] ? t(k + 'Help') : t('part5Help');
     const text = c.q.replace('___', '<u>&nbsp;?&nbsp;</u>');
     q.innerHTML = `<p class="help">${help}</p><div class="qtext ${k === 'vocab' ? 'voc' : ''}">${text}</div>
       <div class="opts">${c.opts.map((o, i) => `<button class="opt" data-i="${i}"><b>${'ABCD'[i]}</b>${esc(o)}</button>`).join('')}</div>`;
@@ -900,7 +929,7 @@ const R = {
       b.classList.add(ok ? 'ok' : 'bad');
       if (!ok) q.querySelector(`.opt[data-i="${c.a}"]`).classList.add('ok');
       if (item.word) { track(item.word, ok); if (ok) speak(item.word); }
-      finish(ok);
+      finish(ok, { pick: +b.dataset.i });
     };
   },
 };
@@ -948,6 +977,7 @@ const A = {
   },
   voice(v) { S.voice = v; save(); settings(); speak('Hello, demon slayer!', true); },
   autoRead() { S.autoRead = !S.autoRead; save(); settings(); },
+  explainOk() { S.explainOk = !S.explainOk; save(); settings(); },
   testVoice() { speak('Welcome, demon slayer. Let us practice TOEIC vocabulary!', true); },
   next,
   quit() {

@@ -90,9 +90,9 @@ const CHARACTERS = [
     personality: { th: 'เสียงดัง มั่นใจ ชอบเป็นจุดสนใจ', en: 'Loud, confident, loves attention' },
   },
   {
-    id: 'witch', name: 'Scroll Witch', type: 'boss', art: 'witch', part: 'Part 6',
+    id: 'witch', name: 'Scroll Witch', type: 'boss', art: 'witch', zone: 'tower', part: 'Part 5–6',
     title: { th: 'แม่มดม้วนคัมภีร์', en: 'Witch of the scrolls' },
-    role: { th: 'บอส · Part 6 เติมข้อความ', en: 'Boss · Part 6 text completion' }, element: { th: 'เวทมนตร์', en: 'Arcane' },
+    role: { th: 'บอส · ไวยากรณ์ขั้นสูง', en: 'Boss · advanced grammar' }, element: { th: 'เวทมนตร์', en: 'Arcane' },
     color: '#7a4bd1', symbol: { th: 'ม้วนคัมภีร์', en: 'Scroll' },
     lv: 40, hp: 720, mp: 100, atk: 44, def: 20,
     weapon: { th: 'คัมภีร์ต้องสาป', en: 'Cursed scroll' },
