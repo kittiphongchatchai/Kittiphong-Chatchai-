@@ -310,7 +310,7 @@ function drawDog(o) {
     // upright torso: barrel width from belly depth, long breeds get a longer waist
     const U0 = p => { let [x, y, k] = p; x = 330 + (x - 330) * (life ? .9 : 1) * (1 + (B.fat - 1) * .9 + .13 * ease((y - 470) / 150) * (1 - .5 * ease((y - 740) / 80)) + Math.max(0, fatK) * .16 * Math.exp(-(((y - 640) / 120) ** 2))); const w = Math.max(-30, B.len) * .55 + tallK * 45; y += w * ease((y - 480) / 200); const hip = 740 + w; if (y > hip) y = hip + (y - hip) * (1 + (B.leg - 1) * .6); return [x, y, k]; };
     // trousers get longer legs, so their cut and print can be seen
-    const reach = !worn.bottom ? 0 : cute ? 62 : 104, U = p => { const q = U0(p), hip = U0([0, 762])[1]; return [q[0], q[1] + reach * Math.max(0, Math.min(1, (q[1] - hip) / 74)), q[2]]; };
+    const reach = !worn.bottom ? 0 : cute ? 92 : 140, U = p => { const q = U0(p), hip = U0([0, 762])[1]; return [q[0], q[1] + reach * Math.max(0, Math.min(1, (q[1] - hip) / 74)), q[2]]; };
     const UT = p => { const q = U0([470, 690]); return [q[0] + (p[0] - 660) * .96, q[1] + (p[1] - 420) * .96, p[2]]; }, TL = up ? UT : pose === 'sit' ? p => [538 + fatK * (fatK < 0 ? 62 : 25) + (p[0] - 660) * .86, 730 + (p[1] - 420) * .86, p[2]] : BD;
     const tuft = (p, step, amp, test) => pelt(p);
     /* tail */
@@ -401,23 +401,49 @@ function drawDog(o) {
     const glow = '#f4e36a', fire = kind === 'fire' && pk === 'work', stitch = '#eeb45f';
     const sleeveCol = kind === 'builder' ? '#fbf6ea' : top;
     const sleeveOver = pts => kind === 'fire' || kind === 'electric' ? band(pts, 18, glow) + band(pts, 5, '#fffbe0') : kind === 'robot' ? band(pts, 9, tInk) : kind === 'polo' ? band(pts, 9, tInk) : '';
-    const short = ['shorts', 'jshorts'].includes(pk), baggy = pk === 'elephant';
-    // trouser details: [far leg, near leg]
-    const trim = far => { const hem = far ? (short ? [[140, 764], [230, 782], [330, 764]] : [[140, 812], [230, 824], [320, 810]]) : (short ? [[310, 784], [420, 796], [530, 768]] : [[320, 826], [410, 834], [520, 816]]);
-      if (pk === 'jeans') return band(hem, 20, '#a9c3d6') + band(hem.map(v => [v[0], v[1] - 15]), 2.6, stitch, '8 6');
-      if (pk === 'jshorts') return band(hem, 9, '#c9dbe6', '7 3');
-      if (pk === 'shorts') return band(hem, 9, bInk);
-      if (pk === 'elephant') return band(hem, 26, bInk) + band(hem, 8, low, '12 9') + band(hem.map(v => [v[0], v[1] - 22]), 4, bInk);
-      if (pk === 'track') return far ? '' : band([[500, 620], [488, 700], [476, 850]], 9, bInk) + band([[478, 620], [466, 700], [454, 850]], 9, bInk);
-      if (fire) return band(hem.map(v => [v[0], v[1] - 14]), 17, glow) + band(hem.map(v => [v[0], v[1] - 14]), 5, '#fffbe0');
-      return ''; };
-    const pantLegFar = () => cloth(short ? [[310, 680], [224, 684], [162, 722], [158, 776], [230, 792], [312, 776], [336, 730]] : baggy ? [[310, 680], [220, 684], [146, 728], [132, 784], [158, 816], [176, 832], [256, 838], [298, 824], [324, 790], [344, 730]] : [[310, 680], [224, 684], [164, 722], [168, 786], [160, 818], [230, 832], [300, 818], [308, 780], [340, 730]], low, [[[250, 740], [256, 860], [360, 860], [360, 720]]], print + trim(true));
-    const pants = () => { let s = cloth(short ? [[140, 640], [146, 720], [194, 766], [272, 784], [336, 782], [420, 808], [506, 784], [526, 720], [530, 620], [340, 630]] : baggy ? [[138, 640], [138, 720], [184, 768], [268, 788], [330, 780], [326, 824], [352, 842], [410, 848], [476, 838], [512, 806], [544, 740], [534, 620], [340, 630]] : [[140, 640], [146, 720], [194, 766], [272, 784], [344, 778], [338, 826], [410, 842], [490, 826], [492, 790], [524, 720], [530, 620], [340, 630]], low, [[[452, 620], [444, 740], [440, 860], [600, 860], [600, 620]], [[150, 740], [210, 772], [300, 790], [352, 760], [350, 830], [140, 830]]], print + trim(false) + (kind ? '' : band([[120, 652], [330, 648], [550, 634]], 26, SHADE) + band([[120, 650], [330, 646], [550, 632]], 20, pk === 'work' || pk === 'slacks' || pk === 'jeans' ? '#6b4028' : bInk)));
-      s += ink([[[372, 690], [350, 740], [344, 796]], ...(short ? [] : [[[440, 764], [466, 752], [490, 756]]]), ...(baggy ? [[[400, 720], [392, 760], [398, 800]], [[470, 720], [472, 764], [462, 800]]] : [])]);
-      if (pk === 'jeans' || pk === 'jshorts') s += band([[520, 690], [486, 716], [452, 700]], 2.6, stitch, '8 6');
-      if (pk === 'slacks') s += ink([[[418, 700], [412, 760], [410, 828]]]);
-      if (pk === 'work') s += cloth([[446, 738, 1], [504, 728, 1], [500, 786, 1], [448, 794, 1]], low, [[[480, 720], [480, 800], [520, 800], [520, 720]]]) + cloth([[442, 732, 1], [508, 720, 1], [507, 740, 1], [444, 752, 1]], low) + dot(476, 737, 4, '#f2e4c0');
-      return s; };
+    /* trousers: one cut from waistband to hem. s runs from 0 at the hips to 1 at the ankle, so length and breed never bend the seams */
+    const top0 = U([0, 700])[1], foot0 = U([0, 838])[1], J = ([x, s, k]) => [U0([x, 700 + s * 138])[0], top0 + (foot0 - top0) * (s < 0 ? s * .6 : s), k];
+    const fork = Math.min(.52, (U0([340, 796])[1] - top0) / (foot0 - top0) + .05); // crotch sits just under the belly
+    const CUT = { shorts: { e: fork + .2, hw: 88, far: 238, near: 434 }, jshorts: { e: fork + .15, hw: 84, far: 238, near: 434 }, slacks: { hw: 60, knee: 68 }, jeans: { hw: 62, knee: 68 }, work: { hw: 70, knee: 78 }, elephant: { hw: 50, knee: 96, e: .93 }, track: { hw: 50, knee: 72, e: .95 }, overall: { hw: 68, knee: 74 } };
+    const pants = () => {
+      const { e = 1, hw, knee = hw, far = 236, near = 412 } = CUT[pk], m = fork + (e - fork) * .5, jean = pk === 'jeans' || pk === 'jshorts' || pk === 'overall', fx = far + 6, nx = near + 6; V = J;
+      // outer and inner edge of each leg at the knee and the hem, far leg first
+      const ko = Math.min(fx - knee, 186), no = Math.max(nx + knee, 500), fi = Math.min(fx + knee, 326), ni = Math.max(nx - knee, 352), drop = .035;
+      const cut = [[150, -.46, 1], [240, -.4], [350, -.4], [512, -.5, 1], [528, -.24], [532, .06], [no, m], [near + hw, e - .02, 1], [near, e + drop], [near - hw, e, 1], [ni, m], [344, fork, 1], [336, fork, 1], [fi, m], [far + hw, e, 1], [far, e + drop], [far - hw, e - .02, 1], [ko, m], [146, .1], [142, -.2]];
+      const hem = (c, up = 0, w = hw + 30) => [[c - w, e - .02 - up], [c, e + drop - up], [c + w, e - .02 - up]], both = f => f(far) + f(near);
+      const under = kind && pk !== 'overall', crease = l => marks(l, J, W * .85), seam = pts => band(pts, 2.8, stitch, '9 6');
+      let on = print;
+      if (pk === 'track') on += band([[508, -.5], [520, -.1], [no - 16, m], [near + hw - 14, e]], 9, bInk) + band([[488, -.5], [500, -.1], [no - 36, m], [near + hw - 32, e]], 9, bInk) + band([[164, -.4], [160, 0], [ko + 14, m], [far - hw + 12, e]], 8, bInk);
+      if (pk === 'shorts') on += both(c => band(hem(c, .07), 10, bInk));
+      const ring = up => [[90, e - up], [far, e - up + drop], [343, e - up], [near, e - up + drop], [600, e - up]];
+      if (pk === 'elephant') on += band(ring(.06), 70, low) + band(ring(cute ? .2 : .19), cute ? 9 : 13, bInk) + band(ring(.12), 5, bInk);
+      if (fire) on += both(c => band(hem(c, .2), 20, glow) + band(hem(c, .2), 6, '#fffbe0'));
+      if (pk === 'jeans' && !cute) on += `<g opacity=".07">${[[fx - 14, no], [nx - 8, no]].map(([x]) => brush([[x, .08], [x - 2, m - .05], [x - 2, e - .2]].map(J), 46, '#fff', .9)).join('')}</g>`;
+      let s = cloth(cut, low, [
+        [[near + 34, -.6], [near + 62, 0], [near + 30, m], [near + 18, e + .1], [700, e + .1], [700, -.6]], // turned away from the light
+        [[336, fork - .1], [fi - 34, fork + .06], [far + hw * .34, m + .04], [far + hw * .4, e + .1], [far + hw + 40, e + .1], [far + hw + 40, fork]],
+        ...(under ? [[[60, -.9], ...[[60, 700], [144, 704], [240, 736], [340, 744], [450, 722], [524, 688], [640, 650]].map(([x, y]) => [x, (U0([x, y])[1] + 20 - top0) / (foot0 - top0)]), [640, -.9]]] : [])], on);
+      // fly, pockets and the folds that pull from the crotch and bunch at the knee
+      s += crease([[[344, -.34], [348, .1], [342, fork]], [[334, fork - .02], [300, fork - .09], [272, fork - .1]], [[350, fork - .03], [386, fork - .12], [416, fork - .13]], ...(e > .8 ? [[[far - hw + 8, m + .08], [far - hw + 32, m + .03], [far - hw + 52, m + .04]], [[near + hw - 6, m + .06], [near + hw - 30, m + .01], [near + hw - 52, m + .03]]] : [])]);
+      if (!['elephant', 'track', 'overall'].includes(pk)) s += crease([[[204, -.34], [194, -.14], [156, .02]], [[462, -.36], [480, -.14], [526, -.02]]]);
+      if (jean) s += seam([[210, -.32], [201, -.11], [160, .05]]) + seam([[454, -.34], [472, -.11], [528, .02]]) + seam([[366, -.34], [368, .02], [350, fork - .14]]) + (pk === 'overall' ? both(c => seam(hem(c, .06, hw - 2))) : '');
+      if (pk === 'slacks') s += crease([[[far - 2, .06], [far - 2, m], [far - 4, e - .02]], [[near, .02], [near + 2, m], [near - 2, e - .02]]]);
+      if (e === 1) s += both(c => crease([[[c - hw + 4, e - .15], [c - hw * .3, e - .11], [c + 6, e - .13]], [[c + hw - 4, e - .2], [c + hw * .4, e - .17], [c + 12, e - .19]]])); // the cloth breaks over the paw
+      if (pk === 'work') { s += both(c => seam(hem(c, .07, hw - 2))) + crease([[[far - 44, m - .08], [far, m - .05], [far + 46, m - .09]], [[far - 42, m + .16], [far, m + .19], [far + 42, m + .15]]]);
+        s += cloth([[near + 14, .22, 1], [near + 82, .18, 1], [near + 76, .5, 1], [near + 14, .54, 1]], low, [[[near + 54, 0], [near + 54, .7], [near + 110, .7], [near + 110, 0]]]) + cloth([[near + 8, .18, 1], [near + 88, .14, 1], [near + 86, .25, 1], [near + 48, .31, 1], [near + 10, .29, 1]], low) + dot(near + 48, .255, 4.5, '#f2e4c0'); }
+      // finished hems are their own pieces, so they stand proud of the leg
+      const cuff = (c, h, w, col, over = '') => cloth([[c - w, e - h, 1], [c, e - h + drop], [c + w, e - h, 1], [c + w + 1, e + .01, 1], [c, e + .01 + drop], [c - w - 1, e + .01, 1]], col, [[[c + w * .3, e - .4], [c + w * .3, e + .3], [c + w + 60, e + .3], [c + w + 60, e - .4]]], over);
+      if (jean && pk !== 'overall') s += both(c => cuff(c, .13, hw + 5, pk === 'jeans' ? '#a9c3d6' : '#c9dbe6', seam(hem(c, .1))));
+      if (pk === 'track' || pk === 'elephant') s += both(c => cuff(c, .09, hw - 3, pk === 'track' ? low : bInk) + crease([-24, 0, 24].map(d => [[c + d, e - .07], [c + d, e - .03], [c + d, e + .02]])));
+      if (pk === 'elephant') s += both(c => crease([-30, 2, 32].map(d => [[c + d, e - .11], [c + d * 1.25, e - .2], [c + d * 1.5, e - .27]])));
+      if (!under) { // waistband
+        const soft = ['shorts', 'track', 'elephant'].includes(pk), belt = ['slacks', 'work', 'jeans'].includes(pk), col = belt ? '#6b4028' : pk === 'elephant' ? bInk : low;
+        s += cloth([[148, -.5, 1], [240, -.45], [350, -.45], [511, -.54, 1], [524, -.38, 1], [350, -.28], [240, -.28], [144, -.33, 1]], col, [[[near + 40, -.8], [near + 46, 0], [700, 0], [700, -.8]]]);
+        if (soft) s += crease([176, 206, 236, 268, 300, 392, 424, 456, 488].map(x => { const y = -.37 - Math.max(0, x - 350) * .0005; return [[x, y - .045], [x + 1, y], [x, y + .045]]; })) + [[[338, -.34], [318, -.2], [322, -.06]], [[348, -.34], [366, -.2], [360, -.09]]].map(z => band(z, 5 + W * 1.6, INK) + band(z, 5, pk === 'elephant' ? low : bInk)).join('') + dot(343, -.345, 7, pk === 'elephant' ? low : bInk);
+        else if (belt) s += [[196], [438]].map(([x]) => cloth([[x, -.5, 1], [x + 15, -.5, 1], [x + 15, -.28, 1], [x, -.28, 1]], low)).join('') + cloth([[322, -.46, 1], [368, -.46, 1], [368, -.27, 1], [322, -.27, 1]], '#e9c46a') + cloth([[333, -.41, 1], [357, -.41, 1], [357, -.32, 1], [333, -.32, 1]], '#6b4028');
+        else s += seam([[150, -.35], [240, -.3], [350, -.3], [522, -.41]]) + dot(345, -.37, 8, '#e9c46a');
+      }
+      V = U; return s; };
     const neckline = [[440, 350], [380, 430], [300, 455], [220, 430]];
     const collar = (col, far = [[214, 420], [246, 448], [300, 462, 1], [262, 506, 1], [204, 456]], near = [[402, 414], [360, 446], [306, 462, 1], [350, 504, 1], [420, 446]]) => cloth(far, col) + cloth(near, col);
     const buttons = (ys, x = 304) => ys.map(y => dot(x, y, 5.5, '#fff6e4')).join('');
@@ -455,7 +481,8 @@ function drawDog(o) {
       if (['police', 'suit', 'hawaii', 'barista', 'shirt', 'polo', 'engineer', 'electric', 'robot'].includes(kind)) s += collar(kind === 'suit' ? '#fbf8f0' : kind === 'polo' ? tInk : top);
       V = U; return s; };
     // bib and straps go over whatever shirt is worn
-    const bib = () => { V = U0; const s = [[[226, 440], [236, 500], [240, 560]], [[394, 440], [378, 500], [366, 560]]].map(z => band(z, 28 + W * 2, INK) + band(z, 27, low)).join('') + cloth([[218, 540, 1], [388, 540, 1], [404, 660], [420, 756], [300, 776], [190, 752], [206, 650]], low, [[[372, 530], [382, 660], [380, 800], [460, 800], [440, 530]]], print) + ink([[[256, 600], [258, 644], [300, 660]], [[300, 660], [344, 646], [348, 600]], [[256, 600], [300, 606], [348, 600]]]) + dot(238, 558, 9, '#f2b632') + dot(368, 558, 9, '#f2b632'); V = U; return s; };
+    const bib = () => { V = U0; const waist = (J([300, -.36])[1] - U0([300, 560])[1]) / (U0([300, 660])[1] - U0([300, 560])[1]) * 100 + 560, s = [[[216, 430], [226, 480], [232, 540]], [[402, 430], [388, 480], [376, 540]]].map(z => band(z, 26 + W * 2, INK) + band(z, 26, low) + band(z.map(v => [v[0] - 8, v[1]]), 2.4, stitch, '9 6')).join('')
+        + cloth([[212, 516, 1], [300, 522], [394, 514, 1], [406, 590], [418, waist, 1], [300, waist + 8], [194, waist, 1], [204, 590]], low, [[[378, 480], [384, 600], [384, 760], [480, 760], [480, 480]]], print + band([[220, 532], [300, 537], [388, 530]], 2.8, stitch, '9 6')) + cloth([[254, 556, 1], [352, 554, 1], [352, 606, 1], [304, 624], [256, 608, 1]], low, [], band([[256, 568], [352, 566]], 2.8, stitch, '9 6')) + dot(232, 530, 9, '#f2b632') + dot(376, 528, 9, '#f2b632'); V = U; return s; };
     const farSleeve = held => { const L = sl === 'long', sh = held ? [[[110, 560], [170, 590], [240, 540], [320, 540], [300, 700], [90, 700]]] : [[[160, 680], [184, 590], [250, 480], [340, 480], [280, 720]]];
       const pts = held ? (L ? [[256, 424], [190, 472], [158, 512], [126, 502], [110, 496], [94, 530], [78, 572], [102, 606], [150, 644], [208, 634], [284, 590]] : [[256, 424], [190, 466], [150, 508], [148, 560], [160, 628], [214, 636], [284, 590]]) : (L ? [[250, 424], [182, 472], [138, 536], [114, 600], [102, 636], [146, 656], [194, 644], [206, 606], [240, 570], [290, 520]] : [[250, 424], [182, 472], [134, 536], [118, 574], [166, 602], [218, 598], [240, 570], [290, 520]]);
       return cloth(pts, sleeveCol, sh, (kind === 'builder' ? '' : weave) + sleeveOver(held ? (L ? [[130, 480], [116, 540], [90, 620]] : [[164, 480], [158, 560], [172, 650]]) : (L ? [[90, 606], [150, 624], [220, 616]] : [[110, 560], [166, 588], [230, 584]]))); };
@@ -465,7 +492,6 @@ function drawDog(o) {
       /* standing on two legs */
       const g = U([64, 520]);
       body += limb([[310, 690], [232, 690], [178, 724], [182, 790], [180, 832], [140, 846], [112, 872], [128, 900], [200, 904], [262, 898], [284, 862], [296, 800], [330, 740]], U, [[90, 800], [200, 800], [222, 824, 1], [240, 806], [262, 826, 1], [320, 810], [320, 940], [90, 940]], [[[236, 740], [250, 800], [236, 850], [200, 888], [120, 890], [140, 940], [340, 940], [340, 740]]]) + toes(140, 866, U);
-      if (pk) body += pantLegFar();
       if (kind === 'hiker') body += cloth([[450, 430], [548, 430], [590, 500], [592, 630], [550, 694], [450, 690]], '#5d7445', [[[540, 400], [552, 560], [520, 720], [640, 720], [640, 400]]]) + cloth([[462, 404], [500, 388], [566, 396], [586, 424], [566, 450], [480, 450]], '#d8b06a') + ink([[[520, 560], [556, 566], [586, 556]], [[556, 400], [546, 420], [554, 446]]]);
       body += held ? prop(held, g[0], g[1], held === 'beer' ? -4 : held === 'bone' ? -66 : held === 'dumbbell' ? -24 : -8, 1) : '';
       body += held ? limb([[250, 440], [196, 486], [160, 530], [130, 520], [106, 486], [70, 474], [38, 492], [34, 530], [58, 562], [100, 596], [150, 630], [204, 622], [270, 570]], U, [[20, 440], [110, 450], [124, 492, 1], [112, 520], [130, 552, 1], [104, 620], [20, 600]], [[[40, 548], [96, 556], [150, 596], [210, 574], [270, 500], [300, 660], [100, 660]]]) + marks([[[44, 500], [58, 504], [70, 500]], [[38, 522], [54, 528], [68, 524]]], U, W)
@@ -479,7 +505,7 @@ function drawDog(o) {
       body += marks([[[300, 520], [306, 540], [302, 560]], [[276, 528], [280, 542], [278, 556]], [[246, 742], [290, 760], [336, 760]]], U0);
       if (B.curl) body += marks([[[240, 620], [254, 606], [270, 618], [264, 634]], [[350, 700], [364, 686], [380, 698], [374, 714]], [[210, 690], [224, 678], [238, 690], [232, 704]]], U0, W * 1.1);
       body += limb([[372, 670], [350, 740], [356, 800], [340, 838], [300, 850], [276, 874], [292, 902], [366, 908], [440, 904], [466, 874], [472, 810], [502, 740], [498, 660]], U, [[260, 800], [372, 800], [392, 824, 1], [412, 806], [436, 828, 1], [520, 810], [520, 940], [260, 940]], [[[440, 660], [426, 760], [420, 840], [384, 888], [290, 892], [300, 940], [540, 940], [540, 660]]], true) + toes(308, 870, U);
-      if (pk) body += pants(); if (kind) body += shirt(); if (pk === 'overall') body += bib();
+      if (pk === 'overall') body += (kind ? shirt() : '') + pants() + bib(); else body += (pk ? pants() : '') + (kind ? shirt() : '');
       body += limb([[436, 410], [486, 470], [502, 550], [466, 622], [400, 650], [340, 652], [304, 634], [302, 602], [334, 588], [378, 580], [410, 548], [412, 500], [400, 460]], U, [[280, 560], [352, 560], [366, 590, 1], [356, 606], [376, 628, 1], [360, 680], [280, 680]], [[[470, 420], [472, 540], [440, 596], [380, 624], [310, 628], [320, 690], [540, 690], [540, 420]]], true) + marks([[[306, 612], [318, 616], [330, 614]], [[310, 630], [322, 633], [334, 630]]], U, W);
       if (kind && sl !== 'none') body += nearSleeve();
     } else {
