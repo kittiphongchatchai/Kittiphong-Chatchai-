@@ -1,0 +1,49 @@
+/* Backgrounds on the same 1000 x 1000 artboard. Each scene returns SVG; dogs stand on y = 780 to 900. */
+const PINKS = ['#d987a2', '#eaa3b6', '#f5c3cd', '#fde3e4'];
+const cloud = (x, y, k, c = '#fdf8ec') => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 0C10-14 40-12 56-16C64-44 110-50 128-26C146-38 172-30 176-14C196-16 232-10 250 0Z" fill="${c}"/>`;
+const pebbles = l => l.map(([x, y, k = 1]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 0q14-18 34-10q16 2 20 14z" fill="#8e6852"/>`).join('');
+const grass = (R, x0, x1, y0, y1, n, cols) => { const d = cols.map(() => ''); for (let i = 0; i < n; i++) { const x = x0 + R() * (x1 - x0), y = y0 + R() * (y1 - y0), h = 12 + R() * 22, b = (R() - .5) * 18; d[i % cols.length] += `M${r1(x)} ${r1(y)}q${r1(b * .2)} ${r1(-h * .6)} ${r1(b)} ${r1(-h)}q${r1(-b * .3)} ${r1(h * .5)} ${r1(-b + 6)} ${r1(h)}z`; } return d.map((q, i) => `<path d="${q}" fill="${cols[i]}"/>`).join(''); };
+// foliage built from many small leaf blobs, darkest first
+const leaves = (R, x, y, rx, ry, n, cols) => cols.map((c, i) => { let d = ''; const f = 1 - i * .13; for (let k = 0; k < n; k++) { const a = R() * 6.2832, q = Math.sqrt(R()) * f; d += path(blob(R, x - i * rx * .05 + Math.cos(a) * rx * q, y - i * ry * .1 + Math.sin(a) * ry * q, (18 - i * 3) * (.6 + R() * .9), .38, 6)); } return `<path d="${d}" fill="${c}"/>`; }).join('');
+
+const SCENES = {
+  beach: { name: 'ทะเล', draw: () => { const g = 700; return `<rect width="1000" height="1000" fill="#96bbce"/><rect width="1000" height="700" y="350" fill="#a9c9d4"/><rect width="1000" height="500" y="545" fill="#bcd6da"/>`
+    + cloud(40, 130, 1) + cloud(700, 240, 1.05) + cloud(-60, 430, .9) + cloud(600, 90, .5) + `<path d="M420 190h210l-40 7H460zM790 330h190l-30 7H830zM20 560h260l-50 9H60z" fill="#fdf8ec"/>`
+    + `<rect y="${g - 42}" width="1000" height="60" fill="#3d4c62"/><path d="M0 ${g - 42}h1000v8H0z" fill="#6d8ba0"/><path d="M120 ${g - 44}l44-70v70zM170 ${g - 44}v-54l30 54zM108 ${g - 40}h104l-16 16h-72z" fill="#fdf8ec"/>`
+    + `<path d="M0 ${g}C80 ${g - 16} 150 ${g - 4} 230 ${g - 14}S420 ${g - 2} 520 ${g - 16}S640 ${g - 20} 700 ${g - 46}L716 ${g - 30}L748 ${g - 66}L764 ${g - 40}L806 ${g - 78}L822 ${g - 44}L872 ${g - 70}L884 ${g - 40}L1000 ${g - 62}V${g + 40}H0Z" fill="#fdf8ec"/>`
+    + `<path d="M0 ${g + 10}C200 ${g - 2} 420 ${g + 20} 620 ${g + 8}S900 ${g + 26} 1000 ${g + 16}V1000H0Z" fill="#edca92"/><path d="M0 ${g + 90}C260 ${g + 60} 520 ${g + 130} 1000 ${g + 70}V1000H0Z" fill="#e5b977"/>` + pebbles([[70, 760], [880, 810], [560, 960, .8]])
+    + [[60, 300, 20], [90, 380, -30], [54, 470, 10], [900, 330, -50], [876, 420, 15], [914, 520, -20], [860, 250, 40]].map(([x, y, a]) => `<rect x="${x}" y="${y}" width="22" height="7" rx="3.5" transform="rotate(${a} ${x} ${y})" fill="#d9772f"/>`).join(''); } },
+  mountain: { name: 'ภูเขา', draw: () => { const R = rng(8), ridge = (pts, c, s) => `<path d="${path(pts.concat([[1100, 1000, 1], [-100, 1000, 1]]))}" fill="${c}"/>` + (s || '');
+    const pine = (x, y, k, c, d) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-7 0h14v-30h-14z" fill="#5f4030"/><path d="M0-190L34-122L20-126L52-70L28-76L66-18C30-10-30-10-66-18L-28-76L-52-70L-20-126L-34-122Z" fill="${c}"/><path d="M0-190L34-122L20-126L52-70L28-76L66-18C50-12 30-12 14-12L10-90Z" fill="${d}"/></g>`;
+    return `<rect width="1000" height="1000" fill="#8fc0d2"/><rect y="230" width="1000" height="500" fill="#b4d7da"/><rect y="400" width="1000" height="300" fill="#dce9d8"/>` + cloud(60, 170, .9) + cloud(640, 110, 1.1) + cloud(820, 330, .7)
+    + `<path d="M-40 640L150 330L210 400L400 150L500 270L560 230L760 480L840 400L1060 660Z" fill="#7d93ad"/><path d="M400 150L500 270L560 230L760 480L840 400L1060 660H520L470 470L510 400L420 300Z" fill="#62758f"/><path d="M400 150L322 252L360 238L384 280L412 246L440 288L466 246L500 270Z" fill="#fdf8ec"/><path d="M400 150L420 256L440 288L466 246L500 270Z" fill="#cfd8dd"/><path d="M150 330L100 412L140 396L166 430L190 384L210 400Z" fill="#fdf8ec"/>`
+    + ridge([[-100, 600, 1], [80, 560], [260, 620], [460, 570], [680, 630], [880, 560], [1100, 610, 1]], '#7fa183') + ridge([[-100, 670, 1], [160, 640], [380, 690], [640, 650], [860, 690], [1100, 640, 1]], '#5f8a62')
+    + [[40, 720, .8], [130, 700, .6], [210, 724, .9], [780, 710, .7], [860, 730, 1], [960, 716, .85], [690, 700, .5]].map(q => pine(q[0], q[1], q[2], '#47704f', '#345742')).join('')
+    + `<path d="M0 712C200 690 420 724 620 706S900 700 1000 716V1000H0Z" fill="#a9bd63"/><path d="M0 800C260 770 560 830 1000 780V1000H0Z" fill="#94aa52"/><path d="M420 712C470 740 360 780 300 840S220 960 180 1000H760C700 900 560 860 560 800S520 740 460 711Z" fill="#dcbd84"/>`
+    + grass(R, 0, 1000, 730, 990, 120, ['#7d9544', '#bccd76']) + pebbles([[120, 860], [840, 880, 1.3], [700, 790, .7]]); } },
+  sakura: { name: 'สวนซากุระ', draw: () => { const R = rng(21);
+    const trunk = (pts, w, c, d) => brush(pts, w, c, .18) + brush(pts.map(v => [v[0] + w * .16, v[1]]), w * .5, d, .25);
+    const tree = (x, y, k, c, d) => { const T = l => l.map(v => [x + v[0] * k, y + v[1] * k]); return trunk(T([[0, 20], [-8, -140], [16, -290], [-30, -460]]), 62 * Math.abs(k), c, d) + [[[4, -230], [90, -340], [190, -400]], [[0, -250], [-90, -350], [-200, -390]], [[10, -300], [60, -420], [70, -520]], [[90, -340], [130, -430], [150, -500]]].map(q => brush(T(q), 24 * Math.abs(k), c, .5)).join(''); };
+    let s = `<rect width="1000" height="1000" fill="#fdf1e6"/><rect y="300" width="1000" height="420" fill="#eaf0cf"/>` + leaves(R, 500, 560, 620, 90, 90, ['#c9dca0', '#dbe8b4', '#edf2cd']);
+    s += leaves(R, 500, 330, 560, 170, 150, [PINKS[2], '#fad5da', PINKS[3]]);
+    s += tree(300, 690, .62, '#a5796a', '#8a6158') + tree(720, 690, .62, '#a5796a', '#8a6158') + leaves(R, 120, 640, 190, 70, 60, ['#8eab55', '#abc46c', '#c9da8c']) + leaves(R, 900, 640, 190, 70, 60, ['#8eab55', '#abc46c', '#c9da8c']);
+    s += leaves(R, 280, 330, 230, 130, 90, PINKS.slice(1)) + leaves(R, 740, 320, 230, 130, 90, PINKS.slice(1));
+    s += `<path d="M0 690C260 670 700 670 1000 690V1000H0Z" fill="#a9bd63"/><path d="M380 682C330 740 130 830-20 900V1000H1020V900C880 830 670 740 630 682Z" fill="#c99b7c"/><path d="M420 682C400 740 300 840 200 1000H820C720 840 610 740 590 682Z" fill="#d9b08c"/>`;
+    let sun = ''; for (let i = 0; i < 46; i++) { const y = 712 + R() * 280, w = (y - 640) / 340; sun += path(blob(R, 500 + (R() - .5) * 1000 * w, y, 12 + 34 * w * R(), .3, 7).map(v => [v[0] + (v[0] - 500) * .12, y + (v[1] - y) * .34])); }
+    s += `<path d="${sun}" fill="#fdeec5"/>` + grass(R, 0, 300, 700, 850, 110, ['#7d9544', '#bccd76', '#dfe59a']) + grass(R, 700, 1000, 700, 850, 110, ['#7d9544', '#bccd76', '#dfe59a']);
+    s += tree(40, 800, 1.18, '#6d4638', '#4d2f2c') + tree(970, 800, -1.18 * -1, '#6d4638', '#4d2f2c') + leaves(R, 110, 130, 330, 190, 190, PINKS) + leaves(R, 900, 130, 330, 190, 190, PINKS) + leaves(R, 500, 20, 420, 80, 110, PINKS);
+    let pet = ''; for (let i = 0; i < 70; i++) { const x = R() * 1000, y = 260 + R() * 730, a = R() * 6, q = 4 + R() * 6; pet += path([[x, y, 1], [x + Math.cos(a) * q, y + Math.sin(a) * q], [x + Math.cos(a + .6) * q * 2, y + Math.sin(a + .6) * q * 2, 1], [x + Math.cos(a + 1.2) * q, y + Math.sin(a + 1.2) * q]]); }
+    return s + `<path d="${pet}" fill="#f3b3c2"/>`; } },
+  city: { name: 'ในเมือง', draw: () => { const R = rng(4); let s = `<rect width="1000" height="1000" fill="#a9cbd6"/><rect y="280" width="1000" height="500" fill="#cfe0db"/>` + cloud(90, 150, 1) + cloud(620, 200, .9);
+    const block = (x, y, w, c, d, win) => { let q = ''; for (let j = y + 28; j < 640; j += 52) for (let i = x + 20; i < x + w - 50; i += 46) if (R() > .16) q += `M${i} ${j}h24v30h-24z`; return `<path d="M${x} ${y}h${w}V720H${x}z" fill="${c}"/><path d="M${x + w - 24} ${y}h24V720h-24z" fill="${d}"/><path d="${q}" fill="${win}"/>`; };
+    s += [[-20, 360, 150], [150, 280, 120], [300, 400, 150], [560, 300, 130], [700, 390, 140], [870, 260, 170]].map(b => block(b[0], b[1], b[2], '#9db6bd', '#8aa4ae', '#c9dcd9')).join('');
+    const shop = (x, w, c, a, b) => { let st = ''; for (let i = 0; i < 8; i++) st += `<path d="M${x + i * w / 8} 520h${w / 8}v46q${-w / 16} 22 ${-w / 8} 0z" fill="${i % 2 ? '#fdf8ec' : a}" stroke="${INK}" stroke-width="3"/>`; return `<path d="M${x} 400h${w}v330h${-w}z" fill="${c}" stroke="${INK}" stroke-width="5"/><path d="M${x + 24} 590h${w * .5}v110h${-w * .5}z" fill="${b}" stroke="${INK}" stroke-width="5"/><path d="M${x + w * .68} 590h${w * .22}v140h${-w * .22}z" fill="#8e5a3c" stroke="${INK}" stroke-width="5"/><path d="M${x + 40} 690l60-90h26l-60 90z" fill="#fff" opacity=".5"/>${st}<path d="M${x + 30} 430h${w - 60}v56h${60 - w}z" fill="#fdf8ec" stroke="${INK}" stroke-width="4"/>`; };
+    s += shop(20, 300, '#e6a767', '#c8402f', '#f6d98f') + shop(350, 300, '#8fb09a', '#2f6f8f', '#f6e3b4') + shop(680, 300, '#d98a7c', '#e0a12b', '#f6d98f');
+    return s + `<path d="M0 726h1000v274H0z" fill="#d9cbb6"/><path d="M0 726h1000v14H0z" fill="#b7a692"/><path d="M0 900h1000v100H0z" fill="#8b8790"/><path d="M0 892h1000v16H0z" fill="#b7a692"/><path d="M60 946h130v12H60zM330 946h130v12H330zM600 946h130v12H600zM870 946h130v12H870z" fill="#fdf8ec"/><path d="M180 740l-60 152M400 740l-26 152M620 740l26 152M840 740l60 152" stroke="#b7a692" stroke-width="4"/>`; } },
+  plain: { name: 'พื้นเขียว', draw: () => `<rect width="1000" height="1000" fill="#b7e7a2"/>` },
+  solid: { name: 'เลือกสีเอง', draw: s => `<rect width="1000" height="1000" fill="${s.bgColor}"/>` },
+  none: { name: 'พื้นใส', draw: () => '' }
+};
+const sceneCache = {};
+const drawScene = s => s.bg === 'solid' ? SCENES.solid.draw(s) : (sceneCache[s.bg] ??= SCENES[s.bg].draw(s));
+const SHADOWS = { beach: '#6a5a78', mountain: '#5d6f4a', sakura: '#8a5f63', city: '#8f8294', plain: '#7f9f68' };
