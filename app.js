@@ -116,7 +116,7 @@ function line(dogs, s) {
   });
   return out;
 }
-const START = { ...SHEET, texts: [], place: PLACE, logoSrc: '', dogs: line([mk('shiba', { ...wear('beach'), hold: 'beer' }), mk('corgi', wear('engineer')), mk('pom', wear('travel'))], SHEET) };
+const START = { ...SHEET, style: 'real', texts: [], place: PLACE, logoSrc: '', dogs: line([mk('shiba', { ...wear('beach'), hold: 'beer' }), mk('corgi', wear('engineer')), mk('pom', wear('travel'))], { ...SHEET, style: 'real' }) };
 
 /* ---------- controls ---------- */
 const svg = inner => `<svg viewBox="0 0 1000 1000" aria-hidden="true">${inner}</svg>`;
