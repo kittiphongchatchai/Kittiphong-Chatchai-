@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <title>โรงวาดลายหมา</title>
-<meta name="claude:search" content="เครื่องมือสร้างภาพหมาสำหรับสกรีนเสื้อ ใส่หมาได้หลายตัวในภาพเดียว เลือกโหมดน่ารัก การ์ตูนหมึก หรือเสมือนจริง เสื้อกางเกงหลายแบบพร้อมลายผ้า ท่าทาง สีและลายขน แว่นตาและของถือ ฟอนต์ไทย ลายหน้าหลังเสื้อ ฉากทะเล ภูเขา สวนซากุระ เมือง แล้วบันทึกเป็น PNG พื้นใสหรือ SVG. A dog scene maker for clothing brands with outfits, several drawing styles, a T-shirt preview and print-size export, in sky blue, sand and orange.">
+<meta name="claude:search" content="เครื่องมือสร้างภาพหมาสำหรับสกรีนเสื้อ ใส่หมาได้หลายตัวในภาพเดียว เลือกโหมดน่ารัก การ์ตูนหมึก หรือเสมือนจริง เสื้อกางเกงหลายแบบพร้อมลายผ้า ท่าทาง สีและลายขน แว่นตาและของถือ ตัวอักษรพู่กันหลายกลุ่ม ลายหน้าหลังเสื้อ โลโก้ที่อก ฉากทะเล ภูเขา สวนซากุระ เมือง แล้วบันทึกเป็น PNG พื้นใสหรือ SVG. A dog scene maker for clothing brands with outfits, several drawing styles, a T-shirt preview and print-size export, in sky blue, sand and orange.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--sky:#96bbce;--pale:#c5dbe3;--sand:#f1d8a8;--cream:#fdf6e7;--ink:#2a1821;--orange:#e2893f;--soft:#6b4f55}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;color-scheme:light;background:var(--sand);color:var(--ink);font:400 16px/1.5 Mitr,"Noto Sans Thai",sans-serif;overflow-x:clip}
-button,input,select{font:inherit;color:inherit}
+button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer;min-height:44px;background:var(--cream);border:2px solid var(--ink);border-radius:12px;padding:6px 14px}
 button:hover{background:#fff}
 button:active{transform:translateY(1px)}
@@ -27,7 +27,7 @@ h1{font-weight:600;font-size:26px;line-height:1.2;margin:0;margin-inline-end:aut
 #save{background:var(--orange);font-weight:600;padding-inline:20px}
 #save:hover{background:#ee9a53}
 #save:disabled{opacity:.6}
-select,input[type=text]{min-height:44px;border:2px solid var(--ink);border-radius:12px;background:var(--cream);padding:6px 12px;font-size:16px}
+select,textarea{min-height:44px;border:2px solid var(--ink);border-radius:12px;background:var(--cream);padding:6px 12px;font-size:16px}
 #msg{flex-basis:100%;min-height:1.5em;font-size:14px;margin:0}
 #panel{display:grid;grid-template-columns:minmax(0,1fr) 84px;height:100%;min-height:0;border-inline-start:2px solid var(--ink)}
 #body{overflow-y:auto;padding:18px 16px 40px}
@@ -36,7 +36,7 @@ select,input[type=text]{min-height:44px;border:2px solid var(--ink);border-radiu
 #tabs button:hover{background:#45303a}
 #tabs [aria-selected=true]{background:var(--sand);color:var(--ink);font-weight:600}
 #tabs :focus-visible{outline-offset:-4px}
-.grid.two{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.grid.two{grid-template-columns:repeat(auto-fill,minmax(116px,1fr))}
 .grid.two button{padding:8px 6px}
 .grid svg[viewBox^="40"]{border-radius:7px;width:calc(100% - 8px);margin:4px auto}
 section{margin-bottom:28px}
@@ -52,13 +52,22 @@ label.c{display:flex;align-items:center;gap:8px;font-size:14px;flex:1 1 110px}
 input[type=color]{width:44px;height:44px;padding:0;border:2px solid var(--ink);border-radius:12px;background:none;cursor:pointer;flex:none}
 input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:9px}
 input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
-#text{width:100%}
+textarea{display:block;width:100%;resize:vertical;line-height:1.5}
+output{float:inline-end}
+#font span{display:block;font-size:22px;line-height:1.45;white-space:nowrap;overflow:hidden}
+#look{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+#look svg{aspect-ratio:1000/520;border-radius:7px}
+#look [aria-checked=true],#font [aria-checked=true]{background:var(--cream);color:var(--ink);box-shadow:inset 0 0 0 3px #c8402f}
+.layer{display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:6px;margin:0 0 6px}
+.layer button{padding-inline:8px}.layer button:first-child{text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.layer button:disabled{opacity:.35}
+.layer.dogs{display:block;border:2px dashed var(--ink);border-radius:12px;padding:8px;font-size:14px}
 .note{font-size:14px;color:var(--soft);margin:8px 0 0}
 .top{margin-top:10px}
 .grid.three{max-width:440px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .grid img{display:block;width:calc(100% - 8px);margin:4px auto;aspect-ratio:1;border-radius:7px}
 #art:focus-visible{outline-offset:-3px}
-#art [data-dog]{cursor:grab;touch-action:none}
+#art [data-dog],#art [data-text],#art [data-print]{cursor:grab;touch-action:none}
 .pack{display:flex;gap:8px;align-items:center}
 #dogs{display:flex;gap:6px;overflow-x:auto;padding:2px}
 .chip{width:50px;height:50px;padding:2px;flex:none}
@@ -79,7 +88,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
  #stage{padding:8px 12px;gap:6px;border-bottom:2px solid var(--ink)}
  #panel{border:0;grid-template-columns:minmax(0,1fr) 76px}
  #tabs button{flex-basis:44px;font-size:14px}
- .pack,#stage .bar{flex-wrap:nowrap}#stage .bar .row{flex-wrap:nowrap}
+ .pack,#stage .bar .row{flex-wrap:nowrap}#stage .bar{gap:6px}
 }
 @media(max-width:400px){h1{font-size:17px}#stage button,#stage select{padding-inline:7px;font-size:13px}#ext{max-width:104px}}
 </style>
@@ -93,7 +102,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
  <div class="pack"><div id="dogs" role="group" aria-label="หมาในภาพ"></div><button id="add" type="button">เพิ่มหมา</button></div>
  <div class="row bar">
   <div class="row" role="group" aria-label="มุมมอง"><button id="vArt" type="button">ลาย</button><button id="vTee" type="button">บนเสื้อ</button></div>
-  <div class="row"><select id="ext" aria-label="ไฟล์ที่จะบันทึก"><option value="4500">PNG 15 นิ้ว</option><option value="3000">PNG 10 นิ้ว</option><option value="1500">PNG 5 นิ้ว</option><option value="svg">SVG</option><option value="mock">ภาพเสื้อตัวอย่าง</option></select><button id="save" type="button">บันทึกไฟล์</button></div>
+  <div class="row"><select id="ext" aria-label="ไฟล์ที่จะบันทึก"><option value="4500">PNG 15 นิ้ว</option><option value="3000">PNG 10 นิ้ว</option><option value="1500">PNG 5 นิ้ว</option><option value="svg">SVG</option><option value="mock">ภาพเสื้อตัวอย่าง</option><option value="logo" hidden>โลโก้ PNG</option></select><button id="save" type="button">บันทึกไฟล์</button></div>
   <p id="msg" role="status"></p>
  </div>
 </div>
@@ -136,13 +145,36 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
   <h3><label for="scale">ขนาดลาย</label></h3><input type="range" id="scale" min="0.6" max="1.8" step="0.1">
   <button id="seed" type="button">สลับตำแหน่งลาย</button></section>
 
- <section data-in="text"><h2>ข้อความ</h2><input type="text" id="text" maxlength="28" placeholder="ชื่อแบรนด์หรือสโลแกน" aria-label="ข้อความบนลาย" autocomplete="off">
-  <div class="row top" id="textPos" role="radiogroup" aria-label="ตำแหน่งข้อความ"></div></section>
+ <section data-in="text"><h2><label for="t">ข้อความ</label></h2><textarea id="t" rows="2" maxlength="300" placeholder="พิมพ์ชื่อแบรนด์หรือสโลแกน กด Enter เพื่อขึ้นบรรทัดใหม่" autocomplete="off"></textarea>
+  <div class="row top"><button id="addText" type="button">เพิ่มกลุ่มข้อความ</button><button id="copyText" type="button">ทำซ้ำ</button><button id="delText" type="button">ลบกลุ่มนี้</button></div></section>
+ <section data-in="text"><h2>สไตล์ตัวอักษร</h2><div class="grid" id="look" role="radiogroup" aria-label="สไตล์ตัวอักษร"></div></section>
+ <div id="textOpt" data-in="text">
+ <section><h2>สีตัวหนังสือ</h2><div class="row gap" id="ink" role="radiogroup" aria-label="สีตัวหนังสือ"></div>
+  <div class="row top"><label class="c"><input type="color" id="inkIn">เลือกสีเอง</label><label class="c" id="ink2Box"><input type="color" id="ink2">สีเงาหรือสีที่สอง</label></div>
+  <div class="row top"><button id="edge" type="button">ใส่ขอบตัวอักษร</button><label class="c" id="edgeBox"><input type="color" id="edgeColor">สีขอบ</label></div></section>
+ <section><h2>ขนาดและตำแหน่ง</h2><div class="row" id="spots"><button type="button" data-at="top">บน</button><button type="button" data-at="mid">กลาง</button><button type="button" data-at="bottom">ล่าง</button></div>
+  <h3><label for="ts">ขนาดตัวอักษร</label></h3><input type="range" id="ts" min="20" max="400" step="2">
+  <h3><label for="rot">เอียง</label></h3><input type="range" id="rot" min="-90" max="90" step="1">
+  <h3><label for="arc">ดัดโค้ง</label></h3><input type="range" id="arc" min="-100" max="100" step="1">
+  <div id="gapBox"><h3><label for="gap">ระยะห่างบรรทัด</label></h3><input type="range" id="gap" min="0.8" max="2" step="0.05"></div>
+  <div class="row top" id="align" role="radiogroup" aria-label="จัดแนวบรรทัด"></div><p class="note">ลากข้อความในภาพเพื่อย้ายที่ ลากจุดกลมที่มุมเพื่อย่อขยาย</p></section>
+ <section><h2>ลำดับชั้น</h2><div id="layers" role="group" aria-label="ลำดับชั้น บนสุดอยู่หน้าสุด"></div><p class="note">รายการบนสุดอยู่หน้าสุด เลื่อนลงใต้คำว่าหมาเพื่อให้ข้อความอยู่หลังหมา</p></section>
+ </div>
  <section data-in="text"><h2>ฟอนต์</h2><div class="grid two" id="font" role="radiogroup" aria-label="ฟอนต์"></div></section>
- <section data-in="text"><h2>สีตัวหนังสือ</h2><div class="row gap" id="ink" role="radiogroup" aria-label="สีตัวหนังสือ"></div>
-  <div class="row top"><label class="c"><input type="color" id="textColor">เลือกสีเอง</label><label class="c"><input type="color" id="edgeColor">สีขอบ</label><button id="edge" type="button">ใส่ขอบตัวอักษร</button></div></section>
+ <section data-in="text"><h2>เอฟเฟกต์</h2><div class="row" id="fx" role="radiogroup" aria-label="เอฟเฟกต์"></div>
+  <h3>พื้นหลังข้อความ</h3><div class="row" id="plate" role="radiogroup" aria-label="พื้นหลังข้อความ"></div><div class="row top" id="plateBox"><label class="c"><input type="color" id="plateColor">สีพื้นหลังข้อความ</label></div></section>
 
- <section data-in="print"><h2>ตำแหน่งลายบนเสื้อ</h2><div class="row" id="side" role="radiogroup" aria-label="ตำแหน่งลายบนเสื้อ"></div></section>
+ <section data-in="print"><h2>ตำแหน่งลายบนเสื้อ</h2><div class="row" id="side" role="radiogroup" aria-label="ตำแหน่งลายบนเสื้อ"></div>
+  <div id="p-front"><h3><label for="w-front">ขนาดลายด้านหน้า</label> <output id="o-front"></output></h3><input type="range" id="w-front"></div>
+  <div id="p-chest"><h3><label for="w-chest">ขนาดลายอกซ้าย</label> <output id="o-chest"></output></h3><input type="range" id="w-chest"></div>
+  <div id="p-back"><h3><label for="w-back">ขนาดลายด้านหลัง</label> <output id="o-back"></output></h3><input type="range" id="w-back"></div>
+  <p class="note">ลากลายบนเสื้อเพื่อย้ายที่ ลากจุดกลมที่มุมเพื่อย่อขยาย ขนาดเป็นซม. เทียบกับเสื้อกว้าง 54 ซม.</p>
+  <button id="home" type="button">คืนขนาดและตำแหน่งเดิม</button></section>
+ <section data-in="print"><h2>โลโก้ที่อก</h2><div class="row"><button id="logoPick" type="button">เพิ่มรูปโลโก้</button><input type="file" id="logoFile" accept="image/*" hidden></div>
+  <div class="row top" id="logo" role="radiogroup" aria-label="โลโก้ที่อก"></div>
+  <div id="p-logo"><h3><label for="w-logo">ขนาดโลโก้</label> <output id="o-logo"></output></h3><input type="range" id="w-logo"></div>
+  <div class="row" id="logoAt"><button type="button" data-at="right">อกขวา</button><button type="button" data-at="mid">กลางอก</button><button type="button" data-at="left">อกซ้าย</button><button id="cut" type="button">ลบพื้นขาว</button></div>
+  <p class="note">ซ้ายขวานับจากคนใส่เสื้อ รูปโลโก้เก็บไว้ในเครื่องนี้เท่านั้น</p></section>
  <section data-in="print"><h2>สีเสื้อ</h2><div class="row gap" id="tee" role="radiogroup" aria-label="สีเสื้อ"></div>
   <div class="row top"><label class="c"><input type="color" id="teeIn">เลือกสีเอง</label></div><p class="note">ไฟล์ลายสำหรับสกรีนไม่มีตัวเสื้อติดไป ถ้าอยากได้รูปเสื้อไว้ลงขาย เลือก "ภาพเสื้อตัวอย่าง" ก่อนกดบันทึก</p></section>
 </div>
@@ -151,6 +183,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
 </main>
 <script src="fonts.js"></script>
 <script src="dog.js"></script>
+<script src="text.js"></script>
 <script src="scene.js"></script>
 <script src="app.js"></script>
 </body>
