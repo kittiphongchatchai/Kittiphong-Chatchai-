@@ -180,7 +180,7 @@ function render() {
   $('textOpt').hidden = tab !== 'text' || !S.texts.length; $('addText').disabled = $('copyText').disabled = S.texts.length >= MAXT; $('copyText').hidden = $('delText').hidden = !S.texts.length;
   $('ink2Box').hidden = !['pop', 'double', 'fade'].includes(T.fx); $('plateBox').hidden = T.plate === 'none'; $('edgeBox').hidden = !T.edge; $('align').hidden = !T.t.includes('\n') || Math.abs(T.arc) >= 3; $('gapBox').hidden = !T.t.includes('\n');
   for (const k in PLACE) { $('p-' + k).hidden = !see.includes(k); $('w-' + k).value = S.place[k].w; $('o-' + k).textContent = `กว้างประมาณ ${Math.round(S.place[k].w * 54 / 496)} ซม.`; }
-  $('cut').hidden = S.logo !== 'file'; $('logoAt').hidden = S.logo === 'none'; $('ext').querySelector('[value=logo]').hidden = S.logo === 'none'; if (S.logo === 'none' && $('ext').value === 'logo') $('ext').value = '4500';
+  $('cut').hidden = S.logo !== 'file'; $('pad').hidden = $('logoAt').hidden = S.logo === 'none'; $('ext').querySelector('[value=logo]').hidden = S.logo === 'none'; if (S.logo === 'none' && $('ext').value === 'logo') $('ext').value = '4500';
   save();
 }
 let kept = ''; // the logo picture is large, so it is stored only when it changes
@@ -246,6 +246,13 @@ $('layers').addEventListener('click', e => { const b = e.target.closest('button'
 /* prints on the shirt */
 for (const k in PLACE) { $('w-' + k).min = SPAN[k][0]; $('w-' + k).max = SPAN[k][1]; $('w-' + k).addEventListener('input', e => setPlace(k, { w: +e.target.value }, 'w')); }
 $('logoAt').addEventListener('click', e => { const v = e.target.closest('button')?.dataset.at; if (v) setPlace('logo', { x: v === 'right' ? 369 : v === 'left' ? 631 : 500, y: PLACE.logo.y }); });
+// arrow buttons move the logo one step per press, and keep moving while held
+const nudge = b => { const [x, y] = b.dataset.d.split(','), p = S.place.logo; setPlace('logo', { x: clamp(p.x + x * 5, 100, 900), y: clamp(p.y + y * 5, 120, 940) }, 'nudge'); };
+let held = 0, ran = false; const release = () => { clearTimeout(held); held = 0; };
+$('pad').addEventListener('pointerdown', e => { const b = e.target.closest('button'); ran = false; release(); if (!b || e.button) return; const go = () => { ran = true; nudge(b); held = setTimeout(go, 70); }; held = setTimeout(go, 400); });
+for (const n of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(n, release);
+$('pad').addEventListener('pointerleave', release); $('pad').addEventListener('contextmenu', e => e.preventDefault());
+$('pad').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !ran) nudge(b); ran = false; });
 $('home').onclick = () => commit({ ...S, show: 'tee', place: { ...PLACE, ...(S.logo !== 'none' ? { front: { x: 500, y: 560, w: 420 } } : {}) } });
 const redraw = async (src, edit) => { const im = new Image(); im.src = src; await im.decode(); const w = im.naturalWidth || 900, h = im.naturalHeight || 900, k = Math.min(900 / Math.max(w, h), w < 300 ? 900 / Math.max(w, h) : 1), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k)); const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0, c.width, c.height); edit?.(g, c.width, c.height); const png = c.toDataURL('image/png'); return png.length < 1.6e6 ? png : c.toDataURL('image/webp', .9); };
 $('logoPick').onclick = () => $('logoFile').click();
