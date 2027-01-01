@@ -218,12 +218,12 @@ function coat(kind, c, seed, D, scale, up) {
 
 /* ---------- the dog ---------- */
 function drawDog(o) {
-  let B = null; const B0 = BREEDS[o.breed], worn = o.view === 'up' ? { top: o.top && o.top !== 'none' ? o.top : '', bottom: o.bottom && o.bottom !== 'none' ? o.bottom : '' } : { top: '', bottom: '' }, breedB = o.style === 'real' ? { ...B0, fat: B0.fat * .93, leg: 1 + (B0.leg - 1) * 1.1 + (o.view === 'up' ? .45 : o.view === 'stand' ? 0 : .2), snout: B0.snout, len: B0.len * .8 } : o.style === 'cute' ? { ...B0, leg: B0.leg * .74, fat: B0.fat * 1.02, len: B0.len * .6, snout: Math.min(8, B0.snout * .25), slim: 1.03 } : B0, c = o, real = o.style === 'real', cute = o.style === 'cute', W = (real ? 2.5 : cute ? 6 : 4.3) * (o.line || 1), id = 'd' + (drawDog.n = (drawDog.n || 0) + 1), K = o.scale || 1;
+  let B = null; const B0 = BREEDS[o.breed], worn = o.view === 'up' ? { top: o.top && o.top !== 'none' ? o.top : '', bottom: o.bottom && o.bottom !== 'none' ? o.bottom : '' } : { top: '', bottom: '' }, breedB = o.style === 'real' ? { ...B0, fat: B0.fat * .93, leg: 1 + (B0.leg - 1) * 1.1 + (o.view === 'up' ? .45 : o.view === 'stand' ? 0 : .2), snout: B0.snout, len: B0.len * .8 } : o.style === 'cute' ? { ...B0, leg: B0.leg * (o.view === 'stand' ? .5 : .7), fat: B0.fat * (['stand', 'sit'].includes(o.view) ? 1.16 : 1.02), len: B0.len * .6, snout: Math.min(8, B0.snout * .25), slim: 1.03 } : B0, c = o, life = o.style === 'real', cute = o.style === 'cute', ink2 = !life && !cute, deep = life ? 1 : ink2 ? 1.75 : 1.6, W = (life ? 2.5 : cute ? 4.6 : 4) * (o.line || 1), id = 'd' + (drawDog.n = (drawDog.n || 0) + 1), K = o.scale || 1;
   B = breedB;
   const headOnly = o.view === 'head', pose = headOnly ? 'head' : ['stand', 'up', 'sit'].includes(o.view) ? o.view : 'run';
   // personal build: each runs from -1 (thin, short) to 1 (round, tall); 0 is the breed itself
   const fatK = o.build || 0, faceK = o.face || 0, tallK = o.tall || 0;
-  if (fatK || tallK || o.muzzle) B = { ...B, fat: B.fat * (1 + fatK * (fatK > 0 ? .3 : .24)), leg: B.leg * (1 + tallK * .3) * (o.view === 'up' ? 1 : 1 - fatK * (fatK > 0 ? .42 : .25)), len: B.len + (tallK > 0 ? tallK * 20 : 0) + (o.view === 'up' ? 0 : fatK * 30), snout: B.snout + (o.muzzle || 0) * (real ? 0 : cute ? .55 : 1) };
+  if (fatK || tallK || o.muzzle) B = { ...B, fat: B.fat * (1 + fatK * (fatK > 0 ? .3 : .24)), leg: B.leg * (1 + tallK * .3) * (o.view === 'up' ? 1 : 1 - fatK * (fatK > 0 ? .42 : .25)), len: B.len + (tallK > 0 ? tallK * 20 : 0) + (o.view === 'up' ? 0 : fatK * 30), snout: B.snout + (o.muzzle || 0) * (0) };
   const widen = y => 1 + faceK * (faceK > 0 ? .25 : .2) * ease((y - 195) / 105), chin = y => y > 330 ? 330 + (y - 330) * (1 + Math.abs(faceK) * .14) : y;
   let defs = '', box = [], clips = 0;
   // body deformation: depth, leg length, then length
@@ -231,24 +231,26 @@ function drawDog(o) {
   // legs only: everything under the knee stretches, but the belly line must not
   const BD = p => { let [x, y, k] = p; if (y > 450) y = 450 + (y - 450) * B.fat; x += B.len * ease((x - 440) / 190); return [x, y, k]; };
   // head deformation: muzzle reach and cheek width
-  const H = p => { if (real) return [258 + (p[0] - 258) * (B.slim < .9 ? .95 : 1) * widen(p[1]), chin(p[1]), p[2]]; let [x, y, k] = p; x -= B.snout * ease((330 - x) / 150) * Math.exp(-(((y - 275) / 75) ** 2)); if (y > 210) x = 285 + (x - 285) * (1 + (B.slim - 1) * ease((y - 210) / 100)); return [285 + (x - 285) * widen(y), chin(y), k]; };
+  // tuft size follows the style: big round tufts for cute, long sharp ones for ink
+  const lock = (p, amp, step, ...rest) => locks(p, amp * (cute ? .5 : life ? 1 : 1.2), step * (cute ? 2.2 : life ? 1 : 1.3), ...rest);
+  const H = p => ([258 + (p[0] - 258) * (B.slim < .9 ? .95 : 1) * widen(p[1]), chin(p[1]), p[2]]);
   const pat = coat(c.pattern, c, c.seed || 1, D, K, o.view === 'up');
   defs += `<g id="${id}h">${pat.h}</g><g id="${id}s">${pat.s}</g>`;
   if (o.dapple) { const R = rng(41); let d = ''; for (let y = 40; y < 900; y += 74) for (let x = 20; x < 900; x += 86) if (R() > .45) d += path(blob(R, x + R() * 50, y + R() * 40, 12 + R() * 20, .3, 7)); defs += `<path id="${id}l" d="${d}" fill="#fff3cf" opacity=".26"/>`; }
   // lifelike coat: a few loose pen strokes, soft light from above, and combed edges
-  const fluff = B.curl ? .5 : B.fur ? 1 : B.ear === 'prick' ? .8 : .28, FH = p => H([(p[0] - 175) * (B.flat ? 1.13 : 1.11) + 252, (p[1] - 232) * (B.flat ? .98 : 1.05) + 231, p[2]]);
-  if (real) defs += `${[['v', 290, 900], ['w', 90, 480]].map(([k, a, b]) => `<linearGradient id="${id}${k}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${a}" y2="${b}"><stop stop-color="#fff" stop-opacity=".3"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="${SHADE}" stop-opacity="0"/><stop offset="1" stop-color="${SHADE}" stop-opacity=".15"/></linearGradient>`).join('')}`;
-  const HR = rng(97), hairs = p => { if (pose === 'stand' || pose === 'sit' || headOnly) return ''; const X = p.map(v => v[0]), Y = p.map(v => v[1]), x1 = Math.max(...X), y1 = Math.max(...Y); let s = '';
+  const fluff = B.curl ? .5 : B.fur ? 1 : B.ear === 'prick' ? .8 : .28, FH = ([x, y, k]) => { if (cute && y > 280) y = 280 + (y - 280) * .76; return H([(x - 175) * (cute ? 1.16 : B.flat ? 1.13 : 1.11) + 252, (y - 232) * (B.flat ? .98 : 1.05) + 231, k]); };
+  if (life) defs += `${[['v', 290, 900], ['w', 90, 480]].map(([k, a, b]) => `<linearGradient id="${id}${k}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${a}" y2="${b}"><stop stop-color="#fff" stop-opacity=".3"/><stop offset=".4" stop-color="#fff" stop-opacity="0"/><stop offset=".55" stop-color="${SHADE}" stop-opacity="0"/><stop offset="1" stop-color="${SHADE}" stop-opacity=".15"/></linearGradient>`).join('')}`;
+  const HR = rng(97), hairs = p => { if (cute || pose === 'stand' || pose === 'sit' || headOnly) return ''; const X = p.map(v => v[0]), Y = p.map(v => v[1]), x1 = Math.max(...X), y1 = Math.max(...Y); let s = '';
     for (let y = Math.min(...Y) + 20; y < y1; y += 74) for (let x = Math.min(...X) + 10; x < x1; x += 74) if (HR() > .5) { const a = x + HR() * 50, b = y + HR() * 40, l = 20 + HR() * 16; for (let i = 0; i < 2 + fluff; i++) s += brush([[a + i * 9, b + i * 4], [a + i * 9 + 1, b + i * 4 + l * .5], [a + i * 9 + 6, b + i * 4 + l * (1 - i * .15)]], W * .7, INK, .8); }
     return `<g opacity=".6">${s}</g>`; };
-  const pelt = (p, open, soft = 1) => !real ? p : B.curl ? fur(p, 'curl', 32, 7 * soft, () => true, [0, 1], open) : locks(p, 13 * fluff * (soft < 1 ? .4 : 1), 26, v => v[1] < Math.max(...p.map(q => q[1])) - 62, () => [.25, 1], 7, open);
+  const pelt = (p, open, soft = 1) => B.curl ? fur(p, 'curl', 32, 7 * soft, () => true, [0, 1], open) : lock(p, 13 * fluff * (soft < 1 ? .4 : 1), 26, v => v[1] < Math.max(...p.map(q => q[1])) - 62, () => [.25, 1], 7, open);
   let fades = 0; // the top of a front limb melts into the trunk
-  const melt = (q, s) => { if (!real || pose === 'up') return s; const y = Math.min(...q.map(v => v[1])), m = `${id}f${fades++}`; defs += `<linearGradient id="${m}g" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${r1(y + 6)}" y2="${r1(y + 92)}"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${m}" maskUnits="userSpaceOnUse" x="-500" y="-500" width="2500" height="2500"><path d="M-500-500h2500v2500h-2500z" fill="url(#${m}g)"/></mask>`; return `<g mask="url(#${m})">${s}</g>`; };
+  const melt = (q, s) => { if (pose === 'up') return s; const y = Math.min(...q.map(v => v[1])), m = `${id}f${fades++}`; defs += `<linearGradient id="${m}g" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${r1(y + (life ? 6 : 22))}" y2="${r1(y + (life ? 92 : 46))}"><stop stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${m}" maskUnits="userSpaceOnUse" x="-500" y="-500" width="2500" height="2500"><path d="M-500-500h2500v2500h-2500z" fill="url(#${m}g)"/></mask>`; return `<g mask="url(#${m})">${s}</g>`; };
   const clip = (d, inner) => { const n = id + 'c' + clips++; defs += `<clipPath id="${n}"><path d="${d}"/></clipPath>`; return `<g clip-path="url(#${n})">${inner}</g>`; };
   const fill = (p, col, op) => `<path d="${path(p)}" fill="${col}"${op ? ` opacity="${op}"` : ''}/>`;
-  const edge0 = p => real ? locks(p, 9 * fluff + 1, 42, undefined, undefined, 9) : p, shade = (p, op = .36) => fill(edge0(p), SHADE, real ? op * .58 : op);
+  const edge0 = p => lock(p, 9 * fluff + 1, 42, undefined, undefined, 9), shade = (p, op = .36) => fill(edge0(p), SHADE, op * .58 * deep);
   // one painted part: base, pattern, marking, shadow, all clipped to the part
-  const part = (p, which, over, bare) => { const d = path(p); return clip(d, `<path d="${d}" fill="${c.base}"/>${bare || c.pattern === 'none' ? '' : `<use href="#${id + which}"${real && which === 's' && pose === 'stand' ? ' transform="translate(50 62) scale(.72)"' : real && which === 's' && pose === 'sit' ? ' transform="translate(40 190) scale(.68 .9)"' : ''}/>`}${over}${real ? `<path d="${d}" fill="url(#${id}${which === 'h' ? 'w' : 'v'})"/>${hairs(p)}` : ''}${o.dapple ? `<use href="#${id}l"/>` : ''}`); };
+  const part = (p, which, over, bare) => { const d = path(p); return clip(d, `<path d="${d}" fill="${c.base}"/>${bare || c.pattern === 'none' ? '' : `<use href="#${id + which}"${which === 's' && pose === 'stand' ? ' transform="translate(50 62) scale(.72)"' : which === 's' && pose === 'sit' ? ' transform="translate(40 190) scale(.68 .9)"' : ''}/>`}${over}${life ?  `<path d="${d}" fill="url(#${id}${which === 'h' ? 'w' : 'v'})"/>` : ''}${hairs(p)}${o.dapple ? `<use href="#${id}l"/>` : ''}`); };
   const sil = []; // silhouettes, for the sticker edge
   const has = (...m) => m.includes(c.mark), second = c.second;
   const pink = '#d98a86';
@@ -258,7 +260,7 @@ function drawDog(o) {
   const white = has('cheek', 'blaze', 'chest');
   const shape = (p, col, over = '', w = W) => { sil.push(p); return contour(p, w) + clip(path(p), fill(p, col) + over); };
   // several shadow planes merged into one, so overlaps never get darker
-  const shadeAll = (list, op = .36) => `<path d="${list.map(p => path(edge0(turn(p) > 0 ? p : p.slice().reverse()))).join('')}" fill="${SHADE}" opacity="${real ? op * .58 : op}"/>`;
+  const shadeAll = (list, op = .36) => `<path d="${list.map(p => path(edge0(turn(p) > 0 ? p : p.slice().reverse()))).join('')}" fill="${SHADE}" opacity="${op * .58 * deep}"/>`;
   const marks = (list, f, w = W * .8) => cute && w < W * .9 ? '' : list.map(t => brush(t.map(f), w, INK, .9)).join('');
 
   /* things to hold: point lists around the grip at 0,0 */
@@ -306,11 +308,11 @@ function drawDog(o) {
   if (!headOnly) {
     const up = pose === 'up';
     // upright torso: barrel width from belly depth, long breeds get a longer waist
-    const U0 = p => { let [x, y, k] = p; x = 330 + (x - 330) * (real ? .9 : 1) * (1 + (B.fat - 1) * .9 + .13 * ease((y - 470) / 150) * (1 - .5 * ease((y - 740) / 80)) + Math.max(0, fatK) * .16 * Math.exp(-(((y - 640) / 120) ** 2))); const w = Math.max(-30, B.len) * .55 + tallK * 45; y += w * ease((y - 480) / 200); const hip = 740 + w; if (y > hip) y = hip + (y - hip) * (1 + (B.leg - 1) * .6); return [x, y, k]; };
+    const U0 = p => { let [x, y, k] = p; x = 330 + (x - 330) * (life ? .9 : 1) * (1 + (B.fat - 1) * .9 + .13 * ease((y - 470) / 150) * (1 - .5 * ease((y - 740) / 80)) + Math.max(0, fatK) * .16 * Math.exp(-(((y - 640) / 120) ** 2))); const w = Math.max(-30, B.len) * .55 + tallK * 45; y += w * ease((y - 480) / 200); const hip = 740 + w; if (y > hip) y = hip + (y - hip) * (1 + (B.leg - 1) * .6); return [x, y, k]; };
     // trousers get longer legs, so their cut and print can be seen
     const reach = !worn.bottom ? 0 : cute ? 62 : 104, U = p => { const q = U0(p), hip = U0([0, 762])[1]; return [q[0], q[1] + reach * Math.max(0, Math.min(1, (q[1] - hip) / 74)), q[2]]; };
     const UT = p => { const q = U0([470, 690]); return [q[0] + (p[0] - 660) * .96, q[1] + (p[1] - 420) * .96, p[2]]; }, TL = up ? UT : pose === 'sit' ? p => [538 + fatK * (fatK < 0 ? 62 : 25) + (p[0] - 660) * .86, 730 + (p[1] - 420) * .86, p[2]] : BD;
-    const tuft = (p, step, amp, test) => real ? pelt(p) : B.curl ? fur(p, 'curl', step * .8, 9, test) : B.fur ? fur(p, 'tuft', step, amp, test) : p;
+    const tuft = (p, step, amp, test) => pelt(p);
     /* tail */
     const tails = {
       plume: [[600, 372], [588, 318], [628, 262], [706, 222], [796, 204], [880, 190, 1], [890, 262], [856, 336], [790, 396], [690, 432]],
@@ -319,24 +321,24 @@ function drawDog(o) {
       curl: [[628, 378], [622, 318], [664, 276], [722, 282], [748, 330], [728, 382], [682, 410]],
       pom: [[660, 392], [712, 340], [742, 286], [776, 300], [756, 362], [706, 430]]
     };
-    if (real && (pose === 'stand' || pose === 'sit')) {
-      /* lifelike standing and sitting, drawn from scratch with slim legs and a combed coat */
+    if ((pose === 'stand' || pose === 'sit')) {
+      /* standing and sitting, drawn with slim legs and a combed coat */
       const sit = pose === 'sit', fl = B.curl ? .5 : B.fur ? 1 : B.ear === 'prick' ? .8 : .28;
-      const Z = sit ? p => { let [x, y, k] = p; x = 960 + (x - 960) * 1.05 * (1 + (B.fat - .93) * 1.1 + Math.max(0, fatK) * .1) * (1 - .1 * (1 - fl)); if (y > 820) y = 820 + (y - 820) * (1 + (B.leg - 1) * .42); return [(x - 1055) * .622 + 330, (y - 458) * .622 + 400, k]; }
+      const Z = sit ? p => { let [x, y, k] = p; x = 960 + (x - 960) * 1.05 * (1 + (B.fat - .93) * 1.1 + Math.max(0, fatK) * .1) * (1 - .1 * (1 - fl)); if (y > 820) y = 820 + (y - 820) * (1 + (B.leg - 1) * .42) * (cute ? .82 : 1); return [(x - 1055) * .622 + 330, (y - 458) * .622 + 400, k]; }
         : p => { let [x, y, k] = p; x += B.len * 1.1 * ease((x - 400) / 200); if (y > 520) y = 520 + (y - 520) * (1 + (B.fat - .93) * .8 * Math.max(0, 1 - (y - 520) / 700)); if (y > 740) y = 740 + (y - 740) * B.leg; return [(x - 219) * .734 + 286, (y - 370) * .734 + 296, k]; };
       const put = l => l.map(Z), down = () => [.15, 1], back = () => [.8, .6];
-      const coatOf = (l, amp, step, test, flow, seed, open) => B.curl ? fur(put(l), 'curl', 34, 8, v => true, [0, 1], open) : locks(put(l), amp * fl, step * (.6 + fl * .4), test, flow, seed, open);
-      const soft = (l, op) => `<path d="${l.map(q => { const z = put(q); return path(B.curl ? fur(z, 'curl', 40, 8) : locks(turn(z) > 0 ? z : z.reverse(), 9 * fl + 2, 44, undefined, undefined, 9)); }).join('')}" fill="${SHADE}" opacity="${op}"/>`;
+      const coatOf = (l, amp, step, test, flow, seed, open) => B.curl ? fur(put(l), 'curl', 34, 8, v => true, [0, 1], open) : lock(put(l), amp * fl, step * (.6 + fl * .4), test, flow, seed, open);
+      const soft = (l, op) => `<path d="${l.map(q => { const z = put(q); return path(B.curl ? fur(z, 'curl', 40, 8) : lock(turn(z) > 0 ? z : z.reverse(), 9 * fl + 2, 44, undefined, undefined, 9)); }).join('')}" fill="${SHADE}" opacity="${op * deep}"/>`;
       // small bundles of pen strokes: x, y, direction in degrees, length, how many
-      const strands = l => l.map(([x, y, a, n, c]) => { const r = a * Math.PI / 180; return Array.from({ length: fl < .3 ? 1 : 1 + Math.round(x * 7 + y) % c }, (_, i) => { const o = (i - (c - 1) / 2) * 15, sx = x - Math.sin(r) * o + Math.cos(r) * i * 9, sy = y + Math.cos(r) * o + Math.sin(r) * i * 9, L = n * (1 - .22 * (i % 3)); return brush(put([[sx, sy], [sx + Math.cos(r - .12) * L * .5, sy + Math.sin(r - .12) * L * .5], [sx + Math.cos(r + .1) * L, sy + Math.sin(r + .1) * L]]), W * .65, INK, .8); }).join(''); }).join('');
+      const strands = l => cute ? '' : l.map(([x, y, a, n, c]) => { const r = a * Math.PI / 180; return Array.from({ length: fl < .3 ? 1 : 1 + Math.round(x * 7 + y) % c }, (_, i) => { const o = (i - (c - 1) / 2) * 15, sx = x - Math.sin(r) * o + Math.cos(r) * i * 9, sy = y + Math.cos(r) * o + Math.sin(r) * i * 9, L = n * (1 - .22 * (i % 3)); return brush(put([[sx, sy], [sx + Math.cos(r - .12) * L * .5, sy + Math.sin(r - .12) * L * .5], [sx + Math.cos(r + .1) * L, sy + Math.sin(r + .1) * L]]), W * .65, INK, .8); }).join(''); }).join('');
       const piece = (q, sock, sh, open) => { sil.push(q); const s = part(q, 's', (white && sock ? fill(put(sock), second) : '') + sh); return (open ? melt(q, s) : contour(q, W) + s) + (open ? brush(q, W * 1.5, INK, .35) : ''); };
       const paws = l => l.map(([x, y]) => brush(put([[x, y], [x + 3, y + 14], [x, y + 27]]), W * .95, INK, .8) + brush(put([[x + 23, y + 1], [x + 27, y + 15], [x + 23, y + 29]]), W * .95, INK, .8)).join('');
       const everywhere = [[-900, -900], [2600, -900], [2600, 2600], [-900, 2600]];
       const sockAt = y => [[-100, y], [180, y + 8], [200, y + 50, 1], [222, y + 12], [245, y + 44, 1], [262, y + 6], [380, y], [400, y + 46, 1], [424, y + 8], [600, y + 4], [620, y + 50, 1], [645, y + 6], [900, y], [960, y + 40, 1], [1010, y + 6], [1080, y + 46, 1], [1110, y], [1500, y], [1500, 1700], [-100, 1700]];
       const tailOf = (up, T) => { // curled brush for spitz breeds; others keep their own tail
-        if (B.tail === 'plume' && B.ear === 'prick') { const q = locks(up.map(Z), 13, 30, undefined, v => { const c = Z(T); const d = [v[1] - c[1], c[0] - v[0]], l = len(d); return [-d[0] / l, -d[1] / l]; }, 5); sil.push(q); return q; }
+        if (B.tail === 'plume' && B.ear === 'prick') { const q = lock(up.map(Z), 13, 30, undefined, v => { const c = Z(T); const d = [v[1] - c[1], c[0] - v[0]], l = len(d); return [-d[0] / l, -d[1] / l]; }, 5); sil.push(q); return q; }
         return null; };
-      const plainTail = ank => { const M = p => { const q = Z(ank); return [q[0] + (p[0] - 660) * .78, q[1] + (p[1] - 400) * .78, p[2]]; }; let q = tails[B.tail].map(M); if (B.tail === 'plume') q = locks(q, 15 * fl, 32, undefined, () => [.5, .7], 5); sil.push(q);
+      const plainTail = ank => { const M = p => { const q = Z(ank); return [q[0] + (p[0] - 660) * .78, q[1] + (p[1] - 400) * .78, p[2]]; }; let q = tails[B.tail].map(M); if (B.tail === 'plume') q = lock(q, 15 * fl, 32, undefined, () => [.5, .7], 5); sil.push(q);
         let s = contour(q, W) + part(q, 's', (white && B.tail === 'whip' ? fill([[720, 120], [820, 120], [820, 226], [786, 214, 1], [774, 238], [756, 216, 1], [730, 226]].map(M), second) : '') + fill((B.tail === 'plume' ? [[596, 400], [690, 384], [784, 350], [850, 290], [878, 200], [960, 200], [920, 440], [700, 490]] : [[776, 150], [772, 260], [738, 346], [680, 410], [720, 470], [860, 380], [840, 150]]).map(M), SHADE, .2));
         if (B.tail === 'curl') s += brush([[742, 340], [716, 372], [676, 366], [662, 334], [684, 312], [706, 330]].map(M), W * 1.3);
         if (B.tail === 'pom') { const z = fur(Array.from({ length: 10 }, (_, i) => [776 + 62 * Math.cos(i * .628), 236 + 58 * Math.sin(i * .628)]).map(M), 'curl', 40, 11); sil.push(z); s += contour(z, W) + part(z, 's', fill([[720, 290], [790, 276], [840, 200], [900, 200], [900, 340], [740, 340]].map(M), SHADE, .2)); }
@@ -369,7 +371,7 @@ function drawDog(o) {
         if (held) { const g = Z([760, 1180]); body += prop(held, g[0], g[1], -8, .8); }
       }
     } else {
-    let tail = tails[B.tail].map(TL); if (real && B.tail === 'plume') tail = locks(tail, 15 * fluff, 30, undefined, () => [.7, -.5], 5); else if (B.tail === 'plume' && B.fur) tail = fur(tail, 'tuft', 60, B.fur * .8, v => v[1] < TL([0, 385])[1], [1, -.4]);
+    let tail = tails[B.tail].map(TL); if (B.tail === 'plume') tail = lock(tail, 15 * fluff, 30, undefined, () => [.7, -.5], 5);
     sil.push(tail);
     body += contour(tail, W) + part(tail, 's', (white && B.tail !== 'curl' ? (B.tail === 'whip' ? fill([[720, 120], [820, 120], [820, 226], [786, 214, 1], [774, 238], [756, 216, 1], [730, 226]].map(TL), second) : B.tail === 'plume' ? fill([[742, 150], [740, 222], [766, 256, 1], [750, 284], [780, 310, 1], [798, 294], [812, 326, 1], [846, 296], [900, 300], [920, 150]].map(TL), second) : '') : '')
       + shade((B.tail === 'plume' ? [[596, 388], [690, 384], [784, 350], [850, 290], [878, 200], [940, 200], [900, 420], [700, 470]] : B.tail === 'whip' ? [[776, 150], [772, 260], [738, 346], [680, 410], [720, 460], [840, 360], [820, 150]] : [[640, 420], [700, 398], [744, 360], [756, 310], [820, 320], [780, 460]]).map(TL)));
@@ -480,24 +482,9 @@ function drawDog(o) {
       if (pk) body += pants(); if (kind) body += shirt(); if (pk === 'overall') body += bib();
       body += limb([[436, 410], [486, 470], [502, 550], [466, 622], [400, 650], [340, 652], [304, 634], [302, 602], [334, 588], [378, 580], [410, 548], [412, 500], [400, 460]], U, [[280, 560], [352, 560], [366, 590, 1], [356, 606], [376, 628, 1], [360, 680], [280, 680]], [[[470, 420], [472, 540], [440, 596], [380, 624], [310, 628], [320, 690], [540, 690], [540, 420]]], true) + marks([[[306, 612], [318, 616], [330, 614]], [[310, 630], [322, 633], [334, 630]]], U, W);
       if (kind && sl !== 'none') body += nearSleeve();
-    } else if (pose === 'sit') {
-      const I = p => p, X = p => [330 + (p[0] - 330) * (1 + (B.fat - 1) * .9), p[1], p[2]];
-      let trunk = [[432, 290], [474, 380], [526, 470], [562, 570], [574, 680], [540, 764], [440, 796], [300, 790], [222, 744], [194, 640], [176, 540], [164, 460], [180, 370], [300, 300]].map(X);
-      trunk = tuft(trunk, 48, (B.fur || 0) * .6, v => B.curl || B.allFur ? v[1] > 400 : v[0] < 215 && v[1] > 440 && v[1] < 640); sil.push(trunk);
-      body += contour(trunk, W) + part(trunk, 's', (white ? fill([[140, 340], [440, 340], [440, 430], [420, 480, 1], [404, 500], [390, 560], [420, 700], [380, 840], [200, 840], [196, 640], [200, 540], [176, 470]].map(X), second) : '')
-        + shadeAll([[[120, 400], [196, 474], [286, 502], [384, 484], [446, 430], [540, 420], [440, 280], [150, 300]], [[462, 400], [500, 520], [520, 660], [480, 760], [200, 760], [240, 840], [660, 840], [640, 400]], [[250, 560], [300, 540], [310, 800], [240, 800]]].map(z => z.map(X))));
-      body += marks([[[300, 530], [306, 550], [302, 570]], [[262, 524], [268, 540], [264, 556]]], X);
-      const sockS = y => [[100, y], [230, y], [250, y + 24, 1], [270, y + 6], [292, y + 26, 1], [420, y], [420, 900], [100, 900]];
-      body += limb([[202, 510], [204, 620], [206, 700], [200, 766], [166, 790], [162, 816], [186, 832], [248, 830], [270, 808], [272, 720], [284, 620], [292, 520]], X, sockS(700), [[[262, 520], [250, 700], [236, 790], [180, 816], [200, 860], [320, 860], [320, 520]]], true) + toes(186, 796, X);
-      body += limb([[462, 540], [424, 620], [426, 720], [396, 780], [352, 802], [346, 828], [380, 844], [480, 846], [566, 830], [604, 760], [596, 660], [552, 570]], X, [[300, 776], [470, 776], [490, 800, 1], [510, 790], [530, 816, 1], [640, 810], [640, 900], [300, 900]], [[[520, 560], [548, 660], [530, 760], [440, 800], [360, 826], [380, 880], [660, 880], [660, 540]]], true) + toes(370, 808, X);
-      body += limb([[342, 470], [310, 560], [304, 660], [300, 762], [266, 790], [262, 818], [286, 836], [348, 836], [374, 816], [376, 740], [392, 640], [420, 560], [432, 480]], X, sockS(700).map(v => [v[0] + 120, v[1], v[2]]), [[[420, 480], [376, 620], [350, 760], [336, 806], [280, 822], [290, 880], [460, 880], [480, 480]]], true) + toes(286, 800, X);
     } else {
       /* on four legs, running or standing */
-      const stand = pose === 'stand';
-      if (stand) {
-        body += limb([[540, 640], [518, 700], [546, 750], [546, 796], [512, 808], [500, 832], [520, 850], [588, 850], [612, 832], [616, 760], [646, 690]], D, [[460, 620], [700, 620], [700, 900], [460, 900]], [all], false, .42);
-        body += held ? lift() : limb([[226, 540], [244, 620], [254, 700], [252, 786], [216, 800], [200, 826], [220, 848], [286, 850], [318, 832], [322, 770], [332, 690], [352, 600]], D, [[180, 680], [256, 690], [280, 712, 1], [296, 694], [350, 704], [350, 880], [180, 880]], [[[284, 560], [288, 700], [284, 790], [250, 834], [210, 838], [220, 880], [380, 880], [380, 560]]], false, .36) + toes(222, 812, D);
-      } else body += limb([[520, 640], [452, 672], [404, 700], [376, 730], [388, 762], [424, 770], [458, 752], [492, 722], [580, 690]], D, [[330, 620], [640, 620], [640, 820], [330, 820]], [all], false, .42) + lift();
+      body += limb([[520, 640], [452, 672], [404, 700], [376, 730], [388, 762], [424, 770], [458, 752], [492, 722], [580, 690]], D, [[330, 620], [640, 620], [640, 820], [330, 820]], [all], false, .42) + lift();
 
       let trunk = [[430, 232], [490, 300], [562, 346], [642, 374], [702, 428], [738, 500], [742, 580], [716, 650], [650, 668], [572, 664], [500, 696], [404, 704], [326, 678], [270, 618], [200, 578], [154, 524], [150, 450], [172, 380], [290, 300]].map(BD);
       trunk = tuft(trunk, 48, (B.fur || 0) * .6, v => B.curl ? v[1] > 290 : (v[0] < 262 && v[1] > 440 && v[1] < 600) || (B.allFur && v[1] > 320) || (v[1] > 660 && v[0] > 380 && v[0] < 600));
@@ -508,63 +495,49 @@ function drawDog(o) {
       body += marks([[[240, 520], [250, 540], [266, 554]], [[222, 536], [230, 552], [242, 562]], [[566, 420], [590, 424], [610, 436]], [[556, 440], [576, 444], [592, 454]]], BD);
       if (B.curl) body += marks([[[600, 420], [616, 404], [634, 414], [630, 432]], [[668, 500], [684, 486], [700, 498], [694, 514]], [[440, 640], [456, 626], [472, 638], [466, 652]], [[240, 530], [254, 518], [268, 528], [264, 542]]], BD, W * 1.1);
 
-      if (stand) {
-        body += limb([[646, 490], [604, 560], [578, 640], [604, 700], [640, 744], [642, 796], [606, 808], [592, 834], [612, 854], [684, 856], [716, 838], [718, 780], [722, 720], [728, 660], [735, 590], [722, 510]], D, [[540, 660], [620, 680], [644, 712, 1], [664, 696], [690, 724, 1], [760, 716], [760, 900], [540, 900]], [all], true) + toes(612, 818, D);
-        body += limb([[514, 440], [450, 474], [408, 548], [394, 640], [386, 720], [380, 790], [342, 804], [326, 830], [346, 854], [414, 856], [450, 838], [456, 780], [466, 700], [494, 620], [540, 560], [552, 490]], D, [[300, 680], [388, 680], [410, 706, 1], [428, 688], [446, 708, 1], [500, 690], [500, 900], [300, 900]], [[[530, 460], [500, 580], [436, 660], [424, 780], [390, 834], [330, 840], [340, 900], [620, 900], [620, 460]]], true) + toes(348, 818, D);
-      } else {
-        body += limb([[640, 498], [604, 560], [566, 640], [598, 676], [636, 700], [650, 736], [642, 778], [662, 806], [704, 806], [716, 772], [708, 724], [726, 664], [735, 590], [722, 510]], D, [[540, 600], [610, 606], [630, 630, 1], [652, 628], [668, 664, 1], [690, 690], [706, 716, 1], [760, 730], [760, 860], [540, 860]], [all], true) + toes(664, 776, D);
-        body += limb([[524, 440], [456, 474], [408, 528], [380, 590], [352, 640], [326, 690], [300, 732], [308, 764], [346, 772], [378, 752], [392, 712], [424, 672], [484, 634], [528, 578], [552, 500]], D, [[270, 590], [384, 604], [408, 628, 1], [428, 620], [446, 640, 1], [480, 626], [500, 660], [440, 840], [260, 840]], [[[530, 470], [524, 560], [470, 620], [410, 656], [378, 704], [360, 750], [330, 790], [420, 790], [470, 690], [580, 600], [580, 440]]], true) + toes(322, 738, D);
-      }
+      body += limb([[640, 498], [604, 560], [566, 640], [598, 676], [636, 700], [650, 736], [642, 778], [662, 806], [704, 806], [716, 772], [708, 724], [726, 664], [735, 590], [722, 510]], D, [[540, 600], [610, 606], [630, 630, 1], [652, 628], [668, 664, 1], [690, 690], [706, 716, 1], [760, 730], [760, 860], [540, 860]], [all], true) + toes(664, 776, D);
+      body += limb([[524, 440], [456, 474], [408, 528], [380, 590], [352, 640], [326, 690], [300, 732], [308, 764], [346, 772], [378, 752], [392, 712], [424, 672], [484, 634], [528, 578], [552, 500]], D, [[270, 590], [384, 604], [408, 628, 1], [428, 620], [446, 640, 1], [480, 626], [500, 660], [440, 840], [260, 840]], [[[530, 470], [524, 560], [470, 620], [410, 656], [378, 704], [360, 750], [330, 790], [420, 790], [470, 690], [580, 600], [580, 440]]], true) + toes(322, 738, D);
     }
     }
   }
 
   /* collar and bandana sit between body and head */
-  const neck = real ? [[104, 386, 114, 364], [134, 424, 138, 402], [180, 440, 176, 420], [226, 434, 216, 414], [268, 412, 250, 388], [300, 372, 272, 350]].map(v => { const k = Math.min(1, (fluff - .28) / .5); return FH([v[2] + (v[0] - v[2]) * k, v[3] + (v[1] - v[3]) * k]); }) : [[166, 366], [194, 416], [256, 449], [330, 446], [398, 402], [436, 336]].map(H);
+  const neck = [[104, 386, 114, 364], [134, 424, 138, 402], [180, 440, 176, 420], [226, 434, 216, 414], [268, 412, 250, 388], [300, 372, 272, 350]].map(v => { const k = Math.min(1, (fluff - .28) / .5); return FH([v[2] + (v[0] - v[2]) * k, v[3] + (v[1] - v[3]) * k]); });
   let gear = '';
   if (c.gear === 'collar' || c.gear === 'bandana') {
-    const a = sample(neck, false, 8), t = real ? 11 : 15, L = a.map((v, i) => { const m = normal(a, i); return [v[0] + m[0] * t, v[1] + m[1] * t]; }), R = a.map((v, i) => { const m = normal(a, i); return [v[0] - m[0] * t, v[1] - m[1] * t]; }).reverse();
+    const a = sample(neck, false, 8), t = 11, L = a.map((v, i) => { const m = normal(a, i); return [v[0] + m[0] * t, v[1] + m[1] * t]; }), R = a.map((v, i) => { const m = normal(a, i); return [v[0] - m[0] * t, v[1] - m[1] * t]; }).reverse();
     const d = poly(L.concat(R)); sil.push(Object.assign(L.concat(R), { head: true }));
     if (c.gear === 'bandana') {
-      const k = [[176, 420], [250, 462], [350, 458], [420, 410], [388, 500], [322, 590, 1], [268, 560], [212, 500]].map(H); sil.push(Object.assign(k, { head: true }));
-      const dots = []; for (let y = 440, j = 0; y < 600; y += 30, j++) for (let x = 180 + (j % 2) * 20; x < 440; x += 40) dots.push(`<circle cx="${x}" cy="${y}" r="6.5" fill="#fff6e4"/>`);
+      const mid = (neck[2][0] + neck[3][0]) / 2, low = Math.max(...neck.map(v => v[1])), k = [...neck, [mid + 92, low + 50], [mid + 10, low + 128, 1], [mid - 78, low + 50]]; sil.push(Object.assign(k, { head: true }));
+      const dots = []; for (let y = low - 60, j = 0; y < low + 130; y += 30, j++) for (let x = mid - 160 + (j % 2) * 20; x < mid + 180; x += 40) dots.push(`<circle cx="${x}" cy="${y}" r="6.5" fill="#fff6e4"/>`);
       gear += contour(k, W) + clip(path(k), fill(k, c.gearColor) + dots.join('') + shade([[150, 420], [270, 478], [360, 470], [430, 410], [460, 420], [340, 640], [318, 560], [350, 500], [250, 496], [170, 450]].map(H)));
     }
     gear += `<path d="${d}" fill="${c.gearColor}" stroke="${INK}" stroke-width="${W * 1.3}" stroke-linejoin="round"/>` + brush(neck.slice(1, 4).map(v => [v[0], v[1] + 4]), 5, '#ffffff').replace('/>', ' opacity=".45"/>');
-    if (c.gear === 'collar') { const q = real ? FH([194, fluff < .4 ? 446 : 466]) : H([278, 486]); gear += `<circle cx="${r1(q[0])}" cy="${q[1]}" r="17" fill="#f2b632" stroke="${INK}" stroke-width="${W * 1.1}"/><path d="M${r1(q[0] - 8)} ${q[1] - 4}a10 10 0 0 1 9-6" fill="none" stroke="#fff3c9" stroke-width="4" stroke-linecap="round"/>`; sil.push([[q[0] - 18, q[1]], [q[0], q[1] + 18], [q[0] + 18, q[1]], [q[0], q[1] - 18]].map(v => v)); sil[sil.length - 1].head = true; }
+    if (c.gear === 'collar') { const q = FH([194, fluff < .4 ? 446 : 466]); gear += `<circle cx="${r1(q[0])}" cy="${q[1]}" r="17" fill="#f2b632" stroke="${INK}" stroke-width="${W * 1.1}"/><path d="M${r1(q[0] - 8)} ${q[1] - 4}a10 10 0 0 1 9-6" fill="none" stroke="#fff3c9" stroke-width="4" stroke-linecap="round"/>`; sil.push([[q[0] - 18, q[1]], [q[0], q[1] + 18], [q[0] + 18, q[1]], [q[0], q[1] - 18]].map(v => v)); sil[sil.length - 1].head = true; }
   }
 
   /* head */
   let head = '';
-  let skull = [[226, 124], [278, 114], [334, 122], [396, 150], [428, 200], [450, 262], [440, 336], [394, 396], [318, 436], [240, 432], [178, 390], [140, 326], [126, 262], [140, 198], [176, 148]].map(H);
-  if (real) { // full cheek ruff for thick coats, a cleaner jaw for short ones
+  let skull;
+  { // full cheek ruff for thick coats, a cleaner jaw for short ones
     const thick = [[128, 140], [158, 129], [190, 125], [222, 128], [262, 144], [300, 182], [326, 232], [342, 288], [332, 344], [306, 388], [262, 416], [210, 430], [158, 429], [112, 412], [78, 376], [56, 318], [50, 262], [62, 212], [92, 168]], lean = [[132, 142], [160, 131], [190, 127], [220, 130], [252, 144], [282, 178], [294, 228], [294, 280], [282, 330], [258, 374], [226, 404], [196, 416], [164, 416], [130, 404], [100, 370], [80, 318], [72, 262], [76, 212], [98, 168]];
     const k = Math.max(0, (fluff - .28) / .72), s = thick.map((v, i) => [lean[i][0] + (v[0] - lean[i][0]) * k, lean[i][1] + (v[1] - lean[i][1]) * k]).map(FH);
-    skull = B.curl ? fur(s, 'curl', 34, 9) : locks(s, 15 * fluff, 24, v => v[1] > 190 || B.allFur, v => v[0] < 250 ? [-.35, 1] : [.35, 1], 5);
+    skull = B.curl ? fur(s, 'curl', 34, 9) : lock(s, 15 * fluff, 24, v => v[1] > 190 || B.allFur, v => v[0] < 250 ? [-.35, 1] : [.35, 1], 5);
   }
-  else if (B.fur) skull = fur(skull, 'tuft', B.allFur ? 54 : 50, B.fur * .62, v => B.allFur ? v[1] > 190 && (v[0] > 380 || v[1] > 330 || v[0] < 130) : v[0] > 392 && v[1] > 200 && v[1] < 400);
-  if (real) ; else if (B.curl) skull = fur(skull.map(v => v[1] < 190 ? [v[0], v[1] - 26] : v), 'curl', 46, 13, v => v[1] < 200);
-  else if (!B.fur && !B.flat && B.ear === 'prick') skull = fur(skull, 'tuft', 40, 11, v => v[0] > 424 && v[1] > 220 && v[1] < 315);
   const ek = B.earK || 1, E = (ax, ay) => p => [ax + (p[0] - ax) * ek, ay + (p[1] - ay) * ek, p[2]];
-  const ears = {
-    prick: { back: [[[146, 204], [142, 132], [160, 60, 1], [206, 88], [244, 136], [200, 190]].map(E(190, 160)), [[292, 144], [306, 88], [338, 40, 1], [392, 84], [424, 142], [434, 210], [360, 200]].map(E(366, 165))], inner: [[[160, 176], [157, 130], [166, 90, 1], [192, 116], [210, 140]].map(E(190, 160)), [[316, 130], [326, 96], [342, 74, 1], [374, 112], [386, 152], [350, 152]].map(E(366, 165))], dark: [[[166, 168], [164, 136], [171, 112, 1], [188, 134], [194, 146]].map(E(190, 160)), [[332, 130], [336, 110], [346, 94, 1], [364, 124], [368, 148], [350, 146]].map(E(366, 165))] },
-    bat: { back: [[[146, 200], [130, 120], [136, 50], [164, 26], [196, 54], [222, 130], [200, 190]], [[310, 140], [322, 62], [356, 20], [394, 34], [414, 90], [428, 200], [360, 200]]], inner: [[[156, 170], [146, 118], [152, 66], [166, 48], [182, 72], [200, 138]], [[330, 132], [340, 74], [362, 42], [384, 58], [396, 104], [398, 160], [356, 152]]], dark: [[[162, 160], [156, 120], [162, 82], [174, 88], [184, 138]], [[346, 130], [352, 86], [366, 66], [378, 84], [382, 140], [360, 146]]] },
-    drop: { front: [[[204, 130], [150, 110], [92, 132], [46, 188], [40, 238], [72, 252], [106, 222], [136, 174]], [[346, 128], [410, 112], [480, 146], [532, 214], [540, 276], [504, 298], [452, 266], [404, 218]]] },
-    fold: { front: [[[222, 124], [168, 122], [132, 156], [118, 214, 1], [150, 206], [184, 180]], [[336, 120], [396, 114], [438, 156], [452, 226, 1], [410, 212], [370, 178]]] },
-    curl: { front: [fur([[184, 142], [134, 124], [80, 158], [44, 228], [54, 282], [90, 280], [112, 222], [132, 178]], 'curl', 44, 12), fur([[372, 140], [436, 140], [496, 196], [520, 276], [492, 332], [440, 316], [406, 236]], 'curl', 46, 13)] }
-  }[B.ear];
-  if (real && ears.front) ears.front = { // ears that hang close to the cheeks
+  const ears = {};
+  if (['drop', 'fold', 'curl'].includes(B.ear)) ears.front = { // ears that hang close to the cheeks
     drop: [[[126, 138], [94, 140], [62, 168], [40, 218], [32, 274], [46, 310], [72, 306], [94, 268], [106, 222], [122, 180]], [[230, 136], [266, 138], [300, 166], [324, 218], [334, 280], [320, 318], [294, 312], [272, 272], [260, 222], [244, 178]]],
     fold: [[[128, 134], [98, 130], [70, 156], [56, 212, 1], [90, 206], [116, 178]], [[224, 132], [264, 130], [296, 158], [312, 214, 1], [272, 206], [242, 176]]],
     curl: [[[130, 132], [92, 134], [52, 168], [28, 226], [28, 284], [56, 314], [88, 296], [104, 240], [124, 186]], [[228, 130], [270, 134], [312, 170], [338, 230], [338, 290], [310, 320], [276, 300], [262, 240], [242, 184]]]
-  }[B.ear].map(l => B.ear === 'curl' ? fur(l.map(FH), 'curl', 34, 9) : B.fur ? locks(l.map(FH), 8, 24, v => v[1] > 220, undefined, 3) : l.map(FH));
-  if (real && B.ear === 'bat') { // round-tipped, wide open ears
+  }[B.ear].map(l => B.ear === 'curl' ? fur(l.map(FH), 'curl', 34, 9) : B.fur ? lock(l.map(FH), 8, 24, v => v[1] > 220, undefined, 3) : l.map(FH));
+  if (B.ear === 'bat') { // round-tipped, wide open ears
     ears.back = [[[84, 220], [64, 166], [66, 104], [84, 64], [108, 58], [132, 84], [152, 142], [140, 190]], [[212, 146], [226, 92], [250, 58], [278, 62], [298, 104], [304, 166], [290, 220], [240, 190]]].map(l => l.map(FH));
     ears.inner = [[[90, 196], [80, 150], [84, 106], [98, 80], [116, 98], [132, 142], [124, 176]], [[234, 150], [244, 102], [264, 78], [280, 102], [288, 150], [278, 196], [248, 180]]].map(l => l.map(FH));
     ears.dark = [[[92, 190], [86, 150], [92, 112], [104, 136], [112, 170]], [[270, 100], [282, 146], [276, 184], [260, 172], [260, 134]]].map(l => l.map(FH));
   }
-  if (real && B.ear === 'prick') { // upright ears with rounded tips and a tuft of hair inside
-    const e = l => l.map(FH).map((v, i, a) => v), g = (l, a) => l.map(([x, y, c]) => [a[0] + (x - a[0]) * (.82 + ek * .18), a[1] + (y - a[1]) * (.72 + ek * .28), c]), L = [112, 170], Q = [264, 166];
+  if (B.ear === 'prick') { // upright ears with rounded tips and a tuft of hair inside
+    const e = l => l.map(FH).map((v, i, a) => v), g = (l, a) => l.map(([x, y, c]) => [a[0] + (x - a[0]) * (.82 + ek * .18), a[1] + (y - a[1]) * (.72 + ek * .28) * (cute ? .84 : 1), c]), L = [112, 170], Q = [264, 166];
     ears.back = [e(g([[72, 214], [68, 160], [76, 100], [90, 62], [102, 54], [118, 70], [140, 106], [160, 142], [130, 190]], L)), e(g([[214, 138], [232, 100], [254, 64], [270, 52], [284, 66], [300, 106], [310, 156], [306, 210], [262, 190]], Q))];
     ears.inner = [e(g([[88, 184], [84, 140], [90, 98], [100, 76], [114, 96], [130, 130], [132, 154], [108, 170]], L)), e(g([[240, 148], [248, 112], [266, 76], [280, 92], [291, 130], [294, 176], [272, 172]], Q))];
     ears.dark = [e(g([[92, 180], [89, 144], [95, 112], [103, 130], [110, 156]], L)), e(g([[276, 92], [287, 130], [290, 172], [274, 164], [268, 130]], Q))];
@@ -574,27 +547,20 @@ function drawDog(o) {
   const back = ears.back || [], front = ears.front || [];
   sil.push(...[skull, ...back, ...front].map(p => Object.assign(p, { head: true })));
   head += back.concat([skull]).map(p => contour(p, W)).join('');
-  back.forEach((p, i) => { head += part(p, 'h', i ? shade([[338, 30], [392, 90], [400, 220], [470, 220], [440, 20]].map(E(366, 165)), .3) : '') + fill(ears.inner[i], real ? (lum(c.base) > .3 ? '#eab5ab' : '#a8746a') : has('mask') ? '#8c5f55' : '#f6e6cf') + fill(ears.dark[i], real ? '#8f4f4c' : B.ear === 'bat' ? '#c98684' : '#8a5a4c', real ? .45 : 0); });
-  if (ears.hair) head += ears.hair.map((t, i) => { const a = i < 3 ? [190, 160] : [372, 160], z = o.earsK || 1, q = t.map(FH).map(v => [a[0] + (v[0] - a[0]) * z, a[1] + (v[1] - a[1]) * z]); return brush(q, W * 3.4, c.base, .5) + brush(q, W * .7, INK, .8); }).join('');
-  const face = real ? {
+  back.forEach((p, i) => { head += part(p, 'h', i ? shade([[338, 30], [392, 90], [400, 220], [470, 220], [440, 20]].map(E(366, 165)), .3) : '') + fill(ears.inner[i], (lum(c.base) > .3 ? '#eab5ab' : '#a8746a')) + fill(ears.dark[i], '#8f4f4c', .45); });
+  if (ears.hair) head += ears.hair.map((t, i) => { const a = i < 3 ? [190, 160] : [372, 160], z = o.earsK || 1, q = t.map(FH).map(v => [a[0] + (v[0] - a[0]) * z, a[1] + (v[1] - a[1]) * z]); if (cute) q.forEach(v => { v[1] = a[1] + (v[1] - a[1]) * .84; }); return brush(q, W * 3.4, c.base, .5) + brush(q, W * .7, INK, .8); }).join('');
+  const face = {
     cheek: [[20, 262], [84, 256], [122, 262], [142, 280], [163, 276], [186, 282], [206, 262], [250, 250], [300, 246], [380, 262], [380, 470], [20, 470]],
     blaze: [[152, 108], [180, 108], [178, 196], [188, 256], [222, 284], [250, 316], [272, 470], [84, 470], [92, 330], [116, 288], [144, 256], [154, 196]],
     mask: [[102, 218], [138, 208], [163, 236], [190, 210], [240, 206], [256, 246], [254, 306], [228, 362], [186, 412], [140, 406], [108, 362], [96, 300]],
     chest: [[98, 322], [128, 306], [163, 296], [208, 306], [250, 312], [262, 380], [250, 470], [90, 470], [86, 380]]
-  }[c.mark] : {
-    cheek: [[60, 236], [140, 244], [176, 226], [222, 208], [270, 226], [322, 214], [376, 206], [410, 220, 1], [418, 234], [444, 238, 1], [440, 262], [520, 280], [480, 480], [100, 480], [40, 340]],
-    blaze: [[214, 90], [254, 90], [246, 150], [242, 196], [276, 226], [330, 242], [372, 280], [384, 340], [420, 480], [100, 480], [40, 340], [60, 246], [150, 240], [196, 210], [214, 150]],
-    mask: [[60, 232], [150, 236], [196, 214], [246, 216], [292, 236], [336, 262], [350, 320], [320, 390], [270, 424], [200, 420], [120, 350]]
   }[c.mark];
-  const nose = H([B.flat ? 208 : 192, B.flat ? 250 : 246]);
-  const ex = real ? 0 : -B.snout * .25;
-  if (real) {
-  /* lifelike face, slightly turned: fine lines, dark almond eyes, an open smile to one side */
-  const MZ = p => { const q = FH(p), f = B.flat; return [q[0] + (q[0] - 240) * (f ? .2 : B.slim < .9 ? -.06 : 0) * ease((q[1] - 250) / 40), q[1] > 262 ? 262 + (q[1] - 262) * (f ? .84 : B0.snout > 28 ? 1.06 : 1) * (1 + (o.muzzle || 0) * .005) : q[1], q[2]]; };
+  /* the face, slightly turned: fine lines, dark almond eyes, an open smile to one side */
+  const MZ = p => { const q = FH(p), f = B.flat; if (cute) q[0] = 238 + (q[0] - 238) * .8; else if (ink2 && !f) { q[0] = 238 + (q[0] - 238) * 1.12; if (q[1] > 318) q[1] += (q[1] - 318) * .12; } return [q[0] + (q[0] - 240) * (f ? .2 : B.slim < .9 ? -.06 : 0) * ease((q[1] - 250) / 40), q[1] > 262 ? 262 + (q[1] - 262) * (f ? .84 : B0.snout > 28 ? 1.06 : 1) * (1 + (o.muzzle || 0) * .005) : q[1], q[2]]; };
   const pen = (l, w = W, col = INK) => l.map(t => brush(t.map(MZ), w, col, .75)).join('');
-  const wisps = l => l.map(([x, y, a, n, c]) => { const r = a * Math.PI / 180; return Array.from({ length: fluff < .3 ? 1 : c }, (_, i) => { const k = (i - (c - 1) / 2) * 9, L = n * (1 - .2 * (i % 3)), sx = x - Math.sin(r) * k + Math.cos(r) * i * 5, sy = y + Math.cos(r) * k + Math.sin(r) * i * 5; return brush([[sx, sy], [sx + Math.cos(r - .14) * L * .5, sy + Math.sin(r - .14) * L * .5], [sx + Math.cos(r + .1) * L, sy + Math.sin(r + .1) * L]].map(FH), W * .75, INK, .8); }).join(''); }).join('');
-  const veil = (l, op) => fill((B.curl ? fur(l.map(FH), 'curl', 34, 6) : locks(l.map(FH), 7 * fluff + 1, 34, undefined, undefined, 4)), SHADE, op);
-  let over = face ? fill(locks(face.map(MZ), 8 * fluff + 1, 22, undefined, undefined, 6), second) : '';
+  const wisps = l => cute ? '' : l.map(([x, y, a, n, c]) => { const r = a * Math.PI / 180; return Array.from({ length: fluff < .3 ? 1 : c }, (_, i) => { const k = (i - (c - 1) / 2) * 9, L = n * (1 - .2 * (i % 3)), sx = x - Math.sin(r) * k + Math.cos(r) * i * 5, sy = y + Math.cos(r) * k + Math.sin(r) * i * 5; return brush([[sx, sy], [sx + Math.cos(r - .14) * L * .5, sy + Math.sin(r - .14) * L * .5], [sx + Math.cos(r + .1) * L, sy + Math.sin(r + .1) * L]].map(FH), W * .75, INK, .8); }).join(''); }).join('');
+  const veil = (l, op) => fill((B.curl ? fur(l.map(FH), 'curl', 34, 6) : lock(l.map(FH), 7 * fluff + 1, 34, undefined, undefined, 4)), SHADE, op * deep);
+  let over = face ? fill(lock(face.map(MZ), 8 * fluff + 1, 22, undefined, undefined, 6), second) : '';
   if (c.mark === 'cheek') over += fill([[126, 196], [140, 190], [146, 202], [132, 210]].map(FH), second) + fill([[206, 194], [222, 192], [226, 206], [210, 208]].map(FH), second);
   over += veil([[284, 150], [292, 220], [272, 280], [256, 340], [214, 392], [150, 398], [104, 376], [76, 330], [20, 330], [80, 480], [380, 480], [400, 160]], .17) + veil([[244, 300], [262, 320], [250, 362], [216, 402], [170, 420], [120, 404], [150, 460], [300, 440], [340, 320], [290, 270]], .1);
   over += fill([[192, 256], [204, 270], [197, 292], [185, 298], [189, 280]].map(MZ), SHADE, .09);
@@ -615,56 +581,31 @@ function drawDog(o) {
   head += contour(NZ, W * .5) + clip(path(NZ), fill(NZ, '#33211f') + fill([[146, 300], [152, 293], [172, 292], [180, 298], [164, 303]].map(MZ), '#9a8580') + fill([[146, 314], [152, 308], [158, 315], [152, 321]].map(MZ), '#120a0a') + fill([[170, 316], [176, 308], [183, 312], [177, 321]].map(MZ), '#120a0a'));
   /* eyes: almonds with a soft brown iris and a heavy upper lid */
   const look = (pts, lid, tail, iris, open, brow) => { const m = iris[0], k = o.eyeK || 1, Q = l => l.map(v => { const q = FH(v), z = FH(m); return [z[0] + (q[0] - z[0]) * k, z[1] + (q[1] - z[1]) * k * .84, v[2]]; }); const [x, y] = FH(m), r = iris[1] * k;
-    if (!open) return brush(Q(lid.map(v => [v[0], 2 * m[1] - v[1] - 2])).reverse(), W * 2, INK, .7);
-    const e = Q(pts); return fill(e, '#241315') + clip(path(e), `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="#6a3f27"/><circle cx="${r1(x)}" cy="${r1(y - 1)}" r="${r1(r * .68)}" fill="#150a0c"/><path d="M${r1(x - r * 2)} ${r1(y - r * 1.4)}h${r1(r * 4)}v${r1(r * .95)}h${r1(-r * 4)}z" fill="#150a0c" opacity=".7"/>`) + `<circle cx="${r1(x - r * .32)}" cy="${r1(y - r * .34)}" r="${r1(r * .27)}" fill="#fff"/><circle cx="${r1(x + r * .4)}" cy="${r1(y + r * .42)}" r="${r1(r * .13)}" fill="#fff" opacity=".8"/>` + brush(Q(lid), W * 2, INK, .6) + brush(Q(tail), W * .9) + brush(brow.map(FH), W * .8, INK, .8); };
+    if (!open) return brush(ink2 ? Q(lid) : Q(lid.map(v => [v[0], 2 * m[1] - v[1] - 2])).reverse(), W * 2, lineOn, .7);
+    const e = Q(pts); return fill(e, '#241315') + clip(path(e), `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="${life ? '#6a3f27' : '#3a2018'}"/><circle cx="${r1(x)}" cy="${r1(y - 1)}" r="${r1(r * .68)}" fill="#150a0c"/><path d="M${r1(x - r * 2)} ${r1(y - r * 1.4)}h${r1(r * 4)}v${r1(r * .95)}h${r1(-r * 4)}z" fill="#150a0c" opacity=".7"/>`) + `<circle cx="${r1(x - r * .32)}" cy="${r1(y - r * .34)}" r="${r1(r * .27)}" fill="#fff"/><circle cx="${r1(x + r * .4)}" cy="${r1(y + r * .42)}" r="${r1(r * .13)}" fill="#fff" opacity=".8"/>` + brush(Q(lid), W * 2, INK, .6) + brush(Q(tail), W * .9) + brush(brow.map(FH), W * .8, INK, .8); };
+  const lineOn = lum(c.base) < .07 && c.mark !== 'cheek' || c.mark === 'mask' && lum(second) < .07 ? '#fff1dc' : INK;
+  if (cute) { // big shiny eyes set low on the face, and rosy cheeks
+    const big = (x, y, w, h, open) => { const q = FH([x, y]), k = o.eyeK || 1; w *= k; h *= k; const ell = (a, b, s, f, e = '') => `<ellipse cx="${r1(q[0] + a * w)}" cy="${r1(q[1] + b * h)}" rx="${r1(w * s)}" ry="${r1(h * s)}" fill="${f}"${e}/>`;
+      if (!open) return brush([[q[0] - w * 1.05, q[1] + h * .25], [q[0] - w * .5, q[1] - h * .3], [q[0] + w * .5, q[1] - h * .3], [q[0] + w * 1.05, q[1] + h * .25]], W * 1.7, lineOn, .6);
+      return (lineOn !== INK ? ell(0, 0, 1.14, lineOn) : '') + ell(0, 0, 1, '#21110f') + ell(0, .24, .7, '#7a4326') + ell(0, .36, .46, '#b8703a') + ell(0, .02, .5, '#170a0b') + ell(-.3, -.4, .34, '#fff') + ell(.36, .42, .17, '#fff') + brush([[q[0] - w * 1.16, q[1] - h * .3], [q[0] - w * .55, q[1] - h * .97], [q[0] + w * .45, q[1] - h * 1.02], [q[0] + w * 1.2, q[1] - h * .42]], W * 1.25, lineOn === INK ? INK : '#170a0b', .6); };
+    head += big(126, 244, 20, 24, c.eyes === 'open') + big(226, 242, 22, 26, c.eyes !== 'happy') + pen([[[116, 204], [126, 200], [136, 203]].map(v => v), [[222, 200], [233, 197], [244, 202]]].map(l => l), W * .7);
+    head += [[96, 282, 21], [256, 280, 25]].map(b => { const q = FH(b); return `<ellipse cx="${r1(q[0])}" cy="${r1(q[1])}" rx="${b[2]}" ry="${r1(b[2] * .58)}" fill="#f0807c" opacity=".5"/>`; }).join('');
+  } else {
   head += look([[115, 240, 1], [122, 227], [135, 222], [147, 229], [152, 241, 1], [141, 245], [126, 245]], [[112, 242], [121, 227], [135, 221], [148, 228], [155, 244]], [[120, 249], [132, 251], [143, 249]], [[134, 234], 12], c.eyes === 'open', [[120, 208], [130, 202], [141, 204]]);
   head += look([[203, 242, 1], [208, 229], [221, 221], [235, 225], [243, 236, 1], [232, 244], [215, 246]], [[199, 246], [207, 229], [221, 220], [236, 224], [248, 236]], [[212, 250], [224, 250], [236, 246]], [[221, 233], 12.5], c.eyes !== 'happy', [[212, 204], [224, 200], [237, 205]]);
   head += brush([[177, 146], [174, 166], [176, 190]].map(FH), W * .8, INK, .8);
+  }
   if (fluff > .3) head += wisps([[84, 268, 112, 30, 3], [74, 322, 78, 30, 3], [112, 380, 72, 26, 3], [290, 262, 74, 32, 3], [306, 322, 104, 34, 3], [272, 372, 112, 30, 3], [214, 400, 100, 24, 3], [262, 190, 62, 24, 2]]);
   if (B.curl) head += [[[150, 132], [164, 118], [182, 130], [176, 146]], [[204, 134], [220, 122], [236, 136], [228, 152]], [[112, 158], [124, 146], [138, 156], [134, 170]]].map(t => brush(t.map(FH), W)).join('');
-  } else {
-  let over = face ? fill(face.map(H), second) : '';
-  if (c.mark === 'cheek') over += fill([[196, 164], [205, 184], [198, 206], [188, 190]], second) + fill([[258, 162], [269, 182], [262, 204], [250, 188]], second);
-  if (c.mark === 'chest') over += fill([[60, 300], [150, 290], [200, 276], [270, 290], [330, 330], [350, 400], [320, 480], [100, 480], [60, 380]].map(H), second);
-  over += shade([[470, 220], [438, 250], [428, 310], [386, 362], [318, 394], [250, 404], [192, 380], [144, 336], [110, 340], [170, 480], [480, 480], [520, 300]].map(H), .33);
-  over += shade([[372, 110], [404, 170], [414, 232], [440, 262], [500, 260], [470, 110]], .33);
-  head += part(skull, 'h', over);
-  if (B.curl) head += [[[240, 120], [256, 106], [274, 118], [268, 134]], [[318, 128], [334, 116], [350, 128], [344, 144]], [[184, 156], [198, 144], [212, 156], [208, 168]]].map(t => brush(t, W)).join('');
-
-  /* mouth */
-  const mouth = [[172, 298, 1], [206, 284], [250, 290], [296, 272], [338, 250, 1], [334, 306], [308, 362], [272, 402], [236, 410], [210, 382], [196, 336]].map(H);
-  if (c.mouth !== 'smile') head += contour(mouth, W * .55) + clip(path(mouth), fill(mouth, '#8e2a44') + fill([[160, 280], [340, 230], [340, 262], [300, 306], [258, 318], [232, 348], [214, 330], [180, 320]].map(H), '#4b1c3a')
-    + fill([[198, 380], [226, 350], [256, 340], [300, 326], [318, 350], [280, 430], [220, 440]].map(H), '#ef7d78') + fill([[196, 396], [226, 388], [262, 376], [306, 340], [330, 380], [270, 450], [200, 440]].map(H), '#d65a63')
-    + brush([[238, 356], [244, 374], [240, 394]].map(H), W * .9, '#b43f52')
-    + `<path d="${path([[300, 258, 1], [326, 246, 1], [320, 284, 1]].map(H))}" fill="#fffaf0"/><path d="${path([[184, 290, 1], [204, 282, 1], [200, 308, 1]].map(H))}" fill="#fffaf0"/>`);
-  if (c.mouth === 'smile') head += brush([[136, 272], [150, 296], [176, 298], [nose[0] + 6, 276]].map((v, i) => i === 3 ? v : H(v)), W * 1.3) + brush([[nose[0] + 6, 274], ...[[216, 300], [256, 306], [304, 286], [322, 258]].map(H)], W * 1.4);
-  else head += brush([[140, 276], [152, 296], [176, 300], [nose[0] + 6, 276]].map((v, i) => i === 3 ? v : H(v)), W * 1.4) + brush([[nose[0] + 6, 274], ...[[222, 290], [256, 290], [300, 272], [340, 246], [346, 234]].map(H)], W * 1.5);
-  head += [[238, 250], [252, 262], [256, 246]].map(H).map(v => `<circle cx="${r1(v[0])}" cy="${r1(v[1])}" r="2.6" fill="${INK}"/>`).join('');
-  if (B.flat) head += [[[172, 226], [206, 212], [246, 224]], [[184, 208], [210, 198], [238, 206]], [[270, 232], [290, 250], [298, 272]]].map(t => brush(t, W * 1.1)).join('');
-  /* nose */
-  const nk = B.flat ? .86 : 1, N = p => [nose[0] + p[0] * nk, nose[1] + p[1] * nk];
-  head += fill([[-26, -4], [-14, -20], [8, -22], [26, -10], [22, 10], [4, 22], [-16, 16]].map(N), '#1d1218') + fill([[-14, -12], [0, -16], [10, -13], [-2, -8]].map(N), '#a99aa8');
-
-  /* eyes */
-  const eye = (x, y, w0) => { const w = w0 * (o.eyeK || 1), p = [[x - w, y + 2], [x - w * .6, y - w * .95], [x + w * .3, y - w * 1.1], [x + w, y - w * .1], [x + w * .5, y + w * .95], [x - w * .5, y + w * .95]]; return fill(p, '#24131b') + `<circle cx="${x - w * .25}" cy="${y - w * .4}" r="${w * .34}" fill="#fff"/><circle cx="${x + w * .35}" cy="${y + w * .45}" r="${w * .17}" fill="#fff" opacity=".8"/>`; };
-  const lineOn = lum(c.base) < .07 && c.mark !== 'cheek' ? '#fff1dc' : INK;
-  const shutL = brush([[150, 228], [166, 212], [190, 216]].map(v => [v[0] + ex, v[1]]), W * 2, lineOn), shutR = brush([[262, 220], [284, 200], [318, 204]], W * 2, lineOn);
-  const dy = B.flat ? 4 : 0;
-  if (c.eyes === 'open' || c.eyes === 'wink') head += (lineOn !== INK ? `<circle cx="292" cy="${210 + dy}" r="${r1(23 * (o.eyeK || 1))}" fill="${lineOn}"/>` : '') + (c.eyes === 'open' ? (lineOn !== INK ? `<circle cx="${168 + ex}" cy="${216 + dy}" r="${r1(18 * (o.eyeK || 1))}" fill="${lineOn}"/>` : '') + eye(168 + ex, 216 + dy, cute ? 19 : 14) : shutL) + eye(292, 210 + dy, cute ? 25 : 18);
-  else head += shutL + shutR;
-  if (!B.curl) head += marks([[[404, 300], [416, 318], [412, 340]], [[386, 318], [396, 334], [392, 352]], [[368, 332], [376, 346], [372, 360]]], H);
-  if (cute) head += [[134, 262, 17], [338, 250, 26]].map(b => { const q = H(b); return `<ellipse cx="${r1(q[0])}" cy="${q[1]}" rx="${b[2]}" ry="${r1(b[2] * .55)}" fill="#ee7f78" opacity=".55"/>`; }).join('');
-  }
   // a second chin for round faces, hollow cheeks for thin ones
-  if (faceK > .35) head += brush((real ? [[120, 400], [164, 414], [214, 408], [256, 386]].map(FH) : [[196, 408], [250, 426], [316, 414], [360, 384]].map(H)), W * (.8 + faceK * .5), INK, .8);
-  if (faceK < -.35 && !real) head += marks([[[378, 290], [366, 324], [340, 348]]], H, W * 1.1);
+  if (faceK > .35) head += brush(([[120, 400], [164, 414], [214, 408], [256, 386]].map(FH)), W * (.8 + faceK * .5), INK, .8);
   let specs = '';
   if (c.glasses && c.glasses !== 'none') {
     const g = c.glasses, col = c.glassColor || c.gearColor, tint = g === 'sun' || g === 'heart', ring = (cx, cy, a, b) => Array.from({ length: 10 }, (_, i) => [cx + a * Math.cos(i * .6283), cy + b * Math.sin(i * .6283)]), box = (x, y, a, b) => [[x - a, y - b + 9], [x - a + 9, y - b], [x + a - 9, y - b - 3], [x + a, y - b + 6], [x + a - 2, y + b - 9], [x + a - 11, y + b], [x - a + 11, y + b + 2], [x - a + 2, y + b - 7]], heart = (x, y, k) => [[x, y + 32 * k, 1], [x - 34 * k, y - 2 * k], [x - 22 * k, y - 26 * k], [x, y - 12 * k, 1], [x + 22 * k, y - 26 * k], [x + 34 * k, y - 2 * k]];
-    const lens = g === 'sun' ? [[[132, 200], [200, 192], [204, 226], [180, 244], [146, 240]].map(v => [v[0] + ex, v[1]]), [[236, 190], [340, 178], [342, 222], [306, 246], [254, 238]]] : g === 'round' ? [ring(168 + ex, 216, 31, 34), ring(290, 210, 42, 41)] : g === 'square' ? [box(168 + ex, 216, 33, 27), box(290, 210, 48, 33)] : g === 'heart' ? [heart(168 + ex, 214, 1), heart(292, 208, 1.35)] : [[[128 + ex, 190], [200, 184], [260, 178], [350, 172], [366, 200], [350, 244], [290, 256], [240, 244], [222, 226], [204, 244], [156 + ex, 254], [128 + ex, 232]]];
+    const lens = g === 'sun' ? [[[132, 200], [200, 192], [204, 226], [180, 244], [146, 240]].map(v => [v[0], v[1]]), [[236, 190], [340, 178], [342, 222], [306, 246], [254, 238]]] : g === 'round' ? [ring(168, 216, 31, 34), ring(290, 210, 42, 41)] : g === 'square' ? [box(168, 216, 33, 27), box(290, 210, 48, 33)] : g === 'heart' ? [heart(168, 214, 1), heart(292, 208, 1.35)] : [[[128, 190], [200, 184], [260, 178], [350, 172], [366, 200], [350, 244], [290, 256], [240, 244], [222, 226], [204, 244], [156, 254], [128, 232]]];
     const arm = d => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="15" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round"/>`;
-    specs = arm(g === 'safety' ? 'M360 192L426 180' : 'M336 196L424 180') + (g === 'safety' ? '' : arm(`M${198 + ex} 204Q218 192 ${g === 'round' ? 250 : 242} 202`)) + lens.map(p => `<path d="${path(p)}" fill="${tint ? col : '#e4f5f8'}" fill-opacity="${tint ? 1 : .3}" stroke="${INK}" stroke-width="15" stroke-linejoin="round"/>` + clip(path(p), (tint ? `<path d="${path(p)}" fill="#1d1220" opacity="${g === 'sun' ? .72 : .3}"/>` : '') + `<path d="M${r1(Math.min(...p.map(v => v[0])) + 14)} 262l46-96h15l-46 96z" fill="#fff" opacity=".5"/>`) + `<path d="${path(p)}" fill="none" stroke="${col}" stroke-width="7" stroke-linejoin="round"/>`).join('');
-    if (real) { defs += `<clipPath id="${id}e"><path d="M-200-200H${r1(FH([fluff > .4 ? 302 : 276, 220])[0] - 18)}V900H-200z"/></clipPath>`; specs = `<g transform="translate(23 15)"><g clip-path="url(#${id}e)">${specs}</g></g>`; }
+    specs = arm(g === 'safety' ? 'M360 192L426 180' : 'M336 196L424 180') + (g === 'safety' ? '' : arm(`M198 204Q218 192 ${g === 'round' ? 250 : 242} 202`)) + lens.map(p => `<path d="${path(p)}" fill="${tint ? col : '#e4f5f8'}" fill-opacity="${tint ? 1 : .3}" stroke="${INK}" stroke-width="15" stroke-linejoin="round"/>` + clip(path(p), (tint ? `<path d="${path(p)}" fill="#1d1220" opacity="${g === 'sun' ? .72 : .3}"/>` : '') + `<path d="M${r1(Math.min(...p.map(v => v[0])) + 14)} 262l46-96h15l-46 96z" fill="#fff" opacity=".5"/>`) + `<path d="${path(p)}" fill="none" stroke="${col}" stroke-width="7" stroke-linejoin="round"/>`).join('');
+    { defs += `<clipPath id="${id}e"><path d="M-200-200H${r1(FH([fluff > .4 ? 302 : 276, 220])[0] - 18)}V900H-200z"/></clipPath>`; specs = `<g transform="translate(23 ${cute ? 28 : 15})"><g clip-path="url(#${id}e)">${specs}</g></g>`; }
     head += specs;
   }
   let hat = '';
@@ -677,7 +618,7 @@ function drawDog(o) {
   if (c.hat === 'police') hat = tone(L([[176, 74], [200, 30], [280, 8], [350, 26], [392, 66], [360, 98], [280, 108], [204, 104]]), '#33476a', shade(L([[330, 0], [344, 60], [300, 90], [200, 92], [200, 130], [420, 130], [420, 0]]))) + tone(L([[200, 92], [280, 104], [362, 90], [360, 128], [280, 138], [206, 130]]), '#232f49') + tone(L([[196, 124], [150, 134], [134, 154], [200, 160], [270, 152], [276, 132]]), '#2a2530') + tone(L([[250, 54, 1], [270, 64], [290, 52, 1], [292, 82], [271, 100, 1], [250, 82]]), '#f2b632');
   if (c.hat === 'helmet') hat = tone(L([[196, 128], [202, 70], [236, 30], [286, 18], [336, 32], [364, 76], [366, 128], [280, 138]]), gc, shade(L([[322, 10], [338, 80], [326, 150], [400, 150], [400, 10]])) + marks([[[262, 24], [252, 70], [252, 130]], [[306, 24], [314, 70], [312, 130]]], v => [v[0], v[1] + hy], W * 1.3) + brush(L([[220, 84], [230, 62], [246, 50]]), 9, '#ffffff', .6).replace('/>', ' opacity=".6"/>')) + tone(L([[132, 142], [190, 120], [280, 126], [370, 118], [392, 134], [360, 146], [280, 150], [180, 156]]), gc, shade(L([[120, 150], [280, 142], [400, 134], [400, 170], [120, 170]])));
   if (hat && back.length) head += hat;
-  front.forEach((p, i) => { head += contour(p, W) + part(p, 'h', (has('mask') ? fill(p, second) : '') + (real ? fill((i ? [[250, 236], [290, 232], [316, 180], [360, 180], [360, 350], [250, 350]] : [[20, 250], [52, 250], [76, 210], [100, 150], [124, 150], [110, 340], [20, 340]]).map(FH), SHADE, .2) : i ? shade([[420, 236], [470, 250], [520, 250], [560, 200], [570, 340], [440, 330]], .36) : shade([[40, 236], [90, 234], [150, 190], [170, 230], [90, 290], [40, 280]], .36)) + (B.ear === 'drop' ? `<path d="${path(p)}" fill="${c.third}" opacity=".22"/>` : ''), c.pattern === 'saddle'); });
+  front.forEach((p, i) => { head += contour(p, W) + part(p, 'h', (has('mask') ? fill(p, second) : '') + (fill((i ? [[250, 236], [290, 232], [316, 180], [360, 180], [360, 350], [250, 350]] : [[20, 250], [52, 250], [76, 210], [100, 150], [124, 150], [110, 340], [20, 340]]).map(FH), SHADE, .2)) + (B.ear === 'drop' ? `<path d="${path(p)}" fill="${c.third}" opacity=".22"/>` : ''), c.pattern === 'saddle'); });
 
   if (hat && !back.length) head += hat;
 
@@ -688,7 +629,7 @@ function drawDog(o) {
   }
 
   /* place the head, then fit everything to the artboard */
-  const stance = real && o.view === 'stand', hk = headOnly ? 1 : B.head * (stance ? .68 : real ? (o.view === 'up' || o.view === 'sit' ? .84 : .86) : cute ? 1.3 : 1), hp = stance ? [300, 380, 286, 296] : [330, 400, 330, 400], hx = v => [hp[2] + (v[0] - hp[0]) * hk, hp[3] + (v[1] - hp[1]) * hk];
+  const stance = o.view === 'stand', hk = headOnly ? 1 : B.head * (stance ? .68 : o.view === 'run' ? .86 : .84) * (cute ? 1.5 : life ? 1 : 1.1), hp = stance ? [300, 380, 286, 296] : [330, 400, 330, 400], hx = v => [hp[2] + (v[0] - hp[0]) * hk, hp[3] + (v[1] - hp[1]) * hk];
   const headT = `translate(${r1(hp[2] - hp[0] * hk)} ${r1(hp[3] - hp[1] * hk)}) scale(${hk.toFixed(3)})`;
   sil.forEach(p => sample(p, true, 20).forEach(v => box.push(p.head ? hx(v) : v)));
   const X = box.map(v => v[0]), Y = box.map(v => v[1]), x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y);

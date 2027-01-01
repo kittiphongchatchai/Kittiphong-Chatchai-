@@ -68,8 +68,8 @@ function load(v) {
 /* ---------- artwork ---------- */
 const memo = new Map();
 function sprite(d, s) { // one dog in a 1000 x 1000 box, standing on its lower edge
-  const { x, y, size, ...look } = d, key = JSON.stringify([look, s.style, s.line, s.sticker, s.bg === 'sakura' && s.style === 'real']);
-  if (!memo.has(key)) { if (memo.size > 40) memo.delete(memo.keys().next().value); const q = drawDog({ ...look, style: s.style, line: s.line, sticker: s.sticker, dapple: s.bg === 'sakura' && s.style === 'real', area: [0, 0, 1000, 1000], ground: true }); if (d.flip) [q.left, q.right] = [1000 - q.right, 1000 - q.left]; memo.set(key, q); }
+  const { x, y, size, ...look } = d, key = JSON.stringify([look, s.style, s.line, s.sticker, s.bg === 'sakura']);
+  if (!memo.has(key)) { if (memo.size > 40) memo.delete(memo.keys().next().value); const q = drawDog({ ...look, style: s.style, line: s.line, sticker: s.sticker, dapple: s.bg === 'sakura', area: [0, 0, 1000, 1000], ground: true }); if (d.flip) [q.left, q.right] = [1000 - q.right, 1000 - q.left]; memo.set(key, q); }
   return memo.get(key);
 }
 const spot = d => `translate(${(d.x - d.size / 2).toFixed(1)} ${(d.y - d.size).toFixed(1)}) scale(${(d.size / 1000).toFixed(4)})`;
