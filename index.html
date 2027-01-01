@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>โรงวาดลายหมา</title>
-<meta name="claude:search" content="เครื่องมือสร้างภาพหมาสำหรับสกรีนเสื้อ ใส่หมาได้หลายตัวในภาพเดียว เลือกโหมดน่ารัก การ์ตูนหมึก หรือเสมือนจริง เสื้อกางเกงหลายแบบพร้อมลายผ้า ท่าทาง สีและลายขน แว่นตาและของถือ ตัวอักษรพู่กันหลายกลุ่ม ลายหน้าหลังเสื้อ โลโก้ที่อก ฉากทะเล ภูเขา สวนซากุระ เมือง แล้วบันทึกเป็น PNG พื้นใสหรือ SVG. A dog scene maker for clothing brands with outfits, several drawing styles, a T-shirt preview and print-size export, in sky blue, sand and orange.">
+<meta name="claude:search" content="เครื่องมือสร้างภาพหมาสำหรับสกรีนเสื้อ ใส่หมาได้หลายตัวในภาพเดียว เลือกโหมดน่ารัก การ์ตูนหมึก หรือเสมือนจริง เสื้อกางเกงหลายแบบพร้อมลายผ้า ปั้นหน้าและหุ่นหมาจากส่วนสูงน้ำหนักคน สีและลายขน แว่นตาและของถือ ตัวอักษรพู่กันหลายกลุ่ม ลายหน้าหลังเสื้อ โลโก้ที่อก ฉากทะเล ภูเขา สวนซากุระ เมือง แล้วบันทึกเป็น PNG พื้นใสหรือ SVG. A dog scene maker for clothing brands with outfits, several drawing styles, a T-shirt preview and print-size export, in sky blue, sand and orange.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--sky:#96bbce;--pale:#c5dbe3;--sand:#f1d8a8;--cream:#fdf6e7;--ink:#2a1821;--orange:#e2893f;--soft:#6b4f55}
@@ -55,6 +55,10 @@ input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-we
 input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
 textarea{display:block;width:100%;resize:vertical;line-height:1.5}
 output{float:inline-end}
+div.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.two label{font-size:14px}
+input[type=number]{display:block;width:100%;min-height:44px;border:2px solid var(--ink);border-radius:12px;background:var(--cream);padding:6px 12px;font-size:16px;margin-top:4px}
+.ends{display:grid;grid-template-columns:58px minmax(0,1fr) 58px;gap:8px;align-items:center;font-size:14px}
 .pad{display:grid;grid-template-columns:repeat(3,52px);gap:6px}
 .pad button{padding:0;min-height:48px;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .pad :nth-child(1){grid-area:1/2}.pad :nth-child(2){grid-area:2/1}.pad :nth-child(3){grid-area:2/3}.pad :nth-child(4){grid-area:3/2}
@@ -120,6 +124,18 @@ output{float:inline-end}
   <div class="row top"><div class="row" id="frame" role="radiogroup" aria-label="กรอบ"></div><label class="c" id="bgc"><input type="color" id="bgColor">สีพื้น</label></div></section>
  <section data-in="scene"><h2>เส้นและขอบ</h2><h3><label for="line">ความหนาเส้น</label></h3><input type="range" id="line" min="0.6" max="1.8" step="0.1"><button id="sticker" type="button">ขอบขาวแบบสติกเกอร์</button></section>
 
+ <section data-in="dog"><h2>ปั้นหุ่นจากส่วนสูงและน้ำหนักคน</h2>
+  <div class="two"><label>ส่วนสูง (ซม.)<input type="number" id="hcm" min="100" max="220" step="1" inputmode="numeric"></label><label>น้ำหนัก (กก.)<input type="number" id="kg" min="25" max="220" step="0.1" inputmode="decimal"></label></div>
+  <p class="note" id="asdog" aria-live="polite"></p></section>
+ <section data-in="dog"><h2>ปั้นหน้าเอง</h2>
+  <div class="ends"><label for="face">หน้าผอม</label><input type="range" id="face" min="-1" max="1" step="0.05" aria-label="หน้าผอมถึงหน้าอ้วน"><span>หน้าอ้วน</span></div>
+  <div class="ends"><label for="eyeK">ตาเล็ก</label><input type="range" id="eyeK" min="0.6" max="1.5" step="0.05" aria-label="ขนาดตา"><span>ตาโต</span></div>
+  <div class="ends"><label for="earsK">หูเล็ก</label><input type="range" id="earsK" min="0.6" max="1.5" step="0.05" aria-label="ขนาดหู"><span>หูใหญ่</span></div>
+  <div class="ends"><label for="muzzle">ปากสั้น</label><input type="range" id="muzzle" min="-30" max="40" step="2" aria-label="ความยาวปาก"><span>ปากยาว</span></div>
+  <h3>ตัว</h3>
+  <div class="ends"><label for="build">ตัวผอม</label><input type="range" id="build" min="-1" max="1" step="0.05" aria-label="ตัวผอมถึงตัวอ้วน"><span>ตัวอ้วน</span></div>
+  <div class="ends"><label for="tall">ตัวเตี้ย</label><input type="range" id="tall" min="-1" max="1" step="0.05" aria-label="ความสูง"><span>ตัวสูง</span></div>
+  <button id="plainBody" type="button">คืนหน้าและหุ่นเดิม</button></section>
  <section data-in="dog"><h2>สายพันธุ์</h2><div class="grid" id="breed" role="radiogroup" aria-label="สายพันธุ์"></div></section>
  <section data-in="dog"><h2>ท่าทาง</h2><div class="grid" id="view" role="radiogroup" aria-label="ท่าทาง"></div></section>
  <section data-in="dog"><h2>หน้าตา</h2><div class="row" id="eyes" role="radiogroup" aria-label="ดวงตา"></div><div class="row top" id="mouth" role="radiogroup" aria-label="ปาก"></div></section>

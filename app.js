@@ -15,11 +15,16 @@ const OPT = {
 const POSES = { up: 'ยืนสองขา', stand: 'ยืนสี่ขา', sit: 'นั่ง', full: 'วิ่ง', head: 'เฉพาะหัว' };
 const TABS = { scene: 'ฉาก', dog: 'ตัวหมา', wear: 'ชุด', gear: 'อุปกรณ์', coat: 'สีขน', text: 'ข้อความ', print: 'เสื้อ' };
 const LISTS = { ...OPT, room: { '': 1, top: 1, bottom: 1 }, view: POSES, style: STYLES, top: TOPS, bottom: PANTS, topPat: FABRICS, bottomPat: FABRICS, font: FONTS, breed: BREEDS, pattern: PATTERNS, bg: SCENES };
-const DOG = { breed: 'shiba', ...BREEDS.shiba.set, view: 'up', hold: 'none', hat: 'none', glasses: 'none', glassColor: '#3a2c35', top: 'none', topColor: '#d5584a', topInk: '#fff3d6', topPat: 'none', sleeve: 'short', bottom: 'none', bottomColor: '#4c6f95', bottomInk: '#a9c3d6', bottomPat: 'none', scale: 1, seed: 1, eyes: 'open', mouth: 'laugh', gear: 'collar', gearColor: '#c8402f', flip: false, x: 500, y: 890, size: 800 };
+const DOG = { breed: 'shiba', ...BREEDS.shiba.set, view: 'up', hold: 'none', hat: 'none', glasses: 'none', glassColor: '#3a2c35', top: 'none', topColor: '#d5584a', topInk: '#fff3d6', topPat: 'none', sleeve: 'short', bottom: 'none', bottomColor: '#4c6f95', bottomInk: '#a9c3d6', bottomPat: 'none', scale: 1, seed: 1, eyes: 'open', mouth: 'laugh', gear: 'collar', gearColor: '#c8402f', flip: false, hcm: 168, kg: 61, build: 0, face: 0, tall: 0, eyeK: 1, earsK: 1, muzzle: 0, x: 500, y: 890, size: 800 };
 const SHEET = { style: 'ink', line: 1, bg: 'beach', bgColor: '#96bbce', frame: 'full', sticker: false, room: '', roomH: 144, tsel: 0, psel: 'front', logo: 'none', side: 'front', tee: '#fbf9f4', show: 'art', sel: 0, moved: false };
 // where each print sits on a shirt 496 wide: centre and width
 const PLACE = { front: { x: 500, y: 446, w: 420 }, chest: { x: 631, y: 307, w: 150 }, back: { x: 500, y: 410, w: 440 }, logo: { x: 369, y: 262, w: 110 } };
 const SPAN = { front: [80, 480], chest: [40, 300], back: [80, 480], logo: [30, 300] }, MAXT = 8;
+// A person's height and weight become a dog's build: 168 cm at BMI 21.5 leaves the breed as it is.
+const RANGE = { hcm: [100, 220], kg: [25, 220], build: [-1, 1], face: [-1, 1], tall: [-1, 1], eyeK: [.6, 1.5], earsK: [.6, 1.5], muzzle: [-30, 40] };
+const SIZES = { shiba: [38, 10], corgi: [28, 12], bangkaew: [50, 20], husky: [56, 22], pom: [20, 2.5], poodle: [33, 7], golden: [58, 30], beagle: [37, 11], pug: [30, 7.5], frenchie: [30, 12], dachs: [22, 8], dalma: [58, 27] }; // usual shoulder height and weight
+const figure = (hcm, kg) => { const bmi = kg / (hcm / 100) ** 2, n = v => Math.round(clamp(v, -1, 1) * 100) / 100, build = n(bmi < 21.5 ? (bmi - 21.5) / 5.5 : (bmi - 21.5) / 13.5); return { hcm, kg, build, face: build, tall: n((hcm - 168) / (hcm < 168 ? 30 : 32)) }; };
+const reach = d => 1 + .17 * d.tall; // taller people stand taller beside the others
 const wear = (f, d) => { const q = lookOf(f), given = Object.values(OUTFITS).some(z => z.hold && z.hold === d?.hold); return f === 'none' ? { top: 'none', bottom: 'none', hat: 'none' } : { ...q, gear: 'none', view: 'up', hold: q.hold || (given ? 'none' : d?.hold || 'none') }; };
 const dressed = d => d.top !== 'none' || d.bottom !== 'none';
 const mk = (breed, more = {}) => ({ ...DOG, breed, ...BREEDS[breed].set, ...more });
@@ -47,7 +52,7 @@ function load(v) {
     // designs saved before tops and trousers were separate, and before there was more than one pair of glasses
     if (d?.outfit && !('top' in d) && Object.hasOwn(OUTFITS, d.outfit)) { const { top, topInk, topPat, sleeve, bottom, bottomInk, bottomPat } = lookOf(d.outfit); d = { ...d, top, bottom, ...(d.outfit === 'none' ? {} : { topInk, topPat, sleeve, bottomInk, bottomPat }) }; }
     if (typeof d?.glasses === 'boolean') d = { ...d, glasses: d.glasses ? 'sun' : 'none', glassColor: d.gearColor };
-    const q = merge(DOG, d); return { ...q, x: clamp(q.x, 0, 1000), y: clamp(q.y, 300, 1000), size: clamp(q.size, 200, 1100) }; });
+    const q = merge(DOG, d); return { ...q, x: clamp(q.x, 0, 1000), y: clamp(q.y, 300, 1000), size: clamp(q.size, 200, 1100), ...Object.fromEntries(Object.entries(RANGE).map(([k, r]) => [k, clamp(q[k], ...r)])) }; });
   if (!dogs.length) return START;
   const s = merge(SHEET, sheet); let texts = Array.isArray(v.texts) ? v.texts.slice(0, MAXT).map(q => { const T = merge(TEXT, q); return { ...T, t: T.t.slice(0, 300), tx: clamp(T.tx, 0, 1000), ty: clamp(T.ty, 0, 1000), ts: clamp(T.ts, 20, 400), rot: clamp(T.rot, -180, 180), arc: clamp(T.arc, -100, 100), gap: clamp(T.gap, .8, 2) }; }) : [];
   if (!v.texts && typeof v.text === 'string' && v.text.trim()) { // one line of text from earlier versions
@@ -105,9 +110,9 @@ function line(dogs, s) {
   const out = dogs.slice(), n = dogs.length, rows = ROWS[n], two = rows.length > 1, slots = rows.map(() => []);
   dogs.forEach((_, i) => { const r = !two ? 0 : n === 4 ? (i % 2 ? 0 : 1) : i % 2 && slots[0].length < rows[0][0] ? 0 : slots[1].length < rows[1][0] ? 1 : 0; slots[r].push(i); });
   rows.forEach(([, y, size], r) => {
-    const a = slots[r], q = a.map(i => sprite(dogs[i], s)), pad = two && r === 0 && a.length === 2 ? 130 : 35, W = q.map(b => b.right - b.left), k = Math.min(size / 1000, ...W.map(w => (1000 - pad * 2) / w)), m = a.length;
+    const a = slots[r], q = a.map(i => sprite(dogs[i], s)), pad = two && r === 0 && a.length === 2 ? 130 : 35, top = Math.max(...a.map(i => reach(dogs[i]))), f = a.map(i => reach(dogs[i]) / top), W = q.map((b, j) => (b.right - b.left) * f[j]), k = Math.min(size / 1000, ...W.map(w => (1000 - pad * 2) / w)), m = a.length;
     const gap = m === 1 ? 0 : (1000 - pad * 2 - W.reduce((p, w) => p + w * k, 0)) / (m - 1); let at = m === 1 ? 500 - W[0] * k / 2 : pad;
-    a.forEach((i, j) => { const c = at + W[j] * k / 2, z = k * 1000; at += W[j] * k + gap; out[i] = { ...dogs[i], size: Math.round(z), y, x: Math.round(c - ((q[j].left + q[j].right) / 2 - 500) * k) }; });
+    a.forEach((i, j) => { const c = at + W[j] * k / 2, z = k * 1000 * f[j]; at += W[j] * k + gap; out[i] = { ...dogs[i], size: Math.round(z), y, x: Math.round(c - ((q[j].left + q[j].right) / 2 - 500) * k * f[j]) }; });
   });
   return out;
 }
@@ -154,11 +159,11 @@ function pickers() { // only the open category is drawn
   if (tab === 'coat') once('pattern', [d.base, d.second, d.third].join(), () => Object.entries(PATTERNS).map(([v, n]) => radio('pattern', v, thumb({ base: d.base, second: d.second, third: d.third, pattern: v, view: 'full', style: 'ink' }) + n)).join(''));
 }
 function chips() {
-  $('dogs').innerHTML = S.dogs.map((d, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="${i === S.sel}" aria-label="เลือกหมาตัวที่ ${i + 1} ${BREEDS[d.breed].name}">${thumb({ breed: d.breed, base: d.base, second: d.second, third: d.third, mark: d.mark, pattern: d.pattern, hat: d.hat, glasses: d.glasses, glassColor: d.glassColor, gearColor: d.gearColor, view: 'head', style: S.style, mouth: d.mouth, eyes: d.eyes })}</button>`).join('');
+  $('dogs').innerHTML = S.dogs.map((d, i) => `<button type="button" class="chip" data-i="${i}" aria-pressed="${i === S.sel}" aria-label="เลือกหมาตัวที่ ${i + 1} ${BREEDS[d.breed].name}">${thumb({ breed: d.breed, base: d.base, second: d.second, third: d.third, mark: d.mark, pattern: d.pattern, hat: d.hat, glasses: d.glasses, glassColor: d.glassColor, gearColor: d.gearColor, face: d.face, eyeK: d.eyeK, earsK: d.earsK, muzzle: d.muzzle, view: 'head', style: S.style, mouth: d.mouth, eyes: d.eyes })}</button>`).join('');
 }
 // inputs whose name is also a picker's id carry an In suffix
 const box = k => $(k + 'In') || $(k);
-const DOGIN = ['base', 'second', 'third', 'gearColor', 'glassColor', 'topColor', 'topInk', 'bottomColor', 'bottomInk', 'scale', 'size'], SHEETIN = ['bgColor', 'tee', 'line'], TEXTIN = ['t', 'ts', 'rot', 'arc', 'gap', 'ink', 'ink2', 'edgeColor', 'plateColor'];
+const DOGIN = ['base', 'second', 'third', 'gearColor', 'glassColor', 'topColor', 'topInk', 'bottomColor', 'bottomInk', 'scale', 'size', 'build', 'face', 'tall', 'eyeK', 'earsK', 'muzzle'], SHEETIN = ['bgColor', 'tee', 'line'], TEXTIN = ['t', 'ts', 'rot', 'arc', 'gap', 'ink', 'ink2', 'edgeColor', 'plateColor'];
 const curText = () => S.texts[S.tsel] || TEXT;
 function paint() {
   const back = S.bg !== 'none' && S.frame === 'full';
@@ -171,6 +176,9 @@ function render() {
   $('art').setAttribute('aria-label', 'ภาพหมา ' + S.dogs.map(q => BREEDS[q.breed].name).join(' '));
   document.querySelectorAll('[role=radio]').forEach(b => { const { k, v } = b.dataset; b.setAttribute('aria-checked', k === 'coat' ? COATS[v].slice(1).join() === [d.base, d.second, d.third].join() : k === 'look' ? Object.entries({ ...TEXT, ...LOOKS[v] }).every(([q, x]) => ['name', 't', 'tx', 'ty', 'ts', 'gap', 'align', 'under', 'ink2', 'edgeColor', 'plateColor'].includes(q) || T[q] === x) : k === 'outfit' ? OUTFITS[v].top === d.top && OUTFITS[v].bottom === d.bottom : String(all[k]) === v); });
   for (const k of DOGIN.concat(SHEETIN, TEXTIN)) if (box(k).value !== String(all[k])) box(k).value = all[k];
+  for (const k of ['hcm', 'kg']) if (document.activeElement !== $(k)) $(k).value = d[k];
+  const [sh, sw] = SIZES[d.breed], lead = d.build < -.6 ? 'ผอมเพรียว' : d.build < -.2 ? 'เพรียว' : d.build < .2 ? 'สมส่วน' : d.build < .6 ? 'ท้วม' : 'อ้วนกลม';
+  $('asdog').textContent = `หุ่น${lead} เทียบเป็น${BREEDS[d.breed].name}สูงราว ${Math.round(sh * d.hcm / 168)} ซม. หนักราว ${(Math.round(sw * d.kg / 60.7 * 2) / 2).toLocaleString('th-TH')} กก.`;
   for (const k of ['flip', 'edge', 'sticker']) $(k).setAttribute('aria-pressed', all[k]);
   $('vArt').setAttribute('aria-pressed', S.show === 'art'); $('vTee').setAttribute('aria-pressed', S.show === 'tee');
   $('who').textContent = `กำลังแต่งตัวที่ ${S.sel + 1} จาก ${S.dogs.length}: ${BREEDS[d.breed].name}`;
@@ -190,7 +198,7 @@ function commit(next, key = '') { // dragging one control counts as a single und
   const now = Date.now(); if (!key || key !== lastKey || now - lastAt > 900) { past.push(S); if (past.length > 60) past.shift(); }
   lastKey = key; lastAt = now; S = next; render();
 }
-const AUTO = ['breed', 'view', 'hold', 'top', 'bottom', 'hat'], tidy = s => s.moved ? s : { ...s, dogs: line(s.dogs, s) };
+const AUTO = ['build', 'tall', 'face', 'earsK', 'muzzle', 'breed', 'view', 'hold', 'top', 'bottom', 'hat'], tidy = s => s.moved ? s : { ...s, dogs: line(s.dogs, s) };
 const setDog = (patch, key) => { const hand = 'x' in patch || 'size' in patch, next = { ...S, moved: S.moved || hand, dogs: S.dogs.map((d, i) => i === S.sel ? { ...d, ...patch } : d) }; commit(AUTO.some(k => k in patch) ? tidy(next) : next, key && key + S.sel); };
 const setSheet = (patch, key) => commit({ ...S, ...patch }, key);
 // a group that grows stays inside the picture, and a single caption pushes the dogs over to make room
@@ -228,8 +236,16 @@ $('panel').addEventListener('keydown', e => {
   e.preventDefault(); const a = [...b.parentNode.querySelectorAll('[role=radio]')]; a[(a.indexOf(b) + d + a.length) % a.length].focus();
 });
 const val = e => e.target.type === 'range' ? +e.target.value : e.target.value;
-for (const k of DOGIN) box(k).addEventListener('input', e => setDog({ [k]: val(e) }, k));
+for (const k of DOGIN) box(k).addEventListener('input', e => (k === 'tall' ? body : setDog)({ [k]: val(e) }, k));
 for (const k of SHEETIN) box(k).addEventListener('input', e => setSheet({ [k]: val(e) }, k));
+// height and weight: applied as soon as both make sense, tidied when the field is left
+const body = (patch, key) => { const d = cur(), q = { ...d, ...patch }; setDog({ ...patch, ...(S.moved && 'tall' in patch ? { size: clamp(Math.round(d.size * reach(q) / reach(d)), 200, 1100) } : {}) }, key); };
+for (const k of ['hcm', 'kg']) {
+  const use = v => { const d = cur(); if (v !== d[k]) body(figure(k === 'hcm' ? v : d.hcm, k === 'kg' ? v : d.kg), k); };
+  $(k).addEventListener('input', e => { const v = e.target.valueAsNumber; if (v >= RANGE[k][0] && v <= RANGE[k][1]) use(v); });
+  $(k).addEventListener('change', e => { const v = e.target.valueAsNumber; if (isFinite(v)) use(clamp(v, ...RANGE[k])); e.target.value = cur()[k]; });
+}
+$('plainBody').onclick = () => body({ hcm: 168, kg: 61, build: 0, face: 0, tall: 0, eyeK: 1, earsK: 1, muzzle: 0 });
 $('flip').onclick = () => setDog({ flip: !cur().flip });
 for (const k of TEXTIN) box(k).addEventListener('input', e => setText({ [k]: val(e) }, k));
 $('edge').onclick = () => setText({ edge: !curText().edge });
@@ -273,7 +289,7 @@ $('vTee').onclick = () => { S = { ...S, show: 'tee' }; render(); };
 $('undo').onclick = () => { if (past.length) { const last = past.pop(); S = { ...last, show: S.show }; lastKey = ''; render(); } };
 const random = () => { const c = pick(COATS), b = pick(Object.keys(BREEDS)), own = Math.random() < .6, d = mk(b, own ? {} : { base: c[1], second: c[2], third: c[3], mark: pick(['cheek', 'blaze', 'chest', 'none']), pattern: pick(Object.keys(PATTERNS)) });
   return { ...d, seed: 1 + Math.floor(Math.random() * 999), mouth: S.style === 'cute' ? 'smile' : 'laugh', eyes: pick(['open', 'open', 'happy', 'wink']), ...wear(pick(Object.keys(OUTFITS).slice(1)), { hold: pick(Object.keys(OPT.hold)) }), ...(Math.random() < .25 ? { glasses: pick(Object.keys(OPT.glasses)) } : {}) }; };
-$('rand').onclick = () => { const { x, y, size, ...q } = random(); setDog(q); };
+$('rand').onclick = () => { const { x, y, size, hcm, kg, build, face, tall, eyeK, earsK, muzzle, ...q } = random(); setDog(q); };
 const list = (dogs, sel) => commit({ ...S, show: 'art', moved: false, dogs: line(dogs, S), sel });
 $('add').onclick = () => { if (S.dogs.length < MAX) list([...S.dogs, random()], S.dogs.length); };
 $('copy').onclick = () => { if (S.dogs.length < MAX) list([...S.dogs, { ...cur() }], S.dogs.length); };

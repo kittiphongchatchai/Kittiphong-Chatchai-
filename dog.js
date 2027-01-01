@@ -205,15 +205,20 @@ function coat(kind, c, seed, D, scale, up) {
 
 /* ---------- the dog ---------- */
 function drawDog(o) {
-  const B0 = BREEDS[o.breed], worn = o.view === 'up' ? { top: o.top && o.top !== 'none' ? o.top : '', bottom: o.bottom && o.bottom !== 'none' ? o.bottom : '' } : { top: '', bottom: '' }, B = o.style === 'real' ? { ...B0, fat: B0.fat * .93, leg: 1 + (B0.leg - 1) * 1.1 + (o.view === 'up' ? .45 : o.view === 'stand' ? 0 : .2), snout: B0.snout, len: B0.len * .8 } : o.style === 'cute' ? { ...B0, leg: B0.leg * .74, fat: B0.fat * 1.02, len: B0.len * .6, snout: Math.min(8, B0.snout * .25), slim: 1.03 } : B0, c = o, real = o.style === 'real', cute = o.style === 'cute', W = (real ? 2.9 : cute ? 6 : 4.3) * (o.line || 1), id = 'd' + (drawDog.n = (drawDog.n || 0) + 1), K = o.scale || 1;
+  let B = null; const B0 = BREEDS[o.breed], worn = o.view === 'up' ? { top: o.top && o.top !== 'none' ? o.top : '', bottom: o.bottom && o.bottom !== 'none' ? o.bottom : '' } : { top: '', bottom: '' }, breedB = o.style === 'real' ? { ...B0, fat: B0.fat * .93, leg: 1 + (B0.leg - 1) * 1.1 + (o.view === 'up' ? .45 : o.view === 'stand' ? 0 : .2), snout: B0.snout, len: B0.len * .8 } : o.style === 'cute' ? { ...B0, leg: B0.leg * .74, fat: B0.fat * 1.02, len: B0.len * .6, snout: Math.min(8, B0.snout * .25), slim: 1.03 } : B0, c = o, real = o.style === 'real', cute = o.style === 'cute', W = (real ? 2.9 : cute ? 6 : 4.3) * (o.line || 1), id = 'd' + (drawDog.n = (drawDog.n || 0) + 1), K = o.scale || 1;
+  B = breedB;
   const headOnly = o.view === 'head';
+  // personal build: each runs from -1 (thin, short) to 1 (round, tall); 0 is the breed itself
+  const fatK = o.build || 0, faceK = o.face || 0, tallK = o.tall || 0;
+  if (fatK || tallK || o.muzzle) B = { ...B, fat: B.fat * (1 + fatK * (fatK > 0 ? .3 : .24)), leg: B.leg * (1 + tallK * .3) * (o.view === 'up' ? 1 : 1 - fatK * (fatK > 0 ? .42 : .25)), len: B.len + (tallK > 0 ? tallK * 20 : 0) + (o.view === 'up' ? 0 : fatK * 30), snout: B.snout + (o.muzzle || 0) * (real ? 0 : cute ? .55 : 1) };
+  const widen = y => 1 + faceK * (faceK > 0 ? .25 : .2) * ease((y - 195) / 105), chin = y => y > 330 ? 330 + (y - 330) * (1 + Math.abs(faceK) * .14) : y;
   let defs = '', box = [], clips = 0;
   // body deformation: depth, leg length, then length
   const D = p => { let [x, y, k] = p; if (y > 450) y = 450 + (y - 450) * B.fat; const knee = 450 + 190 * B.fat; if (y > knee) y = knee + (y - knee) * B.leg; x += B.len * ease((x - 440) / 190); return [x, y, k]; };
   // legs only: everything under the knee stretches, but the belly line must not
   const BD = p => { let [x, y, k] = p; if (y > 450) y = 450 + (y - 450) * B.fat; x += B.len * ease((x - 440) / 190); return [x, y, k]; };
   // head deformation: muzzle reach and cheek width
-  const H = p => { if (real) { const q = (B.slim < .9 ? .88 : .94); return [285 + (p[0] - 285) * (p[1] > 190 ? q : 1), p[1], p[2]]; } let [x, y, k] = p; x -= B.snout * ease((330 - x) / 150) * Math.exp(-(((y - 275) / 75) ** 2)); if (y > 210) x = 285 + (x - 285) * (1 + (B.slim - 1) * ease((y - 210) / 100)); return [x, y, k]; };
+  const H = p => { if (real) { const q = (B.slim < .9 ? .88 : .94); return [285 + (p[0] - 285) * (p[1] > 190 ? q : 1) * widen(p[1]), chin(p[1]), p[2]]; } let [x, y, k] = p; x -= B.snout * ease((330 - x) / 150) * Math.exp(-(((y - 275) / 75) ** 2)); if (y > 210) x = 285 + (x - 285) * (1 + (B.slim - 1) * ease((y - 210) / 100)); return [285 + (x - 285) * widen(y), chin(y), k]; };
   const pat = coat(c.pattern, c, c.seed || 1, D, K, o.view === 'up');
   defs += `<g id="${id}h">${pat.h}</g><g id="${id}s">${pat.s}</g>`;
   if (o.dapple) { const R = rng(41); let d = ''; for (let y = 40; y < 900; y += 74) for (let x = 20; x < 900; x += 86) if (R() > .45) d += path(blob(R, x + R() * 50, y + R() * 40, 12 + R() * 20, .3, 7)); defs += `<path id="${id}l" d="${d}" fill="#fff3cf" opacity=".26"/>`; }
@@ -286,10 +291,10 @@ function drawDog(o) {
     // lifelike four-legged stance: deep chest, tucked belly, real leg length
     const RD = p => { let [x, y, k] = p; if (y > 400) y = 400 + (y - 400) * (1 + (B.fat - .93) * .9); if (y > 540) y = 540 + (y - 540) * B.leg; x += B.len * ease((x - 430) / 160); return [x, y, k]; };
     // upright torso: barrel width from belly depth, long breeds get a longer waist
-    const U0 = p => { let [x, y, k] = p; x = 330 + (x - 330) * (real ? .9 : 1) * (1 + (B.fat - 1) * .9 + .13 * ease((y - 470) / 150) * (1 - .5 * ease((y - 740) / 80))); const w = Math.max(-30, B.len) * .55; y += w * ease((y - 480) / 200); const hip = 740 + w; if (y > hip) y = hip + (y - hip) * (1 + (B.leg - 1) * .6); return [x, y, k]; };
+    const U0 = p => { let [x, y, k] = p; x = 330 + (x - 330) * (real ? .9 : 1) * (1 + (B.fat - 1) * .9 + .13 * ease((y - 470) / 150) * (1 - .5 * ease((y - 740) / 80)) + Math.max(0, fatK) * .16 * Math.exp(-(((y - 640) / 120) ** 2))); const w = Math.max(-30, B.len) * .55 + tallK * 45; y += w * ease((y - 480) / 200); const hip = 740 + w; if (y > hip) y = hip + (y - hip) * (1 + (B.leg - 1) * .6); return [x, y, k]; };
     // trousers get longer legs, so their cut and print can be seen
     const reach = !worn.bottom ? 0 : cute ? 62 : 104, U = p => { const q = U0(p), hip = U0([0, 762])[1]; return [q[0], q[1] + reach * Math.max(0, Math.min(1, (q[1] - hip) / 74)), q[2]]; };
-    const UT = p => { const q = U0([470, 690]); return [q[0] + (p[0] - 660) * .96, q[1] + (p[1] - 420) * .96, p[2]]; }, TL = up ? UT : pose === 'sit' ? p => [(real ? 512 : 538) + (p[0] - 660) * .86, 730 + (p[1] - 420) * .86, p[2]] : lifelike ? p => { const q = RD([690, 345]); return [q[0] + (p[0] - 660) * .78, q[1] + (p[1] - 420) * .78, p[2]]; } : BD;
+    const UT = p => { const q = U0([470, 690]); return [q[0] + (p[0] - 660) * .96, q[1] + (p[1] - 420) * .96, p[2]]; }, TL = up ? UT : pose === 'sit' ? p => [(real ? 512 : 538) + fatK * (fatK < 0 ? 62 : 25) + (p[0] - 660) * .86, 730 + (p[1] - 420) * .86, p[2]] : lifelike ? p => { const q = RD([690, 345]); return [q[0] + (p[0] - 660) * .78, q[1] + (p[1] - 420) * .78, p[2]]; } : BD;
     const tuft = (p, step, amp, test) => real ? pelt(p) : B.curl ? fur(p, 'curl', step * .8, 9, test) : B.fur ? fur(p, 'tuft', step, amp, test) : p;
     /* tail */
     const tails = {
@@ -490,6 +495,7 @@ function drawDog(o) {
     fold: { front: [[[222, 124], [168, 122], [132, 156], [118, 214, 1], [150, 206], [184, 180]], [[336, 120], [396, 114], [438, 156], [452, 226, 1], [410, 212], [370, 178]]] },
     curl: { front: [fur([[184, 142], [134, 124], [80, 158], [44, 228], [54, 282], [90, 280], [112, 222], [132, 178]], 'curl', 44, 12), fur([[372, 140], [436, 140], [496, 196], [520, 276], [492, 332], [440, 316], [406, 236]], 'curl', 46, 13)] }
   }[B.ear];
+  if (o.earsK && o.earsK !== 1) for (const k in ears) ears[k] = ears[k].map((p, i) => p.map(v => { const a = i ? [372, 160] : [190, 160]; return [a[0] + (v[0] - a[0]) * o.earsK, a[1] + (v[1] - a[1]) * o.earsK, v[2]]; }));
   const back = ears.back || [], front = ears.front || [];
   sil.push(...[skull, ...back, ...front].map(p => Object.assign(p, { head: true })));
   head += back.concat([skull]).map(p => contour(p, W)).join('');
@@ -508,7 +514,7 @@ function drawDog(o) {
   const ex = real ? 0 : -B.snout * .25;
   if (real) {
   /* lifelike face: near-frontal skull with a modelled muzzle */
-  const MZ = p => { const f = B.flat; return [250 + (p[0] - 250) * (f ? 1.16 : B.slim < .9 ? .88 : 1), 262 + (p[1] - 262) * (f ? .84 : B0.snout > 28 ? 1.1 : 1) - (f ? 8 : 0), p[2]]; };
+  const MZ = p => { const f = B.flat; return [250 + (p[0] - 250) * (f ? 1.16 : B.slim < .9 ? .88 : 1) * (1 + Math.min(0, faceK) * .14), 262 + (p[1] - 262) * (f ? .84 : B0.snout > 28 ? 1.1 : 1) * (1 + (o.muzzle || 0) * .005) - (f ? 8 : 0), p[2]]; };
   let over = face ? fill(edge0(face.map(MZ)), second) : '';
   if (c.mark === 'cheek') over += fill([[198, 196], [210, 190], [218, 202], [206, 212]], second) + fill([[296, 190], [310, 186], [318, 200], [302, 208]], second);
   over += shadeAll([[[372, 120], [384, 220], [392, 290], [372, 350], [318, 392], [252, 408], [196, 380], [160, 320], [120, 330], [180, 480], [480, 480], [500, 120]]], .34) + shade([[322, 262], [342, 300], [338, 346], [306, 392], [352, 380], [380, 330], [370, 276]], .2) + shade([[238, 150], [250, 200], [244, 246], [256, 246], [262, 200], [256, 150]], .14)
@@ -518,13 +524,14 @@ function drawDog(o) {
   if (c.mouth === 'smile') head += brush([[184, 316], [200, 334], [228, 336], [250, 320]].map(MZ), W * 1.9) + brush([[250, 320], [276, 338], [312, 334], [334, 306]].map(MZ), W * 1.9) + marks([[[222, 356], [250, 364], [280, 356]]], MZ, W);
   else head += contour(mouth, W * .8) + clip(path(mouth), fill(mouth, '#5a2336') + fill([[214, 352], [250, 342], [290, 350], [304, 400], [250, 420], [206, 400]].map(MZ), '#e27f80') + fill([[250, 346], [300, 350], [310, 420], [250, 420], [262, 380]].map(MZ), '#bf5a66', .7) + brush([[250, 350], [254, 370], [250, 390]].map(MZ), W, '#a8475a')
     + [[[204, 326, 1], [216, 334, 1], [210, 348, 1]], [[304, 328, 1], [318, 318, 1], [312, 344, 1]]].map(z => fill(z.map(MZ), '#fffaf0')).join('')) + brush([[182, 312], [198, 332], [224, 340], [250, 320]].map(MZ), W * 1.6) + brush([[250, 320], [280, 342], [314, 326], [338, 300]].map(MZ), W * 1.6);
-  head += brush([[250, 302], [251, 312], [250, 324]].map(MZ), W * 1.3) + marks([[[290, 250], [324, 274], [338, 302]], [[214, 252], [190, 278], [180, 306]], [[254, 142], [252, 168], [254, 196]], [[400, 290], [404, 316], [392, 344]], [[372, 330], [374, 354], [360, 376]], [[166, 300], [172, 326], [186, 348]], [[330, 392], [318, 404], [300, 412]]], v => v, W);
+  head += brush([[250, 302], [251, 312], [250, 324]].map(MZ), W * 1.3) + marks([[[290, 250], [324, 274], [338, 302]], [[214, 252], [190, 278], [180, 306]], [[254, 142], [252, 168], [254, 196]], [[400, 290], [404, 316], [392, 344]], [[372, 330], [374, 354], [360, 376]], [[166, 300], [172, 326], [186, 348]], [[330, 392], [318, 404], [300, 412]]], v => [285 + (v[0] - 285) * widen(v[1]), v[1]], W);
   head += [[206, 308], [216, 318], [204, 320], [292, 308], [304, 316], [290, 320]].map(MZ).map(v => `<circle cx="${r1(v[0])}" cy="${r1(v[1])}" r="1.9" fill="${INK}"/>`).join('');
   const NZ = [[220, 276], [234, 264], [264, 264], [280, 275], [272, 296], [250, 305], [229, 297]].map(MZ);
   head += contour(NZ, W * .6) + clip(path(NZ), fill(NZ, '#2b1b22') + fill([[228, 274], [240, 267], [262, 267], [272, 273], [250, 277]].map(MZ), '#8d7b88') + fill([[230, 288], [238, 282], [244, 290], [236, 296]].map(MZ), '#0d070a') + fill([[258, 290], [264, 282], [272, 287], [264, 296]].map(MZ), '#0d070a'));
   const lid = (x, y, s, open) => { const A = l => l.map(v => [x + v[0] * s, y + v[1]]); if (!open) return brush(A([[-20, 4], [-4, -8], [18, 3]]), W * 2.4) + brush(A([[-14, -8], [0, -17], [16, -8]]), W);
     const e = A([[-19, 3, 1], [-8, -10], [8, -11], [19, 1, 1], [8, 9], [-7, 10]]); return contour(e, W * 1.1) + clip(path(e), fill(e, '#f6ead6') + `<circle cx="${x}" cy="${y - 1}" r="11.5" fill="#6b3a22"/><circle cx="${x}" cy="${y - 1}" r="6.8" fill="#170c11"/><circle cx="${x - 4}" cy="${y - 5}" r="3.3" fill="#fff"/>` + fill(A([[-22, -14], [22, -14], [20, -4], [0, -7], [-20, -2]]), INK, .55)) + brush(A([[-20, 4], [-8, -11], [8, -12], [22, 0]]), W * 2.1) + brush(A([[-14, -17], [0, -21], [16, -14]]), W); };
-  head += lid(203, 232, -1, c.eyes === 'open') + lid(304, 228, 1, c.eyes !== 'happy');
+  const grow = (x, y, s) => o.eyeK && o.eyeK !== 1 ? `<g transform="translate(${x} ${y}) scale(${o.eyeK}) translate(${-x} ${-y})">${s}</g>` : s;
+  head += grow(203, 232, lid(203, 232, -1, c.eyes === 'open')) + grow(304, 228, lid(304, 228, 1, c.eyes !== 'happy'));
   } else {
   let over = face ? fill(face.map(H), second) : '';
   if (c.mark === 'cheek') over += fill([[196, 164], [205, 184], [198, 206], [188, 190]], second) + fill([[258, 162], [269, 182], [262, 204], [250, 188]], second);
@@ -549,15 +556,18 @@ function drawDog(o) {
   head += fill([[-26, -4], [-14, -20], [8, -22], [26, -10], [22, 10], [4, 22], [-16, 16]].map(N), '#1d1218') + fill([[-14, -12], [0, -16], [10, -13], [-2, -8]].map(N), '#a99aa8');
 
   /* eyes */
-  const eye = (x, y, w) => { const p = [[x - w, y + 2], [x - w * .6, y - w * .95], [x + w * .3, y - w * 1.1], [x + w, y - w * .1], [x + w * .5, y + w * .95], [x - w * .5, y + w * .95]]; return fill(p, '#24131b') + `<circle cx="${x - w * .25}" cy="${y - w * .4}" r="${w * .34}" fill="#fff"/><circle cx="${x + w * .35}" cy="${y + w * .45}" r="${w * .17}" fill="#fff" opacity=".8"/>`; };
+  const eye = (x, y, w0) => { const w = w0 * (o.eyeK || 1), p = [[x - w, y + 2], [x - w * .6, y - w * .95], [x + w * .3, y - w * 1.1], [x + w, y - w * .1], [x + w * .5, y + w * .95], [x - w * .5, y + w * .95]]; return fill(p, '#24131b') + `<circle cx="${x - w * .25}" cy="${y - w * .4}" r="${w * .34}" fill="#fff"/><circle cx="${x + w * .35}" cy="${y + w * .45}" r="${w * .17}" fill="#fff" opacity=".8"/>`; };
   const lineOn = lum(c.base) < .07 && c.mark !== 'cheek' ? '#fff1dc' : INK;
   const shutL = brush([[150, 228], [166, 212], [190, 216]].map(v => [v[0] + ex, v[1]]), W * 2, lineOn), shutR = brush([[262, 220], [284, 200], [318, 204]], W * 2, lineOn);
   const dy = B.flat ? 4 : 0;
-  if (c.eyes === 'open' || c.eyes === 'wink') head += (lineOn !== INK ? `<circle cx="292" cy="${210 + dy}" r="23" fill="${lineOn}"/>` : '') + (c.eyes === 'open' ? (lineOn !== INK ? `<circle cx="${168 + ex}" cy="${216 + dy}" r="18" fill="${lineOn}"/>` : '') + eye(168 + ex, 216 + dy, cute ? 19 : 14) : shutL) + eye(292, 210 + dy, cute ? 25 : 18);
+  if (c.eyes === 'open' || c.eyes === 'wink') head += (lineOn !== INK ? `<circle cx="292" cy="${210 + dy}" r="${r1(23 * (o.eyeK || 1))}" fill="${lineOn}"/>` : '') + (c.eyes === 'open' ? (lineOn !== INK ? `<circle cx="${168 + ex}" cy="${216 + dy}" r="${r1(18 * (o.eyeK || 1))}" fill="${lineOn}"/>` : '') + eye(168 + ex, 216 + dy, cute ? 19 : 14) : shutL) + eye(292, 210 + dy, cute ? 25 : 18);
   else head += shutL + shutR;
   if (!B.curl) head += marks([[[404, 300], [416, 318], [412, 340]], [[386, 318], [396, 334], [392, 352]], [[368, 332], [376, 346], [372, 360]]], H);
   if (cute) head += [[134, 262, 17], [338, 250, 26]].map(b => { const q = H(b); return `<ellipse cx="${r1(q[0])}" cy="${q[1]}" rx="${b[2]}" ry="${r1(b[2] * .55)}" fill="#ee7f78" opacity=".55"/>`; }).join('');
   }
+  // a second chin for round faces, hollow cheeks for thin ones
+  if (faceK > .35) head += brush((real ? [[214, 418], [262, 434], [318, 420], [352, 398]] : [[196, 408], [250, 426], [316, 414], [360, 384]]).map(H), W * (.8 + faceK * .5), INK, .8);
+  if (faceK < -.35) head += marks([[[378, 290], [366, 324], [340, 348]]], H, W * 1.1);
   let specs = '';
   if (c.glasses && c.glasses !== 'none') {
     const g = c.glasses, col = c.glassColor || c.gearColor, tint = g === 'sun' || g === 'heart', ring = (cx, cy, a, b) => Array.from({ length: 10 }, (_, i) => [cx + a * Math.cos(i * .6283), cy + b * Math.sin(i * .6283)]), box = (x, y, a, b) => [[x - a, y - b + 9], [x - a + 9, y - b], [x + a - 9, y - b - 3], [x + a, y - b + 6], [x + a - 2, y + b - 9], [x + a - 11, y + b], [x - a + 11, y + b + 2], [x - a + 2, y + b - 7]], heart = (x, y, k) => [[x, y + 32 * k, 1], [x - 34 * k, y - 2 * k], [x - 22 * k, y - 26 * k], [x, y - 12 * k, 1], [x + 22 * k, y - 26 * k], [x + 34 * k, y - 2 * k]];
