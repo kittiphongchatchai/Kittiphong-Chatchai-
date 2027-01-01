@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>โรงวาดลายหมา</title>
-<meta name="claude:search" content="เครื่องมือสร้างภาพหมาสำหรับสกรีนเสื้อ เลือกสายพันธุ์ สีขน ลายขน สีหน้า ของแต่ง ฉากหลัง และข้อความ แล้วดาวน์โหลดเป็น PNG พื้นใสหรือ SVG. A dog illustration maker for clothing brands in a flat anime ink style, with sky blue, sand and orange colours, a T-shirt preview and print-size export.">
+<meta name="claude:search" content="เครื่องมือสร้างภาพหมาสำหรับสกรีนเสื้อ เลือกสายพันธุ์ ท่ายืนหรือวิ่ง สีขน ลายขน อุปกรณ์อย่างแก้วเบียร์ หมวก แว่น ฉากหลัง และข้อความ แล้วดาวน์โหลดเป็น PNG พื้นใสหรือ SVG. A dog illustration maker for clothing brands in a flat anime ink style, with sky blue, sand and orange colours, a T-shirt preview and print-size export.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--sky:#96bbce;--pale:#c5dbe3;--sand:#f1d8a8;--cream:#fdf6e7;--ink:#2a1821;--orange:#e2893f;--soft:#6b4f55}
@@ -44,6 +44,7 @@ input[type=color]{width:44px;height:44px;padding:0;border:2px solid var(--ink);b
 input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:9px}
 input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
 #text{width:100%}
+#holdNote{font-size:14px;color:var(--soft);margin:8px 0 0}
 [hidden]{display:none!important}
 @media(max-width:860px){
  html,body{height:auto}
@@ -71,16 +72,20 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
 </div>
 <div id="panel">
  <section><h2>สายพันธุ์</h2><div class="grid" id="breed" role="radiogroup" aria-label="สายพันธุ์"></div>
-  <h3>ขนาดภาพ</h3><div class="row" id="view" role="radiogroup" aria-label="ขนาดภาพ"></div></section>
+</section>
+ <section><h2>ท่าทาง</h2><div class="grid" id="view" role="radiogroup" aria-label="ท่าทาง"></div></section>
+ <section><h2>อุปกรณ์</h2><h3>ถือไว้ในมือ</h3><div class="grid" id="hold" role="radiogroup" aria-label="ของที่ถือ"></div><p id="holdNote">เลือกของแล้วภาพจะเปลี่ยนเป็นท่ายืน</p>
+  <h3>บนหัว</h3><div class="grid" id="hat" role="radiogroup" aria-label="หมวก"></div>
+  <h3>ที่คอ</h3><div class="row" id="gear" role="radiogroup" aria-label="ที่คอ"></div>
+  <div class="row" style="margin-top:10px"><button id="glasses" type="button">แว่นกันแดด</button><label class="c"><input type="color" id="gearColor">สีอุปกรณ์</label></div></section>
  <section><h2>สีขน</h2><div class="row gap" id="coat" role="radiogroup" aria-label="ชุดสีขน"></div>
   <h3>ปรับเองทีละสี</h3><div class="row"><label class="c"><input type="color" id="base">ขนหลัก</label><label class="c"><input type="color" id="second">หน้าและอก</label><label class="c"><input type="color" id="third">สีของลาย</label></div>
   <h3>แต้มหน้าและอก</h3><div class="row" id="mark" role="radiogroup" aria-label="แต้มหน้าและอก"></div></section>
  <section><h2>ลายขน</h2><div class="grid" id="pattern" role="radiogroup" aria-label="ลายขน"></div>
   <h3><label for="scale">ขนาดลาย</label></h3><input type="range" id="scale" min="0.6" max="1.8" step="0.1">
   <button id="seed" type="button">สลับตำแหน่งลาย</button></section>
- <section><h2>หน้าตาและของแต่ง</h2><div class="row" id="eyes" role="radiogroup" aria-label="ดวงตา"></div>
-  <h3>ที่คอ</h3><div class="row" id="gear" role="radiogroup" aria-label="ที่คอ"></div>
-  <div class="row" style="margin-top:10px"><label class="c"><input type="color" id="gearColor">สีของแต่ง</label><button id="flip" type="button">หันอีกด้าน</button></div>
+ <section><h2>ดวงตาและเส้น</h2><div class="row" id="eyes" role="radiogroup" aria-label="ดวงตา"></div>
+  <div class="row" style="margin-top:10px"><button id="flip" type="button">หันอีกด้าน</button></div>
   <h3><label for="line">ความหนาเส้น</label></h3><input type="range" id="line" min="0.6" max="1.8" step="0.1"></section>
  <section><h2>ฉากหลัง</h2><div class="row" id="bg" role="radiogroup" aria-label="ฉากหลัง"></div>
   <div class="row" style="margin-top:10px"><label class="c" id="bgc"><input type="color" id="bgColor">สีพื้น</label><button id="sticker" type="button">ขอบขาวแบบสติกเกอร์</button></div></section>

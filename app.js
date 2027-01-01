@@ -4,22 +4,26 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const COATS = [['แดงชิบะ', '#e2893f', '#f7eedd', '#7a3b22'], ['ดำแทน', '#3a2c35', '#dc9a5c', '#8b4a2f'], ['ครีม', '#f0dcb4', '#fffaf0', '#c98f55'], ['ช็อกโกแลต', '#8e4a2c', '#e2a061', '#4b2420'], ['เทาหมอก', '#7c8496', '#f6f3ec', '#3d4152'], ['ขาวดำ', '#fbf5ea', '#ffffff', '#33232b'], ['ทองทราย', '#e8b260', '#f8e2b2', '#b06f2c'], ['ฟ้าทะเล', '#5f9dbb', '#eef6f4', '#28506b'], ['ชมพูพีช', '#ef9f93', '#fff0e2', '#b44f5c'], ['เขียวมัทฉะ', '#93a866', '#f6f1d8', '#4f6638']];
 const TEES = [['ขาว', '#fbf9f4'], ['ครีม', '#ecdcbd'], ['ดำ', '#2b272d'], ['กรม', '#2c3d5c'], ['ส้มอิฐ', '#b9573a'], ['เขียวขี้ม้า', '#6a7350']];
 const OPT = {
-  view: { full: 'เต็มตัว', head: 'เฉพาะหัว' }, mark: MARKS,
-  eyes: { happy: 'ยิ้มตาหยี', open: 'ตากลม', wink: 'ขยิบตา', shades: 'แว่นกันแดด' },
+  mark: MARKS,
+  eyes: { happy: 'ยิ้มตาหยี', open: 'ตากลม', wink: 'ขยิบตา' },
   gear: { collar: 'ปลอกคอ', bandana: 'ผ้าพันคอ', none: 'ไม่ใส่' },
   bg: { beach: 'ชายหาด', circle: 'วงกลม', solid: 'สีพื้น', none: 'พื้นใส' },
+  hold: { beer: 'แก้วเบียร์', tea: 'ชาไทย', ice: 'ไอศกรีม', flower: 'ดอกไม้', bone: 'กระดูก', none: 'มือว่าง' },
+  hat: { cap: 'หมวกแก๊ป', straw: 'หมวกสาน', crown: 'มงกุฎ', none: 'ไม่ใส่' },
   textPos: { top: 'ด้านบน', bottom: 'ด้านล่าง' }
 };
-const START = { breed: 'shiba', ...BREEDS.shiba.set, view: 'full', scale: 1, seed: 1, eyes: 'happy', gear: 'collar', gearColor: '#2f2a3a', flip: false, line: 1, bg: 'beach', bgColor: '#96bbce', sticker: false, text: '', textColor: '#2a1821', textPos: 'bottom', tee: '#fbf9f4', show: 'art' };
+const POSES = { up: 'ยืนสองขา', stand: 'ยืนสี่ขา', full: 'วิ่ง', head: 'เฉพาะหัว' };
+const START = { breed: 'shiba', ...BREEDS.shiba.set, view: 'up', hold: 'beer', hat: 'none', glasses: false, scale: 1, seed: 1, eyes: 'happy', gear: 'collar', gearColor: '#2f2a3a', flip: false, line: 1, bg: 'beach', bgColor: '#96bbce', sticker: false, text: '', textColor: '#2a1821', textPos: 'bottom', tee: '#fbf9f4', show: 'art' };
 let S = { ...START }, past = [], dl = null;
 
 // Saved designs are merged over the defaults; anything malformed is dropped.
 function load(v) {
-  const out = { ...START };
+  const out = { ...START, ...(v && !('hold' in v) ? { hold: 'none' } : {}) };
+  if (v?.eyes === 'shades') v = { ...v, eyes: 'happy', glasses: true };
   for (const k in START) {
     const x = v?.[k]; if (typeof x !== typeof START[k]) continue;
     if (typeof x === 'string' && START[k][0] === '#' && !/^#[0-9a-f]{6}$/i.test(x)) continue;
-    if (k === 'breed' && !BREEDS[x] || k === 'pattern' && !PATTERNS[x] || OPT[k] && !OPT[k][x]) continue;
+    if (k === 'breed' && !BREEDS[x] || k === 'pattern' && !PATTERNS[x] || k === 'view' && !POSES[x] || OPT[k] && !OPT[k][x]) continue;
     out[k] = x;
   }
   return out;
@@ -40,7 +44,7 @@ const specks = (a, b) => [[a, 300, 20], [a + 30, 380, -30], [a - 6, 470, 10], [b
 const shadow = (d, c) => `<path d="M${d.left + 10} ${d.foot + 22}C${d.left + 120} ${d.foot - 2} ${d.right - 300} ${d.foot + 8} ${d.right - 60} ${d.foot - 4}L${d.right - 20} ${d.foot + 4}L${d.right + 30} ${d.foot + 2}C${d.right - 30} ${d.foot + 26} ${d.right - 200} ${d.foot + 38} ${d.left + 260} ${d.foot + 34}C${d.left + 180} ${d.foot + 44} ${d.left + 60} ${d.foot + 36} ${d.left + 10} ${d.foot + 22}Z" fill="${c}"/>`;
 const meter = document.createElement('canvas').getContext('2d');
 function art(s) {
-  const t = s.text.trim(), up = s.textPos === 'top', full = s.view === 'full', inset = s.bg === 'none' || s.bg === 'solid' ? 40 : s.bg === 'circle' ? 120 : 80;
+  const t = s.text.trim(), up = s.textPos === 'top', full = s.view !== 'head', inset = s.bg === 'none' || s.bg === 'solid' ? 40 : s.bg === 'circle' ? 120 : 80;
   const room = t ? 170 : 0;
   const d = drawDog({ ...s, area: [inset, inset + (up ? room : 0) + (full ? 10 : 0), 1000 - inset * 2, 1000 - inset * 2 - room - (full ? 40 : 0)] });
   if (s.flip) [d.left, d.right] = [1000 - d.right, 1000 - d.left];
@@ -67,11 +71,15 @@ function tee(s) {
 }
 
 /* ---------- controls ---------- */
-const look = (s, extra) => ({ ...START, ...extra, line: 1.5, gear: 'none', view: 'head', area: [30, 30, 940, 940], ...s });
+const look = (s, extra) => ({ ...START, ...extra, line: 1.5, gear: 'none', hold: 'none', view: 'head', area: [30, 30, 940, 940], ...s });
 const svg = inner => `<svg viewBox="0 0 1000 1000" aria-hidden="true">${inner}</svg>`;
 const radio = (k, v, body, cls = '', label = '') => `<button type="button" role="radio" data-k="${k}" data-v="${v}"${cls ? ` class="${cls}"` : ''}${label ? ` aria-label="${label}" title="${label}"` : ''}>${body}</button>`;
 $('breed').innerHTML = Object.entries(BREEDS).map(([k, b]) => radio('breed', k, svg(drawDog(look({}, { breed: k, ...b.set })).svg) + b.name)).join('');
-for (const k in OPT) $(k).innerHTML = Object.entries(OPT[k]).map(([v, n]) => radio(k, v, n)).join('');
+const shiba = { ...BREEDS.shiba.set, breed: 'shiba' };
+$('view').innerHTML = Object.entries(POSES).map(([v, n]) => radio('view', v, svg(drawDog(look({ view: v }, shiba)).svg) + n)).join('');
+const only = (k, v) => v === 'none' ? '<circle cx="500" cy="500" r="230" fill="none" stroke="currentColor" stroke-width="44"/><path d="M340 660L660 340" stroke="currentColor" stroke-width="44"/>' : drawItem(k, v, '#c8402f');
+for (const k of ['hold', 'hat']) $(k).innerHTML = Object.entries(OPT[k]).map(([v, n]) => radio(k, v, svg(only(k, v)) + n)).join('');
+for (const k in OPT) if (k !== 'hold' && k !== 'hat') $(k).innerHTML = Object.entries(OPT[k]).map(([v, n]) => radio(k, v, n)).join('');
 $('tee').innerHTML = TEES.map(([n, c]) => radio('tee', c, '', 'sw', 'เสื้อ' + n)).join('');
 $('coat').innerHTML = COATS.map(([n, a, b, c], i) => radio('coat', i, `<svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true"><path fill="${a}" d="M0 0h40v40H0z"/><path fill="${b}" d="M0 24Q20 14 40 24V40H0z"/><circle cx="27" cy="11" r="6" fill="${c}"/></svg>`, 'sw', n)).join('');
 $('tee').querySelectorAll('button').forEach(b => b.style.background = b.dataset.v);
@@ -79,7 +87,7 @@ let patKey = '';
 function patterns() { // thumbnails follow the current coat colours
   const key = S.base + S.second + S.third; if (key === patKey) return; patKey = key;
   const C = { base: S.base, second: S.second, third: S.third };
-  $('pattern').innerHTML = Object.entries(PATTERNS).map(([k, n]) => radio('pattern', k, svg(drawDog({ ...START, ...C, breed: 'shiba', pattern: k, gear: 'none', line: 1.5, area: [20, 20, 960, 960] }).svg) + n)).join('');
+  $('pattern').innerHTML = Object.entries(PATTERNS).map(([k, n]) => radio('pattern', k, svg(drawDog({ ...START, ...C, breed: 'shiba', pattern: k, view: 'full', hold: 'none', gear: 'none', line: 1.5, area: [20, 20, 960, 960] }).svg) + n)).join('');
 }
 const INPUTS = ['base', 'second', 'third', 'gearColor', 'bgColor', 'textColor', 'scale', 'line', 'text'];
 function render(full = true) {
@@ -88,7 +96,7 @@ function render(full = true) {
   if (full) patterns();
   document.querySelectorAll('[role=radio]').forEach(b => { const { k, v } = b.dataset; const on = k === 'coat' ? COATS[v].slice(1).join() === [S.base, S.second, S.third].join() : String(S[k]) === v; b.setAttribute('aria-checked', on); });
   for (const k of INPUTS) if ($(k).value !== String(S[k])) $(k).value = S[k];
-  $('flip').setAttribute('aria-pressed', S.flip); $('sticker').setAttribute('aria-pressed', S.sticker);
+  $('glasses').setAttribute('aria-pressed', S.glasses); $('hold').classList.toggle('off', S.view === 'head'); $('holdNote').hidden = S.view !== 'head'; $('flip').setAttribute('aria-pressed', S.flip); $('sticker').setAttribute('aria-pressed', S.sticker);
   $('vArt').setAttribute('aria-pressed', S.show === 'art'); $('vTee').setAttribute('aria-pressed', S.show === 'tee');
   $('bgc').hidden = S.bg !== 'solid'; $('undo').disabled = !past.length;
   $('scale').disabled = ['none', 'saddle', 'patch'].includes(S.pattern); $('seed').disabled = ['none', 'saddle', 'stripe', 'check', 'wave'].includes(S.pattern);
@@ -103,6 +111,7 @@ $('panel').addEventListener('click', e => {
   const b = e.target.closest('[role=radio]'); if (!b) return; const { k, v } = b.dataset;
   if (k === 'breed') set({ breed: v, ...BREEDS[v].set });
   else if (k === 'coat') set({ base: COATS[v][1], second: COATS[v][2], third: COATS[v][3] });
+  else if (k === 'hold' && S.view === 'head') set({ hold: v, view: v === 'none' ? 'head' : 'up' });
   else if (k === 'tee') set({ tee: v, show: 'tee' });
   else set({ [k]: v });
   if (k === 'pattern' || k === 'coat') document.querySelector(`[data-k="${k}"][data-v="${v}"]`)?.focus({ preventScroll: true });
@@ -113,6 +122,7 @@ $('panel').addEventListener('keydown', e => {
 });
 for (const k of INPUTS) $(k).addEventListener('input', e => set({ [k]: e.target.type === 'range' ? +e.target.value : e.target.value }, k));
 $('flip').onclick = () => set({ flip: !S.flip });
+$('glasses').onclick = () => set({ glasses: !S.glasses });
 $('sticker').onclick = () => set({ sticker: !S.sticker });
 $('seed').onclick = () => set({ seed: S.seed + 1 });
 $('vArt').onclick = () => { S = { ...S, show: 'art' }; render(); };
@@ -121,7 +131,7 @@ $('undo').onclick = () => { if (past.length) { S = { ...past.pop(), show: S.show
 const pick = a => a[Math.floor(Math.random() * a.length)];
 $('rand').onclick = () => {
   const b = pick(Object.keys(BREEDS)), c = pick(COATS);
-  set({ breed: b, mark: pick(['cheek', 'blaze', 'chest', 'none']), base: c[1], second: c[2], third: c[3], pattern: pick(Object.keys(PATTERNS)), eyes: pick(Object.keys(OPT.eyes)), gear: pick(Object.keys(OPT.gear)), gearColor: pick(['#2f2a3a', '#c8402f', '#2f6f8f', '#e0a12b', '#5d7445']), seed: 1 + Math.floor(Math.random() * 999), scale: pick([.8, 1, 1.2, 1.4]) });
+  set({ breed: b, mark: pick(['cheek', 'blaze', 'chest', 'none']), base: c[1], second: c[2], third: c[3], pattern: pick(Object.keys(PATTERNS)), eyes: pick(Object.keys(OPT.eyes)), gear: pick(Object.keys(OPT.gear)), view: pick(['up', 'up', 'stand', 'full']), hold: pick(Object.keys(OPT.hold)), hat: pick(['none', 'none', 'cap', 'straw', 'crown']), glasses: Math.random() < .25, gearColor: pick(['#2f2a3a', '#c8402f', '#2f6f8f', '#e0a12b', '#5d7445']), seed: 1 + Math.floor(Math.random() * 999), scale: pick([.8, 1, 1.2, 1.4]) });
 };
 
 /* ---------- export ---------- */
