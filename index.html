@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>โรงวาดลายหมา</title>
-<meta name="claude:search" content="เครื่องมือสร้างภาพหมาสำหรับสกรีนเสื้อ ใส่หมาได้หลายตัวในภาพเดียว เลือกโหมดน่ารัก การ์ตูนหมึก หรือเสมือนจริง ชุดอาชีพ ท่าทาง สีและลายขน อุปกรณ์ ฉากทะเล ภูเขา สวนซากุระ เมือง แล้วบันทึกเป็น PNG พื้นใสหรือ SVG. A dog scene maker for clothing brands with outfits, several drawing styles, a T-shirt preview and print-size export, in sky blue, sand and orange.">
+<meta name="claude:search" content="เครื่องมือสร้างภาพหมาสำหรับสกรีนเสื้อ ใส่หมาได้หลายตัวในภาพเดียว เลือกโหมดน่ารัก การ์ตูนหมึก หรือเสมือนจริง เสื้อกางเกงหลายแบบพร้อมลายผ้า ท่าทาง สีและลายขน แว่นตาและของถือ ฟอนต์ไทย ลายหน้าหลังเสื้อ ฉากทะเล ภูเขา สวนซากุระ เมือง แล้วบันทึกเป็น PNG พื้นใสหรือ SVG. A dog scene maker for clothing brands with outfits, several drawing styles, a T-shirt preview and print-size export, in sky blue, sand and orange.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{--sky:#96bbce;--pale:#c5dbe3;--sand:#f1d8a8;--cream:#fdf6e7;--ink:#2a1821;--orange:#e2893f;--soft:#6b4f55}
@@ -17,7 +17,7 @@ button:active{transform:translateY(1px)}
 :focus-visible{outline:3px solid #c8402f;outline-offset:2px}
 [aria-pressed=true],[aria-checked=true]{background:var(--ink);color:var(--cream)}
 [aria-pressed=true]:hover,[aria-checked=true]:hover{background:var(--ink)}
-main{display:grid;grid-template-columns:minmax(0,1fr) 440px;height:100%}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,38%);grid-template-rows:minmax(0,1fr);height:100%}
 #stage{background:var(--sky);display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;padding:16px 20px;gap:12px}
 header,.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 h1{font-weight:600;font-size:26px;line-height:1.2;margin:0;margin-inline-end:auto}
@@ -29,8 +29,17 @@ h1{font-weight:600;font-size:26px;line-height:1.2;margin:0;margin-inline-end:aut
 #save:disabled{opacity:.6}
 select,input[type=text]{min-height:44px;border:2px solid var(--ink);border-radius:12px;background:var(--cream);padding:6px 12px;font-size:16px}
 #msg{flex-basis:100%;min-height:1.5em;font-size:14px;margin:0}
-#panel{overflow-y:auto;padding:20px 20px 40px;border-inline-start:2px solid var(--ink)}
-section+section{margin-top:28px}
+#panel{display:grid;grid-template-columns:minmax(0,1fr) 84px;height:100%;min-height:0;border-inline-start:2px solid var(--ink)}
+#body{overflow-y:auto;padding:18px 16px 40px}
+#tabs{display:flex;flex-direction:column;background:var(--ink);overflow-y:auto}
+#tabs button{flex:1 1 52px;max-height:92px;border:0;border-radius:0;background:none;color:var(--cream);padding:6px 4px;font-size:15px;border-bottom:1px solid #563d48}
+#tabs button:hover{background:#45303a}
+#tabs [aria-selected=true]{background:var(--sand);color:var(--ink);font-weight:600}
+#tabs :focus-visible{outline-offset:-4px}
+.grid.two{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.grid.two button{padding:8px 6px}
+.grid svg[viewBox^="40"]{border-radius:7px;width:calc(100% - 8px);margin:4px auto}
+section{margin-bottom:28px}
 h2{font-weight:600;font-size:19px;line-height:1.3;margin:0 0 10px}
 h3{font-weight:400;font-size:14px;color:var(--soft);margin:14px 0 6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
@@ -56,18 +65,23 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
 .chip svg{display:block;width:100%;height:100%;pointer-events:none}
 #add{flex:none}
 #who{font-weight:600;font-size:19px;line-height:1.3;margin:0 0 10px}
-.me{border-top:2px solid var(--ink);padding-top:22px}
+#me{margin-bottom:20px}
 [hidden]{display:none!important}
 @media(max-width:860px){
- html,body{height:auto}
- main{display:block}
- #stage{position:sticky;top:0;z-index:2;padding:8px 16px;gap:6px;height:64vh;height:64svh;min-height:380px;border-bottom:2px solid var(--ink)}
+ #stage{padding:10px 12px;gap:8px}
  h1{font-size:20px}
  #msg:empty{display:none}
  #stage button,#stage select{padding-inline:10px;font-size:14px}
- #panel{border:0;overflow:visible;padding-inline:16px}
+ #body{padding-inline:12px}
 }
-@media(max-width:400px){h1{font-size:17px}#stage button,#stage select{padding-inline:8px;font-size:13px}}
+@media(max-width:600px){
+ main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,54fr) minmax(0,46fr)}
+ #stage{padding:8px 12px;gap:6px;border-bottom:2px solid var(--ink)}
+ #panel{border:0;grid-template-columns:minmax(0,1fr) 76px}
+ #tabs button{flex-basis:44px;font-size:14px}
+ .pack,#stage .bar{flex-wrap:nowrap}#stage .bar .row{flex-wrap:nowrap}
+}
+@media(max-width:400px){h1{font-size:17px}#stage button,#stage select{padding-inline:7px;font-size:13px}#ext{max-width:104px}}
 </style>
 </head>
 <body>
@@ -79,37 +93,60 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink);margin:0}
  <div class="pack"><div id="dogs" role="group" aria-label="หมาในภาพ"></div><button id="add" type="button">เพิ่มหมา</button></div>
  <div class="row bar">
   <div class="row" role="group" aria-label="มุมมอง"><button id="vArt" type="button">ลาย</button><button id="vTee" type="button">บนเสื้อ</button></div>
-  <div class="row"><select id="ext" aria-label="ไฟล์ที่จะบันทึก"><option value="4500">PNG 15 นิ้ว</option><option value="3000">PNG 10 นิ้ว</option><option value="1500">PNG 5 นิ้ว</option><option value="svg">SVG</option></select><button id="save" type="button">บันทึกไฟล์</button></div>
+  <div class="row"><select id="ext" aria-label="ไฟล์ที่จะบันทึก"><option value="4500">PNG 15 นิ้ว</option><option value="3000">PNG 10 นิ้ว</option><option value="1500">PNG 5 นิ้ว</option><option value="svg">SVG</option><option value="mock">ภาพเสื้อตัวอย่าง</option></select><button id="save" type="button">บันทึกไฟล์</button></div>
   <p id="msg" role="status"></p>
  </div>
 </div>
 <div id="panel">
- <section><h2>โหมดภาพ</h2><div class="grid three" id="style" role="radiogroup" aria-label="โหมดภาพ"></div></section>
- <section><h2>ฉาก</h2><div class="grid" id="bg" role="radiogroup" aria-label="ฉาก"></div>
+<div id="body" role="tabpanel" aria-label="ตัวเลือก">
+ <section id="me"><p id="who" aria-live="polite"></p>
+  <div class="row"><button id="copy" type="button">ทำซ้ำ</button><button id="flip" type="button">หันอีกด้าน</button><button id="del" type="button">ลบตัวนี้</button></div></section>
+
+ <section data-in="scene"><h2>โหมดภาพ</h2><div class="grid three" id="style" role="radiogroup" aria-label="โหมดภาพ"></div></section>
+ <section data-in="scene"><h2>ฉาก</h2><div class="grid" id="bg" role="radiogroup" aria-label="ฉาก"></div>
   <div class="row top"><div class="row" id="frame" role="radiogroup" aria-label="กรอบ"></div><label class="c" id="bgc"><input type="color" id="bgColor">สีพื้น</label></div></section>
- <section class="me"><p id="who" aria-live="polite"></p>
-  <div class="row"><button id="copy" type="button">ทำซ้ำ</button><button id="flip" type="button">หันอีกด้าน</button><button id="del" type="button">ลบตัวนี้</button><button id="tidy" type="button">จัดแถวใหม่</button></div>
-  <h3><label for="size">ขนาดตัว</label></h3><input type="range" id="size" min="200" max="1100" step="10"><p class="note">ลากหมาในภาพเพื่อย้ายที่ ตัวที่อยู่ต่ำกว่าจะอยู่ด้านหน้า</p></section>
- <section><h2>สายพันธุ์</h2><div class="grid" id="breed" role="radiogroup" aria-label="สายพันธุ์"></div></section>
- <section><h2>ชุดและอาชีพ</h2><div class="grid" id="outfit" role="radiogroup" aria-label="ชุดและอาชีพ"></div>
-  <div class="row top" id="cloth"><label class="c"><input type="color" id="topColor">สีเสื้อ</label><label class="c"><input type="color" id="bottomColor">สีกางเกง</label></div>
-  <div class="row top"><button id="dress" type="button">สุ่มชุดให้ครบทุกตัว</button></div><p class="note">ชุดใส่กับท่ายืนสองขา เลือกชุดแล้วท่าจะเปลี่ยนให้เอง</p></section>
- <section><h2>ท่าทาง</h2><div class="grid" id="view" role="radiogroup" aria-label="ท่าทาง"></div></section>
- <section><h2>อุปกรณ์</h2><h3>ถือไว้ในมือ</h3><div class="grid" id="hold" role="radiogroup" aria-label="ของที่ถือ"></div>
-  <h3>บนหัว</h3><div class="grid" id="hat" role="radiogroup" aria-label="หมวก"></div>
-  <h3>ที่คอ</h3><div class="row" id="gear" role="radiogroup" aria-label="ที่คอ"></div>
-  <div class="row top"><button id="glasses" type="button">แว่นกันแดด</button><label class="c"><input type="color" id="gearColor">สีอุปกรณ์</label></div></section>
- <section><h2>หน้าตา</h2><div class="row" id="eyes" role="radiogroup" aria-label="ดวงตา"></div><div class="row top" id="mouth" role="radiogroup" aria-label="ปาก"></div></section>
- <section><h2>สีขน</h2><div class="row gap" id="coat" role="radiogroup" aria-label="ชุดสีขน"></div>
+ <section data-in="scene"><h2>เส้นและขอบ</h2><h3><label for="line">ความหนาเส้น</label></h3><input type="range" id="line" min="0.6" max="1.8" step="0.1"><button id="sticker" type="button">ขอบขาวแบบสติกเกอร์</button></section>
+
+ <section data-in="dog"><h2>สายพันธุ์</h2><div class="grid" id="breed" role="radiogroup" aria-label="สายพันธุ์"></div></section>
+ <section data-in="dog"><h2>ท่าทาง</h2><div class="grid" id="view" role="radiogroup" aria-label="ท่าทาง"></div></section>
+ <section data-in="dog"><h2>หน้าตา</h2><div class="row" id="eyes" role="radiogroup" aria-label="ดวงตา"></div><div class="row top" id="mouth" role="radiogroup" aria-label="ปาก"></div></section>
+ <section data-in="dog"><h2><label for="size">ขนาดและตำแหน่ง</label></h2><input type="range" id="size" min="200" max="1100" step="10"><button id="tidy" type="button">จัดแถวใหม่</button><p class="note">ลากหมาในภาพเพื่อย้ายที่ ตัวที่อยู่ต่ำกว่าจะอยู่ด้านหน้า</p></section>
+
+ <section data-in="wear"><h2>ชุดสำเร็จ</h2><div class="grid" id="outfit" role="radiogroup" aria-label="ชุดสำเร็จ"></div>
+  <div class="row top"><button id="dress" type="button">สุ่มชุดให้ครบทุกตัว</button></div><p class="note">ชุดใส่กับท่ายืนสองขา เลือกแล้วท่าจะเปลี่ยนให้เอง</p></section>
+ <section data-in="wear"><h2>เสื้อ</h2><div class="grid" id="top" role="radiogroup" aria-label="เสื้อ"></div>
+  <div id="topOpt"><div class="row top"><label class="c"><input type="color" id="topColor">สีเสื้อ</label><label class="c"><input type="color" id="topInk">สีลายและส่วนตัดต่อ</label></div>
+  <div class="row top" id="sleeve" role="radiogroup" aria-label="แขนเสื้อ"></div>
+  <h3>ลายผ้าเสื้อ</h3><div class="grid" id="topPat" role="radiogroup" aria-label="ลายผ้าเสื้อ"></div></div></section>
+ <section data-in="wear"><h2>กางเกง</h2><div class="grid" id="bottom" role="radiogroup" aria-label="กางเกง"></div>
+  <div id="bottomOpt"><div class="row top"><label class="c"><input type="color" id="bottomColor">สีกางเกง</label><label class="c"><input type="color" id="bottomInk">สีลายและขอบ</label></div>
+  <h3>ลายผ้ากางเกง</h3><div class="grid" id="bottomPat" role="radiogroup" aria-label="ลายผ้ากางเกง"></div></div></section>
+
+ <section data-in="gear"><h2>แว่นตา</h2><div class="grid" id="glasses" role="radiogroup" aria-label="แว่นตา"></div>
+  <div class="row top"><label class="c"><input type="color" id="glassColor">สีแว่น</label></div></section>
+ <section data-in="gear"><h2>ถือไว้ในมือ</h2><div class="grid" id="hold" role="radiogroup" aria-label="ของที่ถือ"></div></section>
+ <section data-in="gear"><h2>บนหัวและคอ</h2><div class="grid" id="hat" role="radiogroup" aria-label="หมวก"></div>
+  <div class="row top" id="gear" role="radiogroup" aria-label="ที่คอ"></div>
+  <div class="row top"><label class="c"><input type="color" id="gearColor">สีหมวกและปลอกคอ</label></div></section>
+
+ <section data-in="coat"><h2>สีขน</h2><div class="row gap" id="coat" role="radiogroup" aria-label="ชุดสีขน"></div>
   <h3>ปรับเองทีละสี</h3><div class="row"><label class="c"><input type="color" id="base">ขนหลัก</label><label class="c"><input type="color" id="second">หน้าและอก</label><label class="c"><input type="color" id="third">สีของลาย</label></div>
   <h3>แต้มหน้าและอก</h3><div class="row" id="mark" role="radiogroup" aria-label="แต้มหน้าและอก"></div></section>
- <section><h2>ลายขน</h2><div class="grid" id="pattern" role="radiogroup" aria-label="ลายขน"></div>
+ <section data-in="coat"><h2>ลายขน</h2><div class="grid" id="pattern" role="radiogroup" aria-label="ลายขน"></div>
   <h3><label for="scale">ขนาดลาย</label></h3><input type="range" id="scale" min="0.6" max="1.8" step="0.1">
   <button id="seed" type="button">สลับตำแหน่งลาย</button></section>
- <section><h2>ข้อความและเส้น</h2><input type="text" id="text" maxlength="28" placeholder="ชื่อแบรนด์หรือสโลแกน" aria-label="ข้อความบนลาย" autocomplete="off">
-  <div class="row top"><label class="c"><input type="color" id="textColor">สีตัวอักษร</label><div class="row" id="textPos" role="radiogroup" aria-label="ตำแหน่งข้อความ"></div></div>
-  <h3><label for="line">ความหนาเส้น</label></h3><input type="range" id="line" min="0.6" max="1.8" step="0.1"><button id="sticker" type="button">ขอบขาวแบบสติกเกอร์</button></section>
- <section><h2>สีเสื้อตัวอย่าง</h2><div class="row gap" id="tee" role="radiogroup" aria-label="สีเสื้อ"></div></section>
+
+ <section data-in="text"><h2>ข้อความ</h2><input type="text" id="text" maxlength="28" placeholder="ชื่อแบรนด์หรือสโลแกน" aria-label="ข้อความบนลาย" autocomplete="off">
+  <div class="row top" id="textPos" role="radiogroup" aria-label="ตำแหน่งข้อความ"></div></section>
+ <section data-in="text"><h2>ฟอนต์</h2><div class="grid two" id="font" role="radiogroup" aria-label="ฟอนต์"></div></section>
+ <section data-in="text"><h2>สีตัวหนังสือ</h2><div class="row gap" id="ink" role="radiogroup" aria-label="สีตัวหนังสือ"></div>
+  <div class="row top"><label class="c"><input type="color" id="textColor">เลือกสีเอง</label><label class="c"><input type="color" id="edgeColor">สีขอบ</label><button id="edge" type="button">ใส่ขอบตัวอักษร</button></div></section>
+
+ <section data-in="print"><h2>ตำแหน่งลายบนเสื้อ</h2><div class="row" id="side" role="radiogroup" aria-label="ตำแหน่งลายบนเสื้อ"></div></section>
+ <section data-in="print"><h2>สีเสื้อ</h2><div class="row gap" id="tee" role="radiogroup" aria-label="สีเสื้อ"></div>
+  <div class="row top"><label class="c"><input type="color" id="teeIn">เลือกสีเอง</label></div><p class="note">ไฟล์ลายสำหรับสกรีนไม่มีตัวเสื้อติดไป ถ้าอยากได้รูปเสื้อไว้ลงขาย เลือก "ภาพเสื้อตัวอย่าง" ก่อนกดบันทึก</p></section>
+</div>
+<div id="tabs" role="tablist" aria-orientation="vertical" aria-label="หมวดตัวเลือก"></div>
 </div>
 </main>
 <script src="fonts.js"></script>
