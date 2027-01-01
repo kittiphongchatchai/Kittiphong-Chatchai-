@@ -7,7 +7,7 @@ const OPT = {
   mark: MARKS, eyes: { happy: 'ยิ้มตาหยี', open: 'ตากลม', wink: 'ขยิบตา' }, mouth: { laugh: 'อ้าปากยิ้ม', smile: 'ยิ้มปิดปาก' },
   gear: { collar: 'ปลอกคอ', bandana: 'ผ้าพันคอ', none: 'ไม่ใส่' },
   hold: { none: 'มือว่าง', map: 'แผนที่', dumbbell: 'ดัมเบล', wrench: 'ประแจ', meter: 'มัลติมิเตอร์', tablet: 'แท็บเล็ต', plan: 'แบบแปลน', camera: 'กล้อง', beer: 'แก้วเบียร์', tea: 'ชาไทย', ice: 'ไอศกรีม', flower: 'ดอกไม้', bone: 'กระดูก' },
-  glasses: { none: 'ไม่ใส่', sun: 'กันแดด', round: 'กลม', square: 'เหลี่ยม', safety: 'นิรภัย', heart: 'หัวใจ' }, sleeve: { short: 'แขนสั้น', long: 'แขนยาว' },
+  float: { none: 'ไม่ใส่', ring: 'ห่วงลาย', duck: 'เป็ด', donut: 'โดนัท', melon: 'แตงโม' }, glasses: { none: 'ไม่ใส่', black: 'แว่นดำ', sun: 'กันแดด', round: 'กลม', square: 'เหลี่ยม', safety: 'นิรภัย', heart: 'หัวใจ' }, sleeve: { short: 'แขนสั้น', long: 'แขนยาว' },
   side: { front: 'ด้านหน้า', chest: 'อกซ้าย', back: 'ด้านหลัง', both: 'อกซ้ายและหลัง' },
   hat: { none: 'ไม่ใส่', cap: 'หมวกแก๊ป', straw: 'หมวกสาน', crown: 'มงกุฎ', chef: 'หมวกเชฟ', police: 'หมวกตำรวจ', helmet: 'หมวกนิรภัย' },
   align: { start: 'ชิดซ้าย', middle: 'กึ่งกลาง', end: 'ชิดขวา' }, fx: FX, plate: PLATES, logo: { none: 'ไม่ใส่', dog: 'หน้าหมาตัวแรก', file: 'รูปของฉัน' }, frame: { full: 'เต็มภาพ', circle: 'วงกลม' }, show: { art: 1, tee: 1 }
@@ -15,7 +15,7 @@ const OPT = {
 const POSES = { up: 'ยืนสองขา', stand: 'ยืนสี่ขา', sit: 'นั่ง', full: 'วิ่ง', head: 'เฉพาะหัว' };
 const TABS = { scene: 'ฉาก', dog: 'ตัวหมา', wear: 'ชุด', gear: 'อุปกรณ์', coat: 'สีขน', text: 'ข้อความ', print: 'เสื้อ' };
 const LISTS = { ...OPT, room: { '': 1, top: 1, bottom: 1 }, view: POSES, style: STYLES, top: TOPS, bottom: PANTS, topPat: FABRICS, bottomPat: FABRICS, font: FONTS, breed: BREEDS, pattern: PATTERNS, bg: SCENES };
-const DOG = { breed: 'shiba', ...BREEDS.shiba.set, view: 'up', hold: 'none', hat: 'none', glasses: 'none', glassColor: '#3a2c35', top: 'none', topColor: '#d5584a', topInk: '#fff3d6', topPat: 'none', sleeve: 'short', bottom: 'none', bottomColor: '#4c6f95', bottomInk: '#a9c3d6', bottomPat: 'none', scale: 1, seed: 1, eyes: 'open', mouth: 'laugh', gear: 'collar', gearColor: '#c8402f', flip: false, hcm: 168, kg: 61, build: 0, face: 0, tall: 0, eyeK: 1, earsK: 1, muzzle: 0, x: 500, y: 890, size: 800 };
+const DOG = { breed: 'shiba', ...BREEDS.shiba.set, view: 'up', hold: 'none', hat: 'none', glasses: 'none', glassColor: '#3a2c35', float: 'none', floatColor: '#d5584a', top: 'none', topColor: '#d5584a', topInk: '#fff3d6', topPat: 'none', sleeve: 'short', bottom: 'none', bottomColor: '#4c6f95', bottomInk: '#a9c3d6', bottomPat: 'none', scale: 1, seed: 1, eyes: 'open', mouth: 'laugh', gear: 'collar', gearColor: '#c8402f', flip: false, hcm: 168, kg: 61, build: 0, face: 0, tall: 0, eyeK: 1, earsK: 1, muzzle: 0, x: 500, y: 890, size: 800 };
 const SHEET = { style: 'ink', line: 1, bg: 'beach', bgColor: '#96bbce', frame: 'full', sticker: false, room: '', roomH: 144, tsel: 0, psel: 'front', logo: 'none', side: 'front', tee: '#fbf9f4', show: 'art', sel: 0, moved: false };
 // where each print sits on a shirt 496 wide: centre and width
 const PLACE = { front: { x: 500, y: 446, w: 420 }, chest: { x: 631, y: 307, w: 150 }, back: { x: 500, y: 410, w: 440 }, logo: { x: 369, y: 262, w: 110 } };
@@ -25,7 +25,7 @@ const RANGE = { hcm: [100, 220], kg: [25, 220], build: [-1, 1], face: [-1, 1], t
 const SIZES = { shiba: [38, 10], corgi: [28, 12], bangkaew: [50, 20], husky: [56, 22], pom: [20, 2.5], poodle: [33, 7], golden: [58, 30], beagle: [37, 11], pug: [30, 7.5], frenchie: [30, 12], dachs: [22, 8], dalma: [58, 27] }; // usual shoulder height and weight
 const figure = (hcm, kg) => { const bmi = kg / (hcm / 100) ** 2, n = v => Math.round(clamp(v, -1, 1) * 100) / 100, build = n(bmi < 21.5 ? (bmi - 21.5) / 5.5 : (bmi - 21.5) / 13.5); return { hcm, kg, build, face: build, tall: n((hcm - 168) / (hcm < 168 ? 30 : 32)) }; };
 const reach = d => 1 + .17 * d.tall; // taller people stand taller beside the others
-const wear = (f, d) => { const q = lookOf(f), given = Object.values(OUTFITS).some(z => z.hold && z.hold === d?.hold); return f === 'none' ? { top: 'none', bottom: 'none', hat: 'none' } : { ...q, gear: 'none', view: 'up', hold: q.hold || (given ? 'none' : d?.hold || 'none') }; };
+const wear = (f, d) => { const q = lookOf(f), given = Object.values(OUTFITS).some(z => z.hold && z.hold === d?.hold); return f === 'none' ? { top: 'none', bottom: 'none', hat: 'none', float: 'none' } : { ...q, gear: 'none', view: 'up', hold: q.hold || (given ? 'none' : d?.hold || 'none') }; };
 const dressed = d => d.top !== 'none' || d.bottom !== 'none';
 const mk = (breed, more = {}) => ({ ...DOG, breed, ...BREEDS[breed].set, ...more });
 let S, past = [], dl = null, tab = 'scene';
@@ -123,8 +123,8 @@ const svg = inner => `<svg viewBox="0 0 1000 1000" aria-hidden="true">${inner}</
 const radio = (k, v, body, cls = '', label = '') => `<button type="button" role="radio" data-k="${k}" data-v="${v}"${cls ? ` class="${cls}"` : ''}${label ? ` aria-label="${label}" title="${label}"` : ''}>${body}</button>`;
 const small = { line: 1.5, gear: 'none', hold: 'none', hat: 'none', area: [30, 30, 940, 940] };
 const thumb = o => svg(drawDog({ ...DOG, ...small, ...o }).svg);
-const only = (k, v) => v === 'none' ? '<circle cx="500" cy="500" r="230" fill="none" stroke="currentColor" stroke-width="44"/><path d="M340 660L660 340" stroke="currentColor" stroke-width="44"/>' : drawItem(k, v, '#c8402f');
-for (const k of ['hold', 'hat', 'glasses']) $(k).innerHTML = Object.entries(OPT[k]).map(([v, n]) => radio(k, v, svg(only(k, v)) + n)).join('');
+const only = (k, v) => v === 'none' ? '<circle cx="500" cy="500" r="230" fill="none" stroke="currentColor" stroke-width="44"/><path d="M340 660L660 340" stroke="currentColor" stroke-width="44"/>' : drawItem(k, v, v === 'black' ? '#6d6272' : '#c8402f');
+for (const k of ['hold', 'hat', 'glasses', 'float']) $(k).innerHTML = Object.entries(OPT[k]).map(([v, n]) => radio(k, v, svg(only(k, v)) + n)).join('');
 for (const k of ['mark', 'eyes', 'mouth', 'gear', 'frame', 'sleeve', 'side', 'align', 'fx', 'plate', 'logo']) $(k).innerHTML = Object.entries(OPT[k]).map(([v, n]) => radio(k, v, n)).join('');
 $('style').innerHTML = Object.entries(STYLES).map(([v, n]) => radio('style', v, svg(drawDog({ ...DOG, ...small, view: 'stand', style: v, line: 1.2, mouth: v === 'cute' ? 'smile' : 'laugh' }).svg) + n)).join('');
 $('font').innerHTML = Object.entries(FONTS).map(([v, f]) => radio('font', v, `<span style="font-family:${f.family.replaceAll('"', '')};font-weight:${f.weight}">หมาซ่า Dog</span>${f.name}`)).join('');
@@ -139,7 +139,7 @@ const cur = () => S.dogs[S.sel], seen = {};
 function once(id, key, make) { if (seen[id] === key) return; seen[id] = key; const f = document.activeElement?.closest?.('#' + id) ? document.activeElement.dataset : null; $(id).innerHTML = make(); if (f) $(id).querySelector(`[data-v="${f.v}"]`)?.focus({ preventScroll: true }); }
 const swatch = (kind, a, b) => `<svg viewBox="40 400 240 240" aria-hidden="true"><path d="M0 300h680v500H0z" fill="${a}"/>${fabric(kind, b)}</svg>`;
 function pickers() { // only the open category is drawn
-  const d = cur(), coat = { breed: d.breed, base: d.base, second: d.second, third: d.third, mark: d.mark, pattern: d.pattern }, face = { mouth: S.style === 'cute' ? 'smile' : 'laugh' }, k = JSON.stringify([coat, S.style]), bare = { hold: 'none', hat: 'none', glasses: 'none' };
+  const d = cur(), coat = { breed: d.breed, base: d.base, second: d.second, third: d.third, mark: d.mark, pattern: d.pattern }, face = { mouth: S.style === 'cute' ? 'smile' : 'laugh' }, k = JSON.stringify([coat, S.style]), bare = { float: 'none', hold: 'none', hat: 'none', glasses: 'none' };
   if (tab === 'dog') {
     once('breed', S.style, () => Object.entries(BREEDS).map(([v, b]) => radio('breed', v, thumb({ breed: v, ...b.set, ...face, view: 'head', style: S.style }) + b.name)).join(''));
     once('view', k, () => Object.entries(POSES).map(([v, n]) => radio('view', v, thumb({ ...coat, ...face, view: v, style: S.style }) + n)).join(''));
@@ -163,11 +163,25 @@ function chips() {
 }
 // inputs whose name is also a picker's id carry an In suffix
 const box = k => $(k + 'In') || $(k);
-const DOGIN = ['base', 'second', 'third', 'gearColor', 'glassColor', 'topColor', 'topInk', 'bottomColor', 'bottomInk', 'scale', 'size', 'build', 'face', 'tall', 'eyeK', 'earsK', 'muzzle'], SHEETIN = ['bgColor', 'tee', 'line'], TEXTIN = ['t', 'ts', 'rot', 'arc', 'gap', 'ink', 'ink2', 'edgeColor', 'plateColor'];
+const DOGIN = ['base', 'second', 'third', 'gearColor', 'glassColor', 'floatColor', 'topColor', 'topInk', 'bottomColor', 'bottomInk', 'scale', 'size', 'build', 'face', 'tall', 'eyeK', 'earsK', 'muzzle'], SHEETIN = ['bgColor', 'tee', 'line'], TEXTIN = ['t', 'ts', 'rot', 'arc', 'gap', 'ink', 'ink2', 'edgeColor', 'plateColor'];
+/* looking closer: only the view changes, never the design or the saved file */
+const look = { z: 1, x: 500, y: 500 }, ZOOMS = [.5, .75, 1, 1.5, 2, 3, 4, 6, 8];
+const lensBox = () => { const w = 1000 / look.z; return [look.x - w / 2, look.y - w / 2, w, w].map(v => +v.toFixed(2)).join(' '); };
+function lens(z, x = look.x, y = look.y) {
+  look.z = clamp(z, .5, 8); const r = 500 - 500 / look.z, free = Math.max(0, r);
+  look.x = clamp(x, 500 - free, 500 + free); look.y = clamp(y, 500 - free, 500 + free);
+  $('art').firstElementChild?.setAttribute('viewBox', lensBox());
+  const pc = Math.round(look.z * 100), s = $('zoom'), own = s.options[0]; own.value = pc; own.textContent = pc + '%'; own.hidden = ZOOMS.includes(pc / 100); s.value = pc; if (ZOOMS.includes(pc / 100)) s.selectedIndex = 1 + ZOOMS.indexOf(pc / 100);
+  $('zIn').disabled = look.z >= 8; $('zOut').disabled = look.z <= .5; $('art').classList.toggle('near', look.z > 1);
+}
+const per = () => { const b = $('art').getBoundingClientRect(); return 1000 / look.z / Math.min(b.width, b.height); }; // drawing units in one screen pixel
+function lensAt(z, px, py) { // zoom keeping the point under the finger or pointer still
+  const b = $('art').getBoundingClientRect(), dx = px - b.left - b.width / 2, dy = py - b.top - b.height / 2, u = per(), x = look.x + dx * u, y = look.y + dy * u, k = u * look.z / clamp(z, .5, 8); lens(z, x - dx * k, y - dy * k);
+}
 const curText = () => S.texts[S.tsel] || TEXT;
 function paint() {
   const back = S.bg !== 'none' && S.frame === 'full';
-  $('art').innerHTML = `<svg viewBox="0 0 1000 1000">${S.show === 'tee' ? tee(S, true) : (S.bg === 'none' ? '<defs><pattern id="chk" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M0 0h50v50H0z" fill="#dfeaed"/><path d="M0 0h25v25H0zM25 25h25v25H25z" fill="#cbdde3"/></pattern></defs><rect width="1000" height="1000" rx="24" fill="url(#chk)"/>' : '') + (back ? `<defs><clipPath id="frame"><rect x="4" y="4" width="992" height="992" rx="28"/></clipPath></defs><g clip-path="url(#frame)">${art(S, true)}</g><rect x="4" y="4" width="992" height="992" rx="28" fill="none" stroke="${INK}" stroke-width="5"/>` : `<defs><clipPath id="frame"><path d="M0 0H1000V1000H0Z"/></clipPath></defs><g clip-path="url(#frame)">${art(S, true)}</g>`)}</svg>`;
+  $('art').innerHTML = `<svg viewBox="${lensBox()}">${S.show === 'tee' ? tee(S, true) : (S.bg === 'none' ? '<defs><pattern id="chk" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M0 0h50v50H0z" fill="#dfeaed"/><path d="M0 0h25v25H0zM25 25h25v25H25z" fill="#cbdde3"/></pattern></defs><rect width="1000" height="1000" rx="24" fill="url(#chk)"/>' : '') + (back ? `<defs><clipPath id="frame"><rect x="4" y="4" width="992" height="992" rx="28"/></clipPath></defs><g clip-path="url(#frame)">${art(S, true)}</g><rect x="4" y="4" width="992" height="992" rx="28" fill="none" stroke="${INK}" stroke-width="5"/>` : `<defs><clipPath id="frame"><path d="M0 0H1000V1000H0Z"/></clipPath></defs><g clip-path="url(#frame)">${art(S, true)}</g>`)}</svg>`;
 }
 function render() {
   const see = prints(S); if (!see.includes(S.psel)) S = { ...S, psel: see[0] };
@@ -182,7 +196,7 @@ function render() {
   for (const k of ['flip', 'edge', 'sticker']) $(k).setAttribute('aria-pressed', all[k]);
   $('vArt').setAttribute('aria-pressed', S.show === 'art'); $('vTee').setAttribute('aria-pressed', S.show === 'tee');
   $('who').textContent = `กำลังแต่งตัวที่ ${S.sel + 1} จาก ${S.dogs.length}: ${BREEDS[d.breed].name}`;
-  $('bgc').hidden = S.bg !== 'solid'; $('topOpt').hidden = d.top === 'none'; $('bottomOpt').hidden = d.bottom === 'none'; $('sleeve').hidden = d.top === 'tank'; $('me').hidden = !['dog', 'wear', 'gear', 'coat'].includes(tab); $('undo').disabled = !past.length;
+  $('bgc').hidden = S.bg !== 'solid'; $('topOpt').hidden = d.top === 'none'; $('floatOpt').hidden = ['none', 'duck', 'melon'].includes(d.float); $('bottomOpt').hidden = d.bottom === 'none'; $('sleeve').hidden = d.top === 'tank'; $('me').hidden = !['dog', 'wear', 'gear', 'coat'].includes(tab); $('undo').disabled = !past.length;
   $('add').disabled = $('copy').disabled = S.dogs.length >= MAX; $('del').disabled = S.dogs.length < 2;
   $('scale').disabled = ['none', 'saddle', 'patch'].includes(d.pattern); $('seed').disabled = ['none', 'saddle', 'stripe', 'check', 'wave'].includes(d.pattern);
   $('textOpt').hidden = tab !== 'text' || !S.texts.length; $('addText').disabled = $('copyText').disabled = S.texts.length >= MAXT; $('copyText').hidden = $('delText').hidden = !S.texts.length;
@@ -224,8 +238,10 @@ $('panel').addEventListener('click', e => {
   else if (k === 'logo') { if (v === 'file' && !S.logoSrc) $('logoFile').click(); else commit(withLogo(S, v)); }
   else if (k in TEXT) setText({ [k]: v });
   else if (k === 'side') setSheet({ side: v, show: 'tee' });
-  else if (k === 'view') setDog({ view: v, ...(v !== 'up' ? { top: 'none', bottom: 'none' } : {}), ...(v === 'head' || v === 'sit' ? { hold: 'none' } : {}) });
+  else if (k === 'view') setDog({ view: v, ...(v !== 'up' ? { top: 'none', bottom: 'none', float: 'none' } : {}), ...(v === 'head' || v === 'sit' ? { hold: 'none' } : {}) });
   else if (k === 'hold') setDog({ hold: v, ...(v !== 'none' && (d.view === 'head' || d.view === 'sit') ? { view: 'up' } : {}) });
+  else if (k === 'float') setDog({ float: v, ...(v !== 'none' ? { view: 'up' } : {}) });
+  else if (k === 'glasses' && v === 'black') setDog({ glasses: v, glassColor: '#1b151b' });
   else if (k === 'style') commit(tidy({ ...S, style: v, dogs: S.dogs.map(q => ({ ...q, eyes: 'open', mouth: v === 'cute' ? 'smile' : 'laugh' })) }));
   else if (k === 'tee') setSheet({ tee: v, show: 'tee' });
   else if (k in SHEET) setSheet({ [k]: v });
@@ -305,6 +321,27 @@ const HAND = {
   text: { all: () => $('art').querySelectorAll(`[data-text="${S.tsel}"]`), move: (d, dx, dy) => { const x = clamp(d.tx + dx, 0, 1000); return { ...d, tx: Math.abs(x - 500) < 10 ? 500 : x, ty: clamp(d.ty + dy, 0, 1000) }; }, size: (d, k) => ({ ...d, ts: Math.round(clamp(d.ts * k, 20, 400)) }), put: d => ({ texts: S.texts.map((q, i) => i === S.tsel ? d : q) }), show: (d, from) => textSpot(d, d.ts / from.ts), at: d => [d.tx, d.ty] },
   print: { all: () => $('art').querySelectorAll(`[data-print="${S.psel}"]`), move: (d, dx, dy) => { const x = clamp(d.x + dx, 100, 900); return { ...d, x: Math.abs(x - 500) < 8 ? 500 : x, y: clamp(d.y + dy, 120, 940) }; }, size: (d, k) => ({ ...d, w: Math.round(clamp(d.w * k, ...SPAN[S.psel])) }), put: d => ({ place: { ...S.place, [S.psel]: d } }), show: d => printSpot(d) }
 };
+$('zoom').innerHTML = '<option hidden></option>' + ZOOMS.map(z => `<option value="${z * 100}">${z * 100}%</option>`).join('');
+$('zoom').onchange = e => lens(e.target.value / 100);
+const step = d => lens(d > 0 ? ZOOMS.find(z => z > look.z + .01) || 8 : ZOOMS.findLast(z => z < look.z - .01) || .5);
+$('zIn').onclick = () => step(1); $('zOut').onclick = () => step(-1);
+$('art').addEventListener('wheel', e => { e.preventDefault(); if (!drag) lensAt(look.z * Math.exp(-clamp(e.deltaY * (e.deltaMode ? 30 : 1), -120, 120) * (e.ctrlKey ? .01 : .002)), e.clientX, e.clientY); }, { passive: false });
+lens(1);
+/* two fingers pinch and pan; one finger or the mouse on an empty spot pans */
+const touch = new Map(); let pinch = null;
+const spread = () => { const [a, b] = [...touch.values()]; return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, d: Math.max(20, Math.hypot(a[0] - b[0], a[1] - b[1])) }; };
+$('art').addEventListener('pointerdown', e => {
+  if (e.button) return; if (e.isPrimary) touch.clear(); touch.set(e.pointerId, [e.clientX, e.clientY]);
+  if (touch.size === 2) { if (drag) { S = drag.before; drag = null; lastKey = ''; render(); } pinch = spread(); try { for (const id of touch.keys()) $('art').setPointerCapture(id); } catch {} e.stopImmediatePropagation(); }
+  else if (touch.size > 2) e.stopImmediatePropagation();
+  else if (!e.target.closest('[data-dog],[data-text],[data-print]')) try { $('art').setPointerCapture(e.pointerId); } catch {}
+});
+$('art').addEventListener('pointermove', e => {
+  const was = touch.get(e.pointerId); if (!was) return; touch.set(e.pointerId, [e.clientX, e.clientY]);
+  if (touch.size === 2 && pinch) { const n = spread(), u = per(); lens(look.z, look.x - (n.x - pinch.x) * u, look.y - (n.y - pinch.y) * u); lensAt(look.z * n.d / pinch.d, n.x, n.y); pinch = n; }
+  else if (touch.size === 1 && !drag && !pinch) { const u = per(); lens(look.z, look.x - (e.clientX - was[0]) * u, look.y - (e.clientY - was[1]) * u); }
+});
+for (const k of ['pointerup', 'pointercancel']) $('art').addEventListener(k, e => { touch.delete(e.pointerId); if (!touch.size) pinch = null; });
 $('art').addEventListener('pointerdown', e => {
   const g = e.target.closest('[data-dog],[data-text],[data-print]'); if (!g || e.button || drag) return; e.preventDefault(); $('art').focus({ preventScroll: true });
   const { dog, text, print, zoom } = g.dataset, kind = dog !== undefined ? 'dog' : text !== undefined ? 'text' : 'print', grip = !!e.target.closest('[data-grip]'), q = g.getCTM && g.getScreenCTM(), before = S;
@@ -315,7 +352,7 @@ $('art').addEventListener('pointerdown', e => {
   try { $('art').setPointerCapture(e.pointerId); } catch {}
 });
 $('art').addEventListener('pointermove', e => {
-  if (!drag || e.pointerId !== drag.id) return; const H = HAND[drag.kind], b = $('art').firstElementChild.getBoundingClientRect(), k = 1000 / Math.min(b.width, b.height) / (H.zoom?.() || drag.zoom), dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k;
+  if (!drag || e.pointerId !== drag.id) return; const H = HAND[drag.kind], k = per() / (H.zoom?.() || drag.zoom), dx = (e.clientX - drag.x) * k, dy = (e.clientY - drag.y) * k;
   if (!drag.moved && Math.hypot(dx, dy) < 8) return; drag.moved = true;
   const d = drag.grip ? H.size(drag.from, Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) / Math.max(8, Math.hypot(drag.x - drag.cx, drag.y - drag.cy))) : H.move(drag.from, dx, dy);
   S = { ...S, ...H.put(d) }; H.all().forEach(n => n.setAttribute('transform', H.show(d, drag.from)));

@@ -138,6 +138,7 @@ const OUTFITS = {
   engineer: { name: 'วิศวกร', top: 'engineer', bottom: 'work', hat: 'helmet', gearColor: '#fbf6ea', hold: 'plan' },
   electric: { name: 'ช่างไฟฟ้า', top: 'electric', bottom: 'work', bottomColor: '#33476a', hat: 'helmet', gearColor: '#f0b52c', hold: 'meter' },
   robot: { name: 'Robot automation', top: 'robot', bottom: 'slacks', glasses: 'safety', glassColor: '#27a3b5', hold: 'tablet' },
+  swim: { name: 'เล่นน้ำ', top: 'none', bottom: 'shorts', glasses: 'black', glassColor: '#1b151b', float: 'ring' },
   travel: { name: 'นักท่องเที่ยว', top: 'hawaii', topColor: '#d5584a', bottom: 'elephant', hat: 'straw', gearColor: '#7a3b22', hold: 'map' },
   gym: { name: 'ฟิตเนส', top: 'tank', topColor: '#2f3340', bottom: 'shorts', bottomColor: '#c8402f', hold: 'dumbbell' },
   office: { name: 'พนักงานออฟฟิศ', top: 'suit', bottom: 'slacks', bottomColor: '#333b52' },
@@ -153,7 +154,7 @@ const OUTFITS = {
 };
 const startTop = id => { const q = TOPS[id]; return id === 'none' ? { top: id } : { top: id, topColor: q.color, topInk: q.ink, topPat: q.pat || 'none', sleeve: q.sleeve === 'none' ? 'short' : q.sleeve }; };
 const startPants = id => { const q = PANTS[id]; return id === 'none' ? { bottom: id } : { bottom: id, bottomColor: q.color, bottomInk: q.ink, bottomPat: q.pat || 'none' }; };
-const lookOf = id => { const { name, ...q } = OUTFITS[id]; return { ...startTop(q.top), ...startPants(q.bottom), hat: 'none', glasses: 'none', ...q }; };
+const lookOf = id => { const { name, ...q } = OUTFITS[id]; return { ...startTop(q.top), ...startPants(q.bottom), hat: 'none', glasses: 'none', float: 'none', ...q }; };
 
 /* Cloth prints in one colour, covering x 0 to 660 and y 300 to 1240. */
 function fabric(kind, col) {
@@ -268,9 +269,9 @@ function drawDog(o) {
     const a = rot * Math.PI / 180, M = p => [x + (p[0] * Math.cos(a) - p[1] * Math.sin(a)) * k, y + (p[0] * Math.sin(a) + p[1] * Math.cos(a)) * k, p[2]], Q = l => l.map(M);
     const oval = (cx, cy, rx, ry, n = 8) => Array.from({ length: n }, (_, i) => [cx + rx * Math.cos(i / n * 6.2832), cy + ry * Math.sin(i / n * 6.2832)]);
     if (kind === 'beer') {
-      const ring = [[-44, -52], [0, -56], [26, -30], [28, 14], [8, 46], [-44, 50], [-44, 24], [-10, 20], [0, 0], [-4, -24], [-44, -26]];
+      const ring = [[-44, -68], [2, -72], [30, -44], [32, 24], [10, 60], [-44, 64], [-44, 40], [-10, 36], [4, 12], [0, -32], [-10, -44], [-44, -44]];
       const glass = [[-164, -84, 1], [-34, -84, 1], [-36, 0], [-42, 82], [-58, 94], [-140, 94], [-156, 82], [-162, 0]], foam = fur(oval(-99, -92, 78, 30, 10), 'curl', 42, 13);
-      return shape(Q(ring), '#e9f4f4', fill(Q([[10, -60], [20, 0], [0, 60], [60, 60], [60, -60]]), SHADE, .25)) + shape(Q(glass), '#e9f4f4', fill(Q([[-150, -84, 1], [-48, -84, 1], [-50, 0], [-54, 68], [-66, 76], [-132, 76], [-144, 68], [-148, 0]]), '#f2a92b')
+      return shape(Q(ring), '#e9f4f4', fill(Q([[10, -80], [20, 0], [0, 76], [60, 76], [60, -80]]), SHADE, .25)) + shape(Q(glass), '#e9f4f4', fill(Q([[-150, -84, 1], [-48, -84, 1], [-50, 0], [-54, 68], [-66, 76], [-132, 76], [-144, 68], [-148, 0]]), '#f2a92b')
         + fill(Q([[-82, -90, 1], [-30, -90, 1], [-30, 100, 1], [-96, 100, 1], [-76, 40]]), '#c8642a', .5) + [-118, -82].map(q => brush(Q([[q, -40], [q - 1, 10], [q + 2, 62]]), 5, '#c8742a', .6)).join('')
         + [[-128, 40, 6], [-104, 10, 5], [-100, 52, 4], [-132, -12, 4], [-66, 30, 5], [-70, -14, 4]].map(b => fill(Q(oval(b[0], b[1], b[2], b[2], 6)), '#ffe9a8')).join('') + brush(Q([[-138, -44], [-141, 0], [-136, 48]]), 11, '#fff8dc', .5))
         + shape(Q(foam), '#fffaf0', fill(Q([[-190, -70], [-130, -78], [-60, -80], [-24, -106], [0, -60], [-60, -40], [-180, -40]]), SHADE, .24)) + marks([[[-130, -96], [-118, -108], [-104, -100]], [[-84, -104], [-72, -112], [-60, -102]]], M)
@@ -303,6 +304,35 @@ function drawDog(o) {
       return shape(Q(b), '#fbf0d8', fill(Q([[-150, 12], [-100, 18], [-60, 2], [60, 0], [100, 14], [122, -12], [126, -60], [170, -40], [150, 60], [-150, 60]]), SHADE, .28)) + marks([[[-110, -30], [-102, -38], [-92, -36]], [[-118, 20], [-110, 26], [-100, 24]]], M);
     }
     return '';
+  };
+
+  /* a paw that closes round what it holds. Thin handles sit behind four curled fingers; flat things lie on the palm with the thumb over them */
+  const flatHeld = ['map', 'tablet', 'plan', 'camera', 'meter'].includes(o.hold), TILT = { beer: -4, bone: -66, dumbbell: -76, tea: -5, ice: -5 };
+  const FIST = [[62, -6], [48, -34], [28, -52], [10, -50], [4, -40, 1], [-16, -46], [-34, -36], [-29, -23, 1], [-42, -12], [-33, 0, 1], [-42, 11], [-30, 22, 1], [-34, 35], [-16, 45], [8, 48]], PALM = [[62, -6], [44, -32], [14, -46], [-16, -40], [-32, -18], [-32, 14], [-16, 38], [8, 48]];
+  const THUMB = [[78, -20], [60, -36], [34, -42], [8, -38], [-14, -31], [-24, -17], [-18, -3], [2, 2], [24, 4], [42, 16], [54, 34]];
+  const CREASE = [[[4, -40], [16, -32], [26, -18]], [[-29, -23], [-14, -22], [4, -18]], [[-33, 0], [-16, 1], [4, 2]], [[-30, 22], [-14, 22], [3, 19]]];
+  const hand = (l, g, k = 1) => l.map(v => Object.assign([g[0] + v[0] * k, g[1] + v[1] * k, v[2]], { set: true })), unless = f => p => p.set ? p : f(p); // the paw keeps its shape whatever the pose does to the arm
+  const GX = flatHeld ? -14 : 0;
+  /* swim rings: the whole ring goes behind the dog, then its front half again over the belly */
+  const swim = (cx, cy, hw, front) => {
+    const kind = o.float, col = o.floatColor || '#d5584a', tube = 62, el = (a, b, dy, n = 24) => Array.from({ length: n }, (_, i) => [cx + a * Math.cos(i / n * 6.2832), cy + dy + b * Math.sin(i / n * 6.2832)]);
+    const A = hw + tube, out = el(A, 92, 20), hole = el(hw, 34, 0), d = path(out) + path(hole), at = (q, s) => [cx + (hw + tube * s) * Math.cos(q), cy + 20 * s + (34 + 58 * s) * Math.sin(q)];
+    const seg = (a, b, s0 = -.05, s1 = 1.1) => [...[0, 1, 2, 3].map(i => at(a + (b - a) * i / 3, s1)), ...[3, 2, 1, 0].map(i => at(a + (b - a) * i / 3, s0))].map(v => [v[0], v[1], 1]);
+    const base = kind === 'duck' ? '#f6c437' : kind === 'melon' ? '#e5615c' : kind === 'donut' ? '#e0aa66' : '#fdf6e7', wavy = (s, amp, n) => Array.from({ length: n * 2 }, (_, i) => at(i / n / 2 * 6.2832, s + (i % 2 ? amp : -amp)));
+    let inside = fill(out, base);
+    if (kind === 'ring') inside += Array.from({ length: 6 }, (_, i) => fill(seg(i * 1.0472 + .2, i * 1.0472 + .72), col)).join('');
+    if (kind === 'melon') inside += `<path d="${path(out) + path(el(hw + tube * .7, 75, 14))}" fill="#4f9457" fill-rule="evenodd"/><path d="${path(el(hw + tube * .76, 78, 15)) + path(el(hw + tube * .64, 71, 13))}" fill="#e6efc0" fill-rule="evenodd"/>` + Array.from({ length: 18 }, (_, i) => { const a = i * .349 + .1, p = at(a, i % 2 ? .3 : .42); return `<ellipse cx="${r1(p[0])}" cy="${r1(p[1])}" rx="5" ry="8" fill="${INK}"/>`; }).join('');
+    if (kind === 'donut') inside += fill(wavy(.78, .09, 13), col) + Array.from({ length: 30 }, (_, i) => { const p = at(i * .2094 + .05, [.2, .5, .34, .6, .12][i % 5]), a = i * 2.4; return `<path d="M${r1(p[0])} ${r1(p[1])}l${r1(13 * Math.cos(a))} ${r1(9 * Math.sin(a))}" stroke="${['#fff6e4', '#f2b632', '#3fa7b5', '#fbd0d0'][i % 4]}" stroke-width="7" stroke-linecap="round"/>`; }).join('');
+    inside += `<path d="${path(out) + path(el(A, 92, -6))}" fill="${SHADE}" fill-rule="evenodd" opacity=".3"/>` + brush(Array.from({ length: 7 }, (_, i) => at(1.75 + i * .16, .42)), 11, '#ffffff').replace('/>', ' opacity=".75"/>');
+    const n = id + 'r' + clips++; defs += `<clipPath id="${n}"><path d="${d}" clip-rule="evenodd"/></clipPath>`;
+    let s = `<g clip-path="url(#${n})">${inside}</g><path d="${d}" fill="none" stroke="${INK}" stroke-width="${r1(W * 1.5)}"/>`;
+    if (!front) { sil.push(out); return s; }
+    const m = id + 'r' + clips++; defs += `<clipPath id="${m}"><path d="M${cx - 900} ${cy}H${cx + 900}V${cy + 400}H${cx - 900}z"/></clipPath>`;
+    s = `<g clip-path="url(#${m})">${s}</g>`;
+    if (kind === 'duck') { const x = cx - hw * .8, y = cy + 2, q = l => l.map(v => [x + v[0], y + v[1], v[2]]);
+      const head = q([[-34, 62], [-44, 20], [-42, -4], [-58, -34], [-50, -74], [-14, -94], [26, -82], [42, -46], [32, -12], [36, 18], [44, 56], [4, 74]]), bill = q([[-44, -44], [-74, -42], [-94, -30], [-78, -18], [-46, -16], [-34, -30]]);
+      s += shape(head, '#f6c437', fill(q([[20, -100], [22, -40], [2, -6], [-40, 4], [-20, 20], [12, 30], [14, 90], [80, 90], [70, -100]]), SHADE, .26)) + shape(bill, '#e8803a', marks([[[-88, -31], [-66, -30], [-46, -32]]], v => [x + v[0], y + v[1]], W)) + `<ellipse cx="${r1(x - 24)}" cy="${r1(y - 56)}" rx="7" ry="10" fill="${INK}"/><circle cx="${r1(x - 26)}" cy="${r1(y - 60)}" r="3" fill="#fff"/>`; }
+    return s;
   };
 
   if (!headOnly) {
@@ -348,7 +378,9 @@ function drawDog(o) {
         const q = tailOf([[430, 372], [424, 312], [444, 260], [494, 230], [552, 230], [604, 258], [638, 308], [654, 372], [644, 424], [616, 444], [584, 408], [540, 390], [488, 398]], [545, 345]);
         body += q ? piece(q, [[400, 200], [560, 200], [540, 300], [470, 330], [440, 400], [380, 380]], soft([[[560, 300], [610, 330], [640, 300], [720, 320], [700, 480], [600, 470], [560, 400], [480, 420], [500, 370], [552, 360]]], .2)) + strands([[566, 378, -66, 46, 3], [592, 336, -62, 34, 2], [470, 300, -62, 40, 2], [520, 262, -20, 34, 2]]) : plainTail([585, 420]);
         body += piece(coatOf([[436, 690], [432, 770], [424, 840], [430, 896], [418, 936], [420, 956], [442, 962], [466, 950], [470, 900], [480, 840], [500, 770], [530, 690]], 4, 30, v => v[1] < Z([0, 850])[1], down), sockAt(850), soft([everywhere], .27)) + paws([[430, 932]]);
-        if (held) { const g = Z([62, 812]); body += prop(held, g[0], g[1], held === 'beer' ? -8 : held === 'bone' ? -66 : held === 'dumbbell' ? -24 : -12, .74) + piece(coatOf([[170, 660], [140, 716], [104, 762], [76, 782], [50, 790], [38, 814], [50, 842], [84, 852], [124, 838], [170, 808], [230, 780], [276, 720]], 4, 28, v => v[0] > Z([130, 0])[0], down), [[0, 700], [120, 740], [128, 790, 1], [116, 810], [132, 840, 1], [110, 900], [0, 900]], soft([[[40, 838], [110, 828], [180, 780], [280, 700], [300, 860], [60, 890]]], .2)) + paws([[56, 800]]); }
+        if (held) { const g = Z([66, 812]), ZH = unless(Z), h = l => hand(l, g, .8), item = prop(held, g[0] + GX * .8, g[1], TILT[held] ?? -12, .78);
+          const arm = piece([[170, 660], [150, 716], ...h(flatHeld ? PALM : FIST), [110, 862], [170, 818], [230, 780], [276, 720]].map(ZH), [[0, 700], [120, 740], [128, 790, 1], [116, 810], [132, 840, 1], [110, 900], [0, 900]], soft([[[60, 850], [110, 838], [180, 780], [280, 700], [300, 860], [80, 890]]], .2));
+          body += flatHeld ? arm + item + piece(h(THUMB), [[-90, 600], [300, 600], [300, 1000], [-90, 1000]], '', true) : item + arm + marks(CREASE.map(h), ZH, W); }
         else body += piece(coatOf([[160, 680], [184, 766], [204, 850], [209, 930], [203, 982], [176, 1004], [167, 1024], [184, 1040], [236, 1040], [258, 1020], [260, 940], [267, 850], [282, 740]], 4, 28, v => v[1] < Z([0, 900])[1], down), sockAt(900), soft([[[236, 640], [232, 800], [238, 930], [226, 1010], [180, 1032], [190, 1070], [320, 1070], [320, 640]]], .2)) + paws([[186, 1012]]);
         const trunk = coatOf([[112, 420], [92, 480], [92, 546], [110, 606], [136, 660], [158, 700], [212, 722], [272, 744], [330, 742], [386, 748], [436, 720], [484, 696], [520, 700], [580, 690], [630, 640], [650, 570], [644, 490], [612, 424], [556, 380], [486, 360], [412, 362], [372, 334], [330, 312], [290, 300], [200, 380]], 13, 27, v => B.fur || B.allFur ? true : v[0] < Z([300, 0])[0] || v[1] < Z([0, 400])[1] && v[0] < Z([430, 0])[0], v => v[0] < Z([170, 0])[0] ? [.3, 1] : v[1] < Z([0, 440])[1] ? [1, .35] : [.35, .9], 11);
         body += piece(trunk, [[60, 380], [180, 420], [236, 500], [232, 600], [262, 690], [330, 720], [480, 676], [520, 660], [520, 800], [140, 800], [40, 600]],
@@ -387,7 +419,11 @@ function drawDog(o) {
     const ff = [[250, 500], [182, 528], [146, 568], [120, 590], [86, 590], [70, 614], [88, 640], [124, 644], [168, 626], [262, 620], [320, 560]];
     const ffSock = [[40, 540], [170, 540], [182, 572, 1], [170, 590], [196, 612, 1], [180, 680], [40, 680]];
     const ffShade = [[[60, 628], [120, 626], [170, 604], [250, 590], [360, 540], [360, 680], [60, 680]]];
-    const grip = BD([92, 604]), lift = () => (held ? prop(held, grip[0], grip[1] - (held === 'bone' ? 0 : 6), held === 'beer' ? -8 : held === 'bone' ? -66 : -12, .92) : '') + limb(ff, BD, ffSock, ffShade) + marks([[[82, 604], [90, 612], [92, 626]], [[100, 600], [110, 610], [111, 626]]], BD, W);
+    const grip = BD([92, 604]), lift = () => {
+      if (!held) return limb(ff, BD, ffSock, ffShade) + marks([[[82, 604], [90, 612], [92, 626]], [[100, 600], [110, 610], [111, 626]]], BD, W);
+      const DH = unless(BD), h = l => hand(l, grip, .9), item = prop(held, grip[0] + GX, grip[1], TILT[held] ?? -12, .92), arm = limb([[250, 500], [182, 540], ...h(flatHeld ? PALM : FIST), [128, 650], [168, 640], [262, 620], [320, 560]], DH, ffSock, ffShade);
+      return flatHeld ? arm + item + limb(h(THUMB), DH, all, [], true) : item + arm + marks(CREASE.map(h), DH, W);
+    };
 
     /* clothes: shapes slightly larger than the body, in the same upright space */
     const kind = worn.top, pk = worn.bottom, top = o.topColor || TOPS[kind]?.color, low = o.bottomColor || PANTS[pk]?.color, tInk = o.topInk || '#fff3d6', bInk = o.bottomInk || '#fff3d6', sl = TOPS[kind]?.sleeve === 'none' ? 'none' : o.sleeve || 'short';
@@ -492,13 +528,14 @@ function drawDog(o) {
 
     if (up) {
       /* standing on two legs */
-      const g = U([64, 520]);
+      const g = U([64, 520]), afloat = o.float && o.float !== 'none', R = U0([330, 696]), RW = (U0([512, 640])[0] - U0([154, 640])[0]) / 2 + 12;
+      if (afloat) body += swim(R[0], R[1], RW);
       body += limb([[310, 690], [232, 690], [178, 724], [182, 790], [180, 832], [140, 846], [112, 872], [128, 900], [200, 904], [262, 898], [284, 862], [296, 800], [330, 740]], apart(-1), [[90, 800], [200, 800], [222, 824, 1], [240, 806], [262, 826, 1], [320, 810], [320, 940], [90, 940]], [[[236, 740], [250, 800], [236, 850], [200, 888], [120, 890], [140, 940], [340, 940], [340, 740]]]) + toes(140, 866, apart(-1));
       if (kind === 'hiker') body += cloth([[450, 430], [548, 430], [590, 500], [592, 630], [550, 694], [450, 690]], '#5d7445', [[[540, 400], [552, 560], [520, 720], [640, 720], [640, 400]]]) + cloth([[462, 404], [500, 388], [566, 396], [586, 424], [566, 450], [480, 450]], '#d8b06a') + ink([[[520, 560], [556, 566], [586, 556]], [[556, 400], [546, 420], [554, 446]]]);
-      body += held ? prop(held, g[0], g[1], held === 'beer' ? -4 : held === 'bone' ? -66 : held === 'dumbbell' ? -24 : -8, 1) : '';
-      body += held ? limb([[250, 440], [196, 486], [160, 530], [130, 520], [106, 486], [70, 474], [38, 492], [34, 530], [58, 562], [100, 596], [150, 630], [204, 622], [270, 570]], U, [[20, 440], [110, 450], [124, 492, 1], [112, 520], [130, 552, 1], [104, 620], [20, 600]], [[[40, 548], [96, 556], [150, 596], [210, 574], [270, 500], [300, 660], [100, 660]]]) + marks([[[44, 500], [58, 504], [70, 500]], [[38, 522], [54, 528], [68, 524]]], U, W)
-        : limb([[250, 440], [190, 480], [150, 540], [128, 600], [112, 650], [122, 684], [156, 692], [184, 670], [196, 620], [230, 570], [280, 520]], U, [[90, 620], [140, 614], [156, 634, 1], [170, 616], [210, 636], [200, 720], [90, 720]], [[[150, 690], [168, 640], [200, 560], [260, 480], [320, 520], [240, 720]]]) + marks([[[132, 664], [136, 674], [134, 686]], [[150, 664], [156, 676], [153, 688]]], U, W);
-      if (kind && sl !== 'none') body += farSleeve(held);
+      if (held) {
+        const UH = unless(U), h = l => hand(l, g), item = prop(held, g[0] + GX, g[1], TILT[held] ?? -8, 1), arm = limb([[250, 440], [196, 486], [160, 524], ...h(flatHeld ? PALM : FIST), [100, 596], [150, 630], [204, 622], [270, 570]], UH, [[10, 440], [110, 450], [124, 492, 1], [112, 520], [130, 552, 1], [104, 620], [10, 600]], [[[50, 560], [96, 556], [150, 596], [210, 574], [270, 500], [300, 660], [100, 660]]]) + (flatHeld ? '' : marks(CREASE.map(h), UH, W)) + (kind && sl !== 'none' ? farSleeve(held) : '');
+        body += flatHeld ? arm + item + limb(h(THUMB), UH, all, [], true) : item + arm;
+      } else body += limb([[250, 440], [190, 480], [150, 540], [128, 600], [112, 650], [122, 684], [156, 692], [184, 670], [196, 620], [230, 570], [280, 520]], U, [[90, 620], [140, 614], [156, 634, 1], [170, 616], [210, 636], [200, 720], [90, 720]], [[[150, 690], [168, 640], [200, 560], [260, 480], [320, 520], [240, 720]]]) + marks([[[132, 664], [136, 674], [134, 686]], [[150, 664], [156, 676], [153, 688]]], U, W) + (kind && sl !== 'none' ? farSleeve(held) : '');
       let trunk = [[432, 300], [466, 400], [494, 500], [512, 610], [500, 710], [444, 772], [340, 796], [236, 778], [172, 716], [154, 620], [160, 520], [178, 430], [190, 340], [300, 300]].map(U0);
       trunk = tuft(trunk, 48, (B.fur || 0) * .6, v => B.curl ? v[1] > 420 : B.allFur ? v[1] > 430 : (v[0] > 440 && v[1] > 520 && v[1] < 700) || (v[0] < 200 && v[1] > 560 && v[1] < 720));
       sil.push(trunk);
@@ -508,6 +545,7 @@ function drawDog(o) {
       if (B.curl) body += marks([[[240, 620], [254, 606], [270, 618], [264, 634]], [[350, 700], [364, 686], [380, 698], [374, 714]], [[210, 690], [224, 678], [238, 690], [232, 704]]], U0, W * 1.1);
       body += limb([[372, 670], [350, 740], [356, 800], [340, 838], [300, 850], [276, 874], [292, 902], [366, 908], [440, 904], [466, 874], [472, 810], [502, 740], [498, 660]], apart(1), [[260, 800], [372, 800], [392, 824, 1], [412, 806], [436, 828, 1], [520, 810], [520, 940], [260, 940]], [[[440, 660], [426, 760], [420, 840], [384, 888], [290, 892], [300, 940], [540, 940], [540, 660]]], true) + toes(308, 870, apart(1));
       if (pk === 'overall') body += (kind ? shirt() : '') + pants() + bib(); else body += (pk ? pants() : '') + (kind ? shirt() : '');
+      if (afloat) body += swim(R[0], R[1], RW, true);
       body += limb([[436, 410], [486, 470], [502, 550], [466, 622], [400, 650], [340, 652], [304, 634], [302, 602], [334, 588], [378, 580], [410, 548], [412, 500], [400, 460]], U, [[280, 560], [352, 560], [366, 590, 1], [356, 606], [376, 628, 1], [360, 680], [280, 680]], [[[470, 420], [472, 540], [440, 596], [380, 624], [310, 628], [320, 690], [540, 690], [540, 420]]], true) + marks([[[306, 612], [318, 616], [330, 614]], [[310, 630], [322, 633], [334, 630]]], U, W);
       if (kind && sl !== 'none') body += nearSleeve();
     } else {
@@ -629,10 +667,10 @@ function drawDog(o) {
   if (faceK > .35) head += brush(([[120, 400], [164, 414], [214, 408], [256, 386]].map(FH)), W * (.8 + faceK * .5), INK, .8);
   let specs = '';
   if (c.glasses && c.glasses !== 'none') {
-    const g = c.glasses, col = c.glassColor || c.gearColor, tint = g === 'sun' || g === 'heart', ring = (cx, cy, a, b) => Array.from({ length: 10 }, (_, i) => [cx + a * Math.cos(i * .6283), cy + b * Math.sin(i * .6283)]), box = (x, y, a, b) => [[x - a, y - b + 9], [x - a + 9, y - b], [x + a - 9, y - b - 3], [x + a, y - b + 6], [x + a - 2, y + b - 9], [x + a - 11, y + b], [x - a + 11, y + b + 2], [x - a + 2, y + b - 7]], heart = (x, y, k) => [[x, y + 32 * k, 1], [x - 34 * k, y - 2 * k], [x - 22 * k, y - 26 * k], [x, y - 12 * k, 1], [x + 22 * k, y - 26 * k], [x + 34 * k, y - 2 * k]];
-    const lens = g === 'sun' ? [[[132, 200], [200, 192], [204, 226], [180, 244], [146, 240]].map(v => [v[0], v[1]]), [[236, 190], [340, 178], [342, 222], [306, 246], [254, 238]]] : g === 'round' ? [ring(168, 216, 31, 34), ring(290, 210, 42, 41)] : g === 'square' ? [box(168, 216, 33, 27), box(290, 210, 48, 33)] : g === 'heart' ? [heart(168, 214, 1), heart(292, 208, 1.35)] : [[[128, 190], [200, 184], [260, 178], [350, 172], [366, 200], [350, 244], [290, 256], [240, 244], [222, 226], [204, 244], [156, 254], [128, 232]]];
+    const g = c.glasses, col = c.glassColor || c.gearColor, black = g === 'black', tint = g === 'sun' || g === 'heart' || black, ring = (cx, cy, a, b) => Array.from({ length: 10 }, (_, i) => [cx + a * Math.cos(i * .6283), cy + b * Math.sin(i * .6283)]), box = (x, y, a, b) => [[x - a, y - b + 9], [x - a + 9, y - b], [x + a - 9, y - b - 3], [x + a, y - b + 6], [x + a - 2, y + b - 9], [x + a - 11, y + b], [x - a + 11, y + b + 2], [x - a + 2, y + b - 7]], heart = (x, y, k) => [[x, y + 32 * k, 1], [x - 34 * k, y - 2 * k], [x - 22 * k, y - 26 * k], [x, y - 12 * k, 1], [x + 22 * k, y - 26 * k], [x + 34 * k, y - 2 * k]];
+    const lens = black ? [[[124, 190], [203, 184], [206, 214], [191, 242], [150, 245], [131, 222]], [[232, 182], [352, 168], [354, 206], [336, 242], [262, 248], [240, 222]]] : g === 'sun' ? [[[132, 200], [200, 192], [204, 226], [180, 244], [146, 240]].map(v => [v[0], v[1]]), [[236, 190], [340, 178], [342, 222], [306, 246], [254, 238]]] : g === 'round' ? [ring(168, 216, 31, 34), ring(290, 210, 42, 41)] : g === 'square' ? [box(168, 216, 33, 27), box(290, 210, 48, 33)] : g === 'heart' ? [heart(168, 214, 1), heart(292, 208, 1.35)] : [[[128, 190], [200, 184], [260, 178], [350, 172], [366, 200], [350, 244], [290, 256], [240, 244], [222, 226], [204, 244], [156, 254], [128, 232]]];
     const arm = d => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="15" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="7" stroke-linecap="round"/>`;
-    specs = arm(g === 'safety' ? 'M360 192L426 180' : 'M336 196L424 180') + (g === 'safety' ? '' : arm(`M198 204Q218 192 ${g === 'round' ? 250 : 242} 202`)) + lens.map(p => `<path d="${path(p)}" fill="${tint ? col : '#e4f5f8'}" fill-opacity="${tint ? 1 : .3}" stroke="${INK}" stroke-width="15" stroke-linejoin="round"/>` + clip(path(p), (tint ? `<path d="${path(p)}" fill="#1d1220" opacity="${g === 'sun' ? .72 : .3}"/>` : '') + `<path d="M${r1(Math.min(...p.map(v => v[0])) + 14)} 262l46-96h15l-46 96z" fill="#fff" opacity=".5"/>`) + `<path d="${path(p)}" fill="none" stroke="${col}" stroke-width="7" stroke-linejoin="round"/>`).join('');
+    specs = arm(g === 'safety' ? 'M360 192L426 180' : 'M336 196L424 180') + (g === 'safety' ? '' : arm(`M198 204Q218 192 ${g === 'round' ? 250 : 242} 202`)) + lens.map(p => `<path d="${path(p)}" fill="${tint ? col : '#e4f5f8'}" fill-opacity="${tint ? 1 : .3}" stroke="${INK}" stroke-width="15" stroke-linejoin="round"/>` + clip(path(p), (tint ? `<path d="${path(p)}" fill="#1d1220" opacity="${black ? .94 : g === 'sun' ? .72 : .3}"/>` : '') + `<path d="M${r1(Math.min(...p.map(v => v[0])) + 14)} 262l46-96h15l-46 96z" fill="#fff" opacity=".5"/>`) + `<path d="${path(p)}" fill="none" stroke="${col}" stroke-width="7" stroke-linejoin="round"/>`).join('');
     { defs += `<clipPath id="${id}e"><path d="M-200-200H${r1(FH([fluff > .4 ? 302 : 276, 220])[0] - 18)}V900H-200z"/></clipPath>`; specs = `<g transform="translate(23 ${cute ? 28 : 15})"><g clip-path="url(#${id}e)">${specs}</g></g>`; }
     head += specs;
   }
@@ -651,7 +689,7 @@ function drawDog(o) {
   if (hat && !back.length) head += hat;
 
   if (o.only) { // just the item, for the picker
-    const item = o.only === 'hold' ? (sil.length = 0, prop(o.hold, 0, 0, 0, 1)) : o.only === 'glasses' ? specs : hat, b = (o.only === 'hold' ? sil : o.only === 'glasses' ? [[[110, 160], [430, 160], [430, 262], [110, 262]]] : sil.filter(p => p.item)).flatMap(p => sample(p, true, 20));
+    const item = o.only === 'hold' ? (sil.length = 0, prop(o.hold, 0, 0, 0, 1)) : o.only === 'float' ? (sil.length = 0, swim(500, 500, 190) + swim(500, 500, 190, true)) : o.only === 'glasses' ? specs : hat, b = (o.only === 'hold' || o.only === 'float' ? sil : o.only === 'glasses' ? [[[110, 160], [430, 160], [430, 262], [110, 262]]] : sil.filter(p => p.item)).flatMap(p => sample(p, true, 20));
     const X = b.map(v => v[0]), Y = b.map(v => v[1]), x = Math.min(...X), y = Math.min(...Y), w = Math.max(...X) - x, h = Math.max(...Y) - y, k = 800 / Math.max(w, h);
     return `<defs>${defs}</defs><g transform="translate(${r1(500 - (x + w / 2) * k)} ${r1(500 - (y + h / 2) * k)}) scale(${k.toFixed(3)})">${item}</g>`;
   }
@@ -670,4 +708,4 @@ function drawDog(o) {
   };
 }
 function lum(h) { const v = [1, 3, 5].map(i => (parseInt(h.slice(i, i + 2), 16) / 255) ** 2.2); return v[0] * .2126 + v[1] * .7152 + v[2] * .0722; }
-const drawItem = (kind, value, color) => drawDog({ breed: 'shiba', ...BREEDS.shiba.set, view: 'head', gear: 'none', gearColor: color, glassColor: color, line: 1.3, [kind]: value, only: kind });
+const drawItem = (kind, value, color) => drawDog({ breed: 'shiba', ...BREEDS.shiba.set, view: 'head', gear: 'none', gearColor: color, glassColor: color, floatColor: color, line: 1.3, [kind]: value, only: kind });
