@@ -1,7 +1,7 @@
 {
 const $ = i => document.getElementById(i), KEY = 'dog-print-v1', MAX = 6;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), pick = a => a[Math.floor(Math.random() * a.length)];
-const COATS = [['แดงชิบะ', '#e2893f', '#f7eedd', '#7a3b22'], ['ดำแทน', '#3a2c35', '#dc9a5c', '#8b4a2f'], ['ครีม', '#f0dcb4', '#fffaf0', '#c98f55'], ['ช็อกโกแลต', '#8e4a2c', '#e2a061', '#4b2420'], ['เทาหมอก', '#7c8496', '#f6f3ec', '#3d4152'], ['ขาวดำ', '#fbf5ea', '#ffffff', '#33232b'], ['ทองทราย', '#e8b260', '#f8e2b2', '#b06f2c'], ['ฟ้าทะเล', '#5f9dbb', '#eef6f4', '#28506b'], ['ชมพูพีช', '#ef9f93', '#fff0e2', '#b44f5c'], ['เขียวมัทฉะ', '#93a866', '#f6f1d8', '#4f6638']];
+const COATS = [['แดงเม็ดมะขาม', '#a8532c', '#4a2a24', '#5a2618'], ['ดำนิล', '#3a333d', '#241e28', '#6d606c'], ['สีสวาด', '#7b8494', '#4b5261', '#4f5666'], ['กลีบบัว', '#dcb896', '#8c6552', '#a87a5c'], ['แดงชิบะ', '#e2893f', '#f7eedd', '#7a3b22'], ['ดำแทน', '#3a2c35', '#dc9a5c', '#8b4a2f'], ['ครีม', '#f0dcb4', '#fffaf0', '#c98f55'], ['ช็อกโกแลต', '#8e4a2c', '#e2a061', '#4b2420'], ['เทาหมอก', '#7c8496', '#f6f3ec', '#3d4152'], ['ขาวดำ', '#fbf5ea', '#ffffff', '#33232b'], ['ทองทราย', '#e8b260', '#f8e2b2', '#b06f2c'], ['ฟ้าทะเล', '#5f9dbb', '#eef6f4', '#28506b'], ['ชมพูพีช', '#ef9f93', '#fff0e2', '#b44f5c'], ['เขียวมัทฉะ', '#93a866', '#f6f1d8', '#4f6638']];
 const TEES = [['ขาว', '#fbf9f4'], ['ครีม', '#ecdcbd'], ['ดำ', '#2b272d'], ['กรม', '#2c3d5c'], ['ส้มอิฐ', '#b9573a'], ['เขียวขี้ม้า', '#6a7350']];
 const OPT = {
   mark: MARKS, eyes: { happy: 'ยิ้มตาหยี', open: 'ตากลม', wink: 'ขยิบตา' }, mouth: { laugh: 'อ้าปากยิ้ม', smile: 'ยิ้มปิดปาก' },
@@ -22,7 +22,7 @@ const PLACE = { front: { x: 500, y: 446, w: 420 }, chest: { x: 631, y: 307, w: 1
 const SPAN = { front: [80, 480], chest: [40, 300], back: [80, 480], logo: [30, 300] }, MAXT = 8;
 // A person's height and weight become a dog's build: 168 cm at BMI 21.5 leaves the breed as it is.
 const RANGE = { hcm: [100, 220], kg: [25, 220], build: [-1, 1], face: [-1, 1], tall: [-1, 1], eyeK: [.6, 1.5], earsK: [.6, 1.5], muzzle: [-30, 40] };
-const SIZES = { shiba: [38, 10], corgi: [28, 12], bangkaew: [50, 20], husky: [56, 22], pom: [20, 2.5], poodle: [33, 7], golden: [58, 30], beagle: [37, 11], pug: [30, 7.5], frenchie: [30, 12], dachs: [22, 8], dalma: [58, 27] }; // usual shoulder height and weight
+const SIZES = { ridge: [56, 25], thai: [50, 18], thaidam: [50, 18], thaidang: [48, 17], shiba: [38, 10], corgi: [28, 12], bangkaew: [50, 20], husky: [56, 22], pom: [20, 2.5], poodle: [33, 7], golden: [58, 30], beagle: [37, 11], pug: [30, 7.5], frenchie: [30, 12], dachs: [22, 8], dalma: [58, 27] }; // usual shoulder height and weight
 const figure = (hcm, kg) => { const bmi = kg / (hcm / 100) ** 2, n = v => Math.round(clamp(v, -1, 1) * 100) / 100, build = n(bmi < 21.5 ? (bmi - 21.5) / 5.5 : (bmi - 21.5) / 13.5); return { hcm, kg, build, face: build, tall: n((hcm - 168) / (hcm < 168 ? 30 : 32)) }; };
 const reach = d => 1 + .17 * d.tall; // taller people stand taller beside the others
 const wear = (f, d) => { const q = lookOf(f), given = Object.values(OUTFITS).some(z => z.hold && z.hold === d?.hold); return f === 'none' ? { top: 'none', bottom: 'none', hat: 'none', float: 'none' } : { ...q, gear: 'none', view: 'up', hold: q.hold || (given ? 'none' : d?.hold || 'none') }; };
@@ -141,7 +141,7 @@ const swatch = (kind, a, b) => `<svg viewBox="40 400 240 240" aria-hidden="true"
 function pickers() { // only the open category is drawn
   const d = cur(), coat = { breed: d.breed, base: d.base, second: d.second, third: d.third, mark: d.mark, pattern: d.pattern }, face = { mouth: S.style === 'cute' ? 'smile' : 'laugh' }, k = JSON.stringify([coat, S.style]), bare = { float: 'none', hold: 'none', hat: 'none', glasses: 'none' };
   if (tab === 'dog') {
-    once('breed', S.style, () => Object.entries(BREEDS).map(([v, b]) => radio('breed', v, thumb({ breed: v, ...b.set, ...face, view: 'head', style: S.style }) + b.name)).join(''));
+    once('breed', S.style, () => [[true, 'พันธุ์ไทย'], [false, 'พันธุ์ต่างประเทศ']].map(([thai, title]) => `<h3>${title}</h3>` + Object.entries(BREEDS).filter(([, b]) => !!b.thai === thai).map(([v, b]) => radio('breed', v, thumb({ breed: v, ...b.set, ...face, view: 'head', style: S.style }) + b.name)).join('')).join(''));
     once('view', k, () => Object.entries(POSES).map(([v, n]) => radio('view', v, thumb({ ...coat, ...face, view: v, style: S.style }) + n)).join(''));
   }
   if (tab === 'wear') {
